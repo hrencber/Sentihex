@@ -5,8 +5,9 @@ const SECRET = new TextEncoder().encode(
   process.env.SESSION_SECRET || "phishing-awareness-secret-key-2024"
 );
 
-// /sim ve /api/sim: phishing simülasyonu takip uçları — alıcılar giriş yapmamış olur
-const publicPaths = ["/login", "/sim", "/api/sim"];
+// /sim ve /api/sim: phishing simülasyonu takip uçları — alıcılar giriş yapmamış olur.
+// /api/cron kendi CRON_SECRET kontrolünü yapar; proxy burada route'a ulaşmasına izin verir.
+const publicPaths = ["/login", "/sim", "/api/sim", "/api/cron"];
 const adminPaths = ["/admin"];
 
 export default async function proxy(req: NextRequest) {

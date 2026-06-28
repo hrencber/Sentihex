@@ -7,8 +7,11 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Migration'lar (migrate dev/deploy) için doğrudan (pooler'sız) bağlantı tercih edilir.
+    // Neon'da pgbouncer pooler üzerinden migrate sorun çıkarabilir; DIRECT_URL varsa onu kullan.
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });
