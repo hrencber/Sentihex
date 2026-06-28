@@ -1,0 +1,41 @@
+import { NextRequest, NextResponse } from "next/server";
+import { jwtVerify } from "jose";
+
+const SECRET = new TextEncoder().encode(
+  process.env.SESSION_SECRET || "phishing-awareness-secret-key-2024"
+);
+
+// /sim ve /api/sim: phishing simülasyonu takip uçları — alıcılar giriş yapmamış olur
+const publicPaths = ["/login", "/sim", "/api/sim"];
+const adminPaths = ["/admin"];
+
+export default async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  if (publicPaths.some((p) => pathname.startsWith(p))) {
+    return NextResponse.next();
+  }
+
+  const token = req.cookies.get("pa_session")?.value;
+  if (!token) {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
+
+  try {
+    const { payload } = await jwtVerify(token, SECRET);
+    const role = payload.role as string;
+
+    if (adminPaths.some((p) => pathname.startsWith(p)) && role !== "ADMIN") {
+      return NextResponse.redirect(new URL("/dashboard", req.url));
+    }
+
+    return NextResponse.next();
+  } catch {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
+}
+
+export const config = {
+  // Statik dosyaları (uzantısı olan yollar) ve _next varlıklarını dışla
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/video-progress|.*\\..*).*)"],
+};

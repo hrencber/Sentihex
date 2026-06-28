@@ -1,0 +1,104 @@
+import { NextRequest, NextResponse, after } from "next/server";
+import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs";
+import * as XLSX from "xlsx";
+import { sendWelcomeEmail } from "@/lib/emails";
+
+export async function POST(req: NextRequest) {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const formData = await req.formData();
+  const file = formData.get("file") as File;
+  const companyId = formData.get("companyId") as string;
+  if (!file) return NextResponse.json({ error: "Dosya gerekli." }, { status: 400 });
+  if (!companyId) return NextResponse.json({ error: "Şirket seçimi gerekli." }, { status: 400 });
+
+  // Hedef şirketi doğrula
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) {
+    return NextResponse.json({ error: "Seçilen şirket bulunamadı." }, { status: 400 });
+  }
+
+  const buffer = await file.arrayBuffer();
+  const workbook = XLSX.read(buffer, { type: "array" });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json<{
+    name: string;
+    email: string;
+    department?: string;
+    password: string;
+    language?: string;
+  }>(sheet);
+
+  let imported = 0;
+  let skipped = 0;
+  const errors: string[] = [];
+  const welcomeQueue: { name: string; email: string; password: string; language: string }[] = [];
+
+  for (const row of rows) {
+    if (!row.name || !row.email || !row.password) {
+      errors.push(`Satır atlandı: eksik alan — ${JSON.stringify(row)}`);
+      skipped++;
+      continue;
+    }
+
+    const existing = await prisma.user.findUnique({ where: { email: row.email } });
+    if (existing) {
+      skipped++;
+      continue;
+    }
+
+    try {
+      const hashed = await bcrypt.hash(String(row.password), 10);
+      const lang = String(row.language ?? "").trim().toUpperCase();
+      const normalizedLang = lang === "EN" || lang === "İNGİLİZCE" || lang === "INGILIZCE" ? "EN" : "TR";
+      await prisma.user.create({
+        data: {
+          name: String(row.name),
+          email: String(row.email),
+          password: hashed,
+          department: row.department ? String(row.department) : null,
+          language: normalizedLang,
+          role: "EMPLOYEE",
+          companyId,
+        },
+      });
+      welcomeQueue.push({
+        name: String(row.name),
+        email: String(row.email),
+        password: String(row.password),
+        language: normalizedLang,
+      });
+      imported++;
+    } catch (e) {
+      errors.push(`${row.email}: ${(e as Error).message}`);
+      skipped++;
+    }
+  }
+
+  // İçe aktarılan kullanıcılara hoş geldin e-postalarını yanıttan sonra gönder
+  if (welcomeQueue.length > 0) {
+    const companyInfo = {
+      name: company.name,
+      logoUrl: company.logoUrl,
+      primaryColor: company.primaryColor,
+      emailFrom: company.emailFrom,
+      deadline: company.deadline,
+    };
+    after(async () => {
+      for (const u of welcomeQueue) {
+        try {
+          await sendWelcomeEmail({ ...u, company: companyInfo });
+        } catch (e) {
+          console.error(`Hoş geldin e-postası gönderilemedi (${u.email}):`, e);
+        }
+      }
+    });
+  }
+
+  return NextResponse.json({ imported, skipped, errors });
+}

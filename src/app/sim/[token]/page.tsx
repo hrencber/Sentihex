@@ -1,0 +1,190 @@
+import { prisma } from "@/lib/prisma";
+import { ShieldAlert, Lock, AlertTriangle, CheckCircle2 } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+const T = {
+  TR: {
+    // fake login
+    formTitle: "Oturum Açın",
+    formSub: "Devam etmek için kurumsal hesabınızla giriş yapın",
+    email: "E-posta",
+    password: "Şifre",
+    signIn: "Giriş Yap",
+    forgot: "Şifremi unuttum",
+    // awareness
+    caught: "Bu bir phishing testiydi 🎣",
+    caughtSub: "Endişelenmeyin — bu güvenli bir farkındalık testiydi. Hiçbir bilginiz kaydedilmedi.",
+    whatHappened: "Ne oldu?",
+    whatHappenedBody: "Size gönderilen e-postadaki bağlantıya tıklayıp sahte bir giriş formuna ulaştınız. Gerçek bir saldırıda bu noktada bilgileriniz çalınmış olurdu.",
+    tipsTitle: "Bir dahaki sefere nelere dikkat edin:",
+    tips: [
+      "Gönderen adresini ve bağlantı URL'lerini dikkatle kontrol edin.",
+      "Aciliyet ve tehdit içeren mesajlara şüpheyle yaklaşın.",
+      "Şifrenizi yalnızca kendiniz açtığınız, doğruladığınız sitelere girin.",
+      "Emin değilseniz bağlantıya tıklamayın; IT'ye bildirin.",
+    ],
+    cta: "Eğitime Git",
+    notFound: "Sayfa bulunamadı.",
+  },
+  EN: {
+    formTitle: "Sign In",
+    formSub: "Sign in with your corporate account to continue",
+    email: "Email",
+    password: "Password",
+    signIn: "Sign In",
+    forgot: "Forgot password",
+    caught: "This was a phishing test 🎣",
+    caughtSub: "Don't worry — this was a safe awareness test. None of your information was stored.",
+    whatHappened: "What happened?",
+    whatHappenedBody: "You clicked the link in the email and reached a fake login form. In a real attack, your information would have been stolen at this point.",
+    tipsTitle: "What to watch for next time:",
+    tips: [
+      "Carefully check the sender address and link URLs.",
+      "Be suspicious of messages that create urgency or threats.",
+      "Only enter your password on sites you opened and verified yourself.",
+      "If unsure, don't click — report it to IT.",
+    ],
+    cta: "Go to Training",
+    notFound: "Page not found.",
+  },
+} as const;
+
+export default async function SimLandingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ done?: string }>;
+}) {
+  const { token } = await params;
+  const { done } = await searchParams;
+
+  const target = await prisma.simulationTarget.findUnique({
+    where: { token },
+    select: {
+      id: true,
+      openedAt: true,
+      clickedAt: true,
+      user: { select: { language: true } },
+      campaign: { select: { company: { select: { name: true, primaryColor: true } } } },
+    },
+  });
+
+  if (!target) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <p className="text-slate-500">{T.TR.notFound}</p>
+      </main>
+    );
+  }
+
+  // Landing açıldıysa tıklama olarak işaretle. Tıklama, mailin açıldığını da
+  // kanıtlar — piksel engellenmiş olsa bile openedAt'i geri-doldur (mantıksal
+  // tutarlılık: Opened ≥ Clicked).
+  if (!done && (!target.clickedAt || !target.openedAt)) {
+    const now = new Date();
+    await prisma.simulationTarget.update({
+      where: { id: target.id },
+      data: {
+        clickedAt: target.clickedAt ?? now,
+        openedAt: target.openedAt ?? now,
+      },
+    });
+  }
+
+  const lang = target.user.language === "EN" ? "EN" : "TR";
+  const t = T[lang];
+  const color = target.campaign.company.primaryColor || "#2563eb";
+
+  // ── Farkındalık sayfası (form gönderildikten sonra) ──
+  if (done) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
+            <ShieldAlert className="h-8 w-8 text-amber-600" />
+          </div>
+          <h1 className="text-center text-2xl font-bold text-slate-900">{t.caught}</h1>
+          <p className="mt-2 text-center text-sm text-slate-500">{t.caughtSub}</p>
+
+          <div className="mt-6 rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              {t.whatHappened}
+            </p>
+            <p className="mt-1 text-sm text-slate-600">{t.whatHappenedBody}</p>
+          </div>
+
+          <div className="mt-4">
+            <p className="text-sm font-semibold text-slate-800">{t.tipsTitle}</p>
+            <ul className="mt-2 space-y-1.5">
+              {t.tips.map((tip, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+                  {tip}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <a
+            href="/login"
+            className="mt-6 block w-full rounded-xl px-4 py-3 text-center text-sm font-medium text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: color }}
+          >
+            {t.cta}
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  // ── Sahte giriş formu ──
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-md">
+        <div className="mb-6 flex flex-col items-center">
+          <div
+            className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl text-white"
+            style={{ backgroundColor: color }}
+          >
+            <Lock className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">{t.formTitle}</h1>
+          <p className="mt-1 text-center text-xs text-slate-500">{t.formSub}</p>
+        </div>
+
+        {/* GÜVENLİK: action sunucuda hiçbir alanı okumaz/saklamaz; yalnızca olayı işaretler */}
+        <form action={`/api/sim/s/${token}`} method="POST" className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">{t.email}</label>
+            <input
+              type="email"
+              name="email"
+              autoComplete="off"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">{t.password}</label>
+            <input
+              type="password"
+              name="password"
+              autoComplete="off"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+          <button
+            type="submit"
+            className="w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: color }}
+          >
+            {t.signIn}
+          </button>
+          <p className="text-center text-xs text-slate-400">{t.forgot}</p>
+        </form>
+      </div>
+    </main>
+  );
+}

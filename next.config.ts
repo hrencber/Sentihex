@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Geliştirici göstergesini (sol alttaki "N") gizle — normal kullanıcılar görmemeli
+  devIndicators: false,
 };
 
 export default nextConfig;

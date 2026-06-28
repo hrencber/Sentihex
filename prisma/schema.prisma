@@ -1,0 +1,115 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Company {
+  id                  String               @id @default(cuid())
+  name                String               @unique
+  logoUrl             String? // e-posta ve sertifika markası için logo URL'si
+  primaryColor        String               @default("#2563eb") // marka rengi (hex) — e-posta şablonlarında kullanılır
+  emailFrom           String? // özel gönderen adı/adresi (örn. "Acme Güvenlik <noreply@acme.com>")
+  deadline            DateTime? // şirkete özel eğitim son tarihi
+  createdAt           DateTime             @default(now())
+  users               User[]
+  simulationCampaigns SimulationCampaign[]
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  password         String
+  role             String            @default("EMPLOYEE")
+  department       String?
+  language         String            @default("TR")
+  companyId        String?
+  company          Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  createdAt         DateTime           @default(now())
+  videoProgress     VideoProgress?
+  phishingAttempts  PhishingAttempt[]
+  simulationTargets SimulationTarget[]
+}
+
+model VideoProgress {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  watchedPct  Float     @default(0)
+  completed   Boolean   @default(false)
+  startedAt   DateTime? // ilk video etkileşimi — tamamlanma süresi metriği için
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+model PhishingAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  correct     Int
+  total       Int
+  passed      Boolean
+  answers     String   // JSON: {scenarioId: "PHISHING"|"LEGITIMATE"}
+  attemptNo   Int      @default(1)
+  completedAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String // örn. "user.create", "user.bulk_delete", "company.update", "deadline.update", "auth.login"
+  actorEmail String
+  actorName  String?
+  detail     String? // kısa açıklama (TR)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Phishing simülasyon kampanyası (Gophish mantığı, gömülü)
+model SimulationCampaign {
+  id        String             @id @default(cuid())
+  companyId String
+  company   Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  subject   String
+  bodyHtml  String // {{link}} yer tutucusu içerir; gönderirken token'lı URL ile değiştirilir
+  fromName  String? // gönderen override (yoksa şirketin emailFrom'u / SMTP_FROM)
+  status    String             @default("draft") // draft | sent
+  createdBy String? // oluşturan admin e-postası
+  createdAt DateTime           @default(now())
+  sentAt    DateTime?
+  targets   SimulationTarget[]
+
+  @@index([companyId])
+}
+
+// Kampanyadaki her alıcı + adım adım telemetri
+model SimulationTarget {
+  id          String             @id @default(cuid())
+  campaignId  String
+  campaign    SimulationCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token       String             @unique // takip pikseli + link için benzersiz jeton
+  sentAt      DateTime? // mail gönderildi
+  openedAt    DateTime? // mail açıldı (piksel)
+  clickedAt   DateTime? // linke tıklandı / landing açıldı
+  submittedAt DateTime? // sahte form gönderildi (şifre KAYDEDİLMEZ)
+  createdAt   DateTime           @default(now())
+
+  @@index([campaignId])
+}

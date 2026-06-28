@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma generated client (postinstall ile yeniden üretilir)
+/src/generated
+
+# sqlite (eski lokal db — artık Neon Postgres)
+*.db
+*.db-journal
+*.sqlite
+
+# geçici betikler / loglar
+*.log
+_*.mjs
+_*.mts

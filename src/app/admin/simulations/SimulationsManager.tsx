@@ -1,0 +1,301 @@
+"use client";
+
+import { useState, useActionState, useEffect, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Plus, Loader2, Send, Trash2, Eye, MousePointerClick, KeyRound } from "lucide-react";
+import { createSimCampaign, sendSimCampaign, deleteSimCampaign } from "@/lib/actions/simulations";
+
+type CompanyOption = { id: string; name: string };
+type Campaign = {
+  id: string;
+  name: string;
+  companyName: string;
+  status: string;
+  total: number;
+  sent: number;
+  opened: number;
+  clicked: number;
+  submitted: number;
+};
+
+const L = {
+  TR: {
+    count: (n: number) => `${n} kampanya`,
+    add: "Yeni Kampanya",
+    newTitle: "Yeni Simülasyon Kampanyası",
+    name: "Kampanya adı",
+    company: "Hedef şirket",
+    companyPlaceholder: "Şirket seçin…",
+    from: "Gönderen (opsiyonel)",
+    fromHint: "örn. IT Destek <support@sirket-tr.com>",
+    subject: "E-posta konusu",
+    body: "E-posta içeriği (HTML)",
+    bodyHint: "{{link}} yer tutucusunu sahte linkin geleceği yere koyun. Koymazsanız sona otomatik eklenir.",
+    save: "Oluştur",
+    cancel: "İptal",
+    empty: "Henüz kampanya yok. İlk testi oluşturun.",
+    draft: "Taslak",
+    sent: "Gönderildi",
+    send: "Gönder",
+    sendConfirm: (n: number) => `${n} çalışana gerçek phishing testi e-postası gönderilecek. Devam?`,
+    detail: "Detay",
+    delete: "Sil",
+    deleteConfirm: (name: string) => `"${name}" kampanyası ve tüm sonuçları silinecek. Emin misiniz?`,
+    cols: ["Kampanya", "Şirket", "Durum", "Gönderildi", "Açıldı", "Tıklandı", "Form", ""],
+  },
+  EN: {
+    count: (n: number) => `${n} campaigns`,
+    add: "New Campaign",
+    newTitle: "New Simulation Campaign",
+    name: "Campaign name",
+    company: "Target company",
+    companyPlaceholder: "Select a company…",
+    from: "Sender (optional)",
+    fromHint: "e.g. IT Support <support@company.com>",
+    subject: "Email subject",
+    body: "Email body (HTML)",
+    bodyHint: "Put the {{link}} placeholder where the fake link should go. If omitted, it is appended at the end.",
+    save: "Create",
+    cancel: "Cancel",
+    empty: "No campaigns yet. Create your first test.",
+    draft: "Draft",
+    sent: "Sent",
+    send: "Send",
+    sendConfirm: (n: number) => `A real phishing test email will be sent to ${n} employees. Continue?`,
+    detail: "Details",
+    delete: "Delete",
+    deleteConfirm: (name: string) => `Campaign "${name}" and all its results will be deleted. Are you sure?`,
+    cols: ["Campaign", "Company", "Status", "Sent", "Opened", "Clicked", "Form", ""],
+  },
+} as const;
+
+export default function SimulationsManager({
+  campaigns,
+  companies,
+  lang,
+}: {
+  campaigns: Campaign[];
+  companies: CompanyOption[];
+  lang: "TR" | "EN";
+}) {
+  const t = L[lang];
+  const [addOpen, setAddOpen] = useState(false);
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <p className="text-sm text-slate-500">{t.count(campaigns.length)}</p>
+        <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <DialogTrigger className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+            <Plus className="h-4 w-4" />
+            {t.add}
+          </DialogTrigger>
+          <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{t.newTitle}</DialogTitle>
+            </DialogHeader>
+            <CampaignForm lang={lang} companies={companies} onDone={() => setAddOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {campaigns.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white py-12 text-center text-slate-500 shadow-sm">
+          {t.empty}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full min-w-[820px]">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50">
+                {t.cols.map((c, i) => (
+                  <th key={i} className="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {campaigns.map((c) => (
+                <tr key={c.id} className="hover:bg-slate-50">
+                  <td className="px-5 py-3 text-sm font-medium text-slate-900">
+                    <Link href={`/admin/simulations/${c.id}`} className="hover:text-blue-600 hover:underline">
+                      {c.name}
+                    </Link>
+                  </td>
+                  <td className="px-5 py-3 text-sm text-slate-500">{c.companyName}</td>
+                  <td className="px-5 py-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs ${
+                        c.status === "sent" ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {c.status === "sent" ? t.sent : t.draft}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3 text-sm text-slate-600">{c.sent}/{c.total}</td>
+                  <td className="px-5 py-3 text-sm text-amber-600">{c.opened}</td>
+                  <td className="px-5 py-3 text-sm text-orange-600">{c.clicked}</td>
+                  <td className="px-5 py-3 text-sm font-semibold text-red-600">{c.submitted}</td>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center justify-end gap-1">
+                      {c.status !== "sent" && <SendButton campaign={c} lang={lang} />}
+                      <Link
+                        href={`/admin/simulations/${c.id}`}
+                        className="flex h-8 items-center rounded-lg px-2 text-xs text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                      >
+                        {t.detail}
+                      </Link>
+                      <DeleteButton campaign={c} lang={lang} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Funnel legend */}
+      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
+        <span className="inline-flex items-center gap-1"><Send className="h-3 w-3" /> {t.cols[3]}</span>
+        <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" /> {t.cols[4]}</span>
+        <span className="inline-flex items-center gap-1"><MousePointerClick className="h-3 w-3" /> {t.cols[5]}</span>
+        <span className="inline-flex items-center gap-1"><KeyRound className="h-3 w-3" /> {t.cols[6]}</span>
+      </div>
+    </div>
+  );
+}
+
+function CampaignForm({
+  lang,
+  companies,
+  onDone,
+}: {
+  lang: "TR" | "EN";
+  companies: CompanyOption[];
+  onDone: () => void;
+}) {
+  const t = L[lang];
+  const [state, formAction, pending] = useActionState(createSimCampaign, undefined);
+
+  useEffect(() => {
+    if (state?.success) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  return (
+    <form action={formAction} className="mt-2 space-y-4">
+      <div className="space-y-2">
+        <Label className="text-slate-700">{t.name}</Label>
+        <Input name="name" required className="bg-white border-slate-300 text-slate-900" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <Label className="text-slate-700">{t.company}</Label>
+          <select
+            name="companyId"
+            defaultValue=""
+            required
+            className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+          >
+            <option value="" disabled>{t.companyPlaceholder}</option>
+            {companies.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-slate-700">{t.from}</Label>
+          <Input name="fromName" placeholder={t.fromHint} className="bg-white border-slate-300 text-slate-900" />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label className="text-slate-700">{t.subject}</Label>
+        <Input name="subject" required className="bg-white border-slate-300 text-slate-900" />
+      </div>
+      <div className="space-y-2">
+        <Label className="text-slate-700">{t.body}</Label>
+        <textarea
+          name="bodyHtml"
+          required
+          rows={7}
+          placeholder={`<p>Merhaba,</p><p>Hesabınızı doğrulayın: <a href="{{link}}">Tıklayın</a></p>`}
+          className="w-full rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3 py-2 font-mono"
+        />
+        <p className="text-xs text-slate-400">{t.bodyHint}</p>
+      </div>
+      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+      <div className="flex justify-end gap-2 pt-1">
+        <Button type="button" variant="outline" onClick={onDone}>{t.cancel}</Button>
+        <Button type="submit" disabled={pending} className="bg-blue-600 hover:bg-blue-700">
+          {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {t.save}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function SendButton({ campaign, lang }: { campaign: Campaign; lang: "TR" | "EN" }) {
+  const t = L[lang];
+  const router = useRouter();
+  const [pending, start] = useTransition();
+
+  function handle() {
+    if (!confirm(t.sendConfirm(campaign.total))) return;
+    start(async () => {
+      const res = await sendSimCampaign(campaign.id);
+      if (res?.error) alert(res.error);
+      if (res?.success) router.refresh();
+    });
+  }
+
+  return (
+    <button
+      onClick={handle}
+      disabled={pending}
+      className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+    >
+      {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+      {t.send}
+    </button>
+  );
+}
+
+function DeleteButton({ campaign, lang }: { campaign: Campaign; lang: "TR" | "EN" }) {
+  const t = L[lang];
+  const router = useRouter();
+  const [pending, start] = useTransition();
+
+  function handle() {
+    if (!confirm(t.deleteConfirm(campaign.name))) return;
+    start(async () => {
+      const res = await deleteSimCampaign(campaign.id);
+      if (res?.error) alert(res.error);
+      else router.refresh();
+    });
+  }
+
+  return (
+    <button
+      onClick={handle}
+      disabled={pending}
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+      title={t.delete}
+    >
+      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+    </button>
+  );
+}
