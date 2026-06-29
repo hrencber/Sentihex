@@ -1,8 +1,8 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getStatusLabels, STATUS_STYLES, getUserStatus } from "@/lib/user-status";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import ResendWelcomeButton from "./ResendWelcomeButton";
 import {
   ArrowLeft,
@@ -71,8 +71,7 @@ const PAGE_LABELS = {
 } as const;
 
 export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await getFreshSession();
-  if (!session || session.role !== "ADMIN") redirect("/login");
+  const session = await requireAdmin();
 
   const lang = session.language === "EN" ? "EN" : "TR";
   const L = PAGE_LABELS[lang];
@@ -89,7 +88,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     },
   });
 
-  if (!user || user.role !== "EMPLOYEE") notFound();
+  if (!user || (user.role !== "USER" && user.role !== "ADMIN")) notFound();
 
   const statusInput = {
     videoProgress: user.videoProgress,

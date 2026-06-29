@@ -1,7 +1,7 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import { ArrowLeft, Send, Eye, MousePointerClick, KeyRound, Users } from "lucide-react";
 
 const T = {
@@ -32,8 +32,7 @@ const T = {
 } as const;
 
 export default async function SimDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await getFreshSession();
-  if (!session || session.role !== "ADMIN") redirect("/login");
+  const session = await requireAdmin();
 
   const lang = session.language === "EN" ? "EN" : "TR";
   const t = T[lang];

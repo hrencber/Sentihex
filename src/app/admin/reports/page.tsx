@@ -5,16 +5,16 @@ import PdfReportButton from "./PdfReportButton";
 import ReportsTable from "./ReportsTable";
 import { getUserStatus } from "@/lib/user-status";
 import { formatDuration, median } from "@/lib/duration";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
 
 export default async function ReportsPage() {
-  const session = await getFreshSession();
-  const t = getT(session?.language);
-  const lang = session?.language === "EN" ? "EN" : "TR";
+  const session = await requireAdmin();
+  const t = getT(session.language);
+  const lang = session.language === "EN" ? "EN" : "TR";
 
   const users = await prisma.user.findMany({
-    where: { role: "EMPLOYEE" },
+    where: { role: "USER" },
     include: {
       company: { select: { name: true } },
       videoProgress: true,

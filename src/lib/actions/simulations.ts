@@ -39,7 +39,7 @@ export async function createSimCampaign(prevState: unknown, formData: FormData):
   if (!company) return { error: "Seçilen şirket bulunamadı." };
 
   const employees = await prisma.user.findMany({
-    where: { role: "EMPLOYEE", companyId },
+    where: { role: "USER", companyId },
     select: { id: true },
   });
   if (employees.length === 0) {

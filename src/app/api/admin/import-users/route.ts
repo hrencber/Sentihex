@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import * as XLSX from "xlsx";
 import { sendWelcomeEmail } from "@/lib/emails";
+import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export async function POST(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const session = await authorizeApiAdmin();
+  if (session instanceof NextResponse) return session;
 
   const formData = await req.formData();
   const file = formData.get("file") as File;
@@ -63,7 +61,7 @@ export async function POST(req: NextRequest) {
           password: hashed,
           department: row.department ? String(row.department) : null,
           language: normalizedLang,
-          role: "EMPLOYEE",
+          role: "USER",
           companyId,
         },
       });

@@ -4,17 +4,17 @@ import ExcelImportDialog from "./ExcelImportDialog";
 import UsersTable from "./UsersTable";
 import { getUserStatus } from "@/lib/user-status";
 import { computeRiskScore } from "@/lib/risk";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
 
 export default async function UsersPage() {
-  const session = await getFreshSession();
-  const t = getT(session?.language);
-  const lang = session?.language === "EN" ? "EN" : "TR";
+  const session = await requireAdmin();
+  const t = getT(session.language);
+  const lang = session.language === "EN" ? "EN" : "TR";
 
   const [users, companies] = await Promise.all([
     prisma.user.findMany({
-      where: { role: "EMPLOYEE" },
+      where: { role: "USER" },
       include: {
         company: { select: { name: true } },
         videoProgress: true,
@@ -61,7 +61,7 @@ export default async function UsersPage() {
         </div>
         <div className="flex gap-3">
           <ExcelImportDialog lang={lang} companies={companies} />
-          <AddUserDialog lang={lang} companies={companies} />
+          <AddUserDialog lang={lang} companies={companies} founder={session.role === "FOUNDER"} />
         </div>
       </div>
 

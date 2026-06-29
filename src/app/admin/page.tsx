@@ -5,7 +5,7 @@ import CompanyFilterSelect from "./CompanyFilterSelect";
 import { daysLeftFrom, getDeadline, deadlineFormatted } from "@/lib/config";
 import { getUserStatus } from "@/lib/user-status";
 import { computeRiskScore } from "@/lib/risk";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
 
 export default async function AdminOverviewPage({
@@ -14,17 +14,17 @@ export default async function AdminOverviewPage({
   searchParams: Promise<{ company?: string }>;
 }) {
   const [session, { company: companyFilter }] = await Promise.all([
-    getFreshSession(),
+    requireAdmin(),
     searchParams,
   ]);
 
-  const t = getT(session?.language);
-  const lang = session?.language === "EN" ? "EN" : "TR";
+  const t = getT(session.language);
+  const lang = session.language === "EN" ? "EN" : "TR";
   const companyId = companyFilter || null;
 
   const [users, companies, deadline] = await Promise.all([
     prisma.user.findMany({
-      where: { role: "EMPLOYEE", ...(companyId ? { companyId } : {}) },
+      where: { role: "USER", ...(companyId ? { companyId } : {}) },
       include: {
         videoProgress: { select: { watchedPct: true, completed: true } },
         phishingAttempts: {

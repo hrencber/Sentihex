@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { logAuditAs } from "@/lib/audit";
+import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const session = await authorizeApiAdmin();
+  if (session instanceof NextResponse) return session;
 
   const { id } = await params;
   const target = await prisma.user.findUnique({ where: { id }, select: { email: true } });

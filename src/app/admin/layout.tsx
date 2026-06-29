@@ -1,13 +1,8 @@
-import { redirect } from "next/navigation";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import AdminShell from "@/components/AdminShell";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getFreshSession();
-
-  if (!session || session.role !== "ADMIN") {
-    redirect("/login");
-  }
+  const session = await requireAdmin();
 
   return <AdminShell session={session}>{children}</AdminShell>;
 }

@@ -29,7 +29,7 @@ async function main() {
       name: "Sistem Yöneticisi",
       email: "admin@sirket.com",
       password: adminPassword,
-      role: "ADMIN",
+      role: "FOUNDER",
       language: "TR",
     },
   });
@@ -44,7 +44,7 @@ async function main() {
       name: "Test Kullanıcı",
       email: "test@sirket.com",
       password: empPassword,
-      role: "EMPLOYEE",
+      role: "USER",
       department: "IT",
       language: "TR",
       companyId: company.id,
@@ -54,7 +54,7 @@ async function main() {
 
   // Backfill: şirketi olmayan tüm çalışanları varsayılan şirkete ata
   const backfilled = await prisma.user.updateMany({
-    where: { role: "EMPLOYEE", companyId: null },
+    where: { role: "USER", companyId: null },
     data: { companyId: company.id },
   });
   if (backfilled.count > 0) {

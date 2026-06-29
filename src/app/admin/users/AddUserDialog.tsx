@@ -23,6 +23,9 @@ const LABELS = {
     department: "Departman",
     company: "Şirket",
     companyPlaceholder: "Şirket seçin…",
+    role: "Rol",
+    roleUser: "Kullanıcı",
+    roleAdmin: "Yönetici",
     quizLang: "Quiz Dili",
     langTR: "Türkçe",
     langEN: "İngilizce",
@@ -37,6 +40,9 @@ const LABELS = {
     department: "Department",
     company: "Company",
     companyPlaceholder: "Select a company…",
+    role: "Role",
+    roleUser: "User",
+    roleAdmin: "Admin",
     quizLang: "Quiz Language",
     langTR: "Turkish",
     langEN: "English",
@@ -50,9 +56,11 @@ type CompanyOption = { id: string; name: string };
 export default function AddUserDialog({
   lang = "TR",
   companies,
+  founder = false,
 }: {
   lang?: "TR" | "EN";
   companies: CompanyOption[];
+  founder?: boolean;
 }) {
   const L = LABELS[lang];
   const [open, setOpen] = useState(false);
@@ -99,6 +107,19 @@ export default function AddUserDialog({
             <Label className="text-slate-700">{L.department}</Label>
             <Input name="department" placeholder="IT" className="bg-white border-slate-300 text-slate-900" />
           </div>
+          {founder && (
+            <div className="space-y-2">
+              <Label className="text-slate-700">{L.role}</Label>
+              <select
+                name="role"
+                defaultValue="USER"
+                className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+              >
+                <option value="USER">{L.roleUser}</option>
+                <option value="ADMIN">{L.roleAdmin}</option>
+              </select>
+            </div>
+          )}
           <div className="space-y-2">
             <Label className="text-slate-700">{L.quizLang}</Label>
             <select

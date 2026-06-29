@@ -4,10 +4,11 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/session";
 import { sendWelcomeEmail } from "@/lib/emails";
 import { isSmtpConfigured } from "@/lib/mail";
 import { logAuditAs } from "@/lib/audit";
+import { assertAdmin, assertFounder } from "@/lib/auth/authorization";
+import type { Role } from "@/generated/prisma/client";
 
 // Okunabilir geçici şifre üretir (yeniden gönderim için — orijinal düz metin
 // hash'lendiği için geri alınamaz).
@@ -15,21 +16,15 @@ function generateTempPassword(): string {
   return "Pa" + randomBytes(6).toString("base64").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8) + "9!";
 }
 
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") throw new Error("Yetkisiz");
-  return session;
-}
-
 type BulkResult = { error?: string; success?: boolean; count?: number };
 
 /** Seçili çalışanları toplu siler (admin hesapları korunur). */
 export async function bulkDeleteUsers(ids: string[]): Promise<BulkResult> {
-  const actor = await requireAdmin();
+  const actor = await assertAdmin();
   if (!ids.length) return { error: "Kullanıcı seçilmedi." };
 
   const res = await prisma.user.deleteMany({
-    where: { id: { in: ids }, role: "EMPLOYEE" },
+    where: { id: { in: ids }, role: "USER" },
   });
   await logAuditAs(actor, "user.bulk_delete", `${res.count} kullanıcı toplu silindi`);
   revalidatePath("/admin/users");
@@ -38,7 +33,7 @@ export async function bulkDeleteUsers(ids: string[]): Promise<BulkResult> {
 
 /** Seçili çalışanların video + quiz ilerlemesini sıfırlar. */
 export async function bulkResetProgress(ids: string[]): Promise<BulkResult> {
-  const actor = await requireAdmin();
+  const actor = await assertAdmin();
   if (!ids.length) return { error: "Kullanıcı seçilmedi." };
 
   await prisma.$transaction([
@@ -52,7 +47,7 @@ export async function bulkResetProgress(ids: string[]): Promise<BulkResult> {
 
 /** Seçili çalışanları başka bir şirkete taşır. */
 export async function bulkReassignCompany(ids: string[], companyId: string): Promise<BulkResult> {
-  const actor = await requireAdmin();
+  const actor = await assertAdmin();
   if (!ids.length) return { error: "Kullanıcı seçilmedi." };
   if (!companyId) return { error: "Şirket seçilmedi." };
 
@@ -60,7 +55,7 @@ export async function bulkReassignCompany(ids: string[], companyId: string): Pro
   if (!company) return { error: "Seçilen şirket bulunamadı." };
 
   const res = await prisma.user.updateMany({
-    where: { id: { in: ids }, role: "EMPLOYEE" },
+    where: { id: { in: ids }, role: "USER" },
     data: { companyId },
   });
   await logAuditAs(actor, "user.bulk_move", `${res.count} kullanıcı "${company.name}" şirketine taşındı`);
@@ -69,12 +64,16 @@ export async function bulkReassignCompany(ids: string[], companyId: string): Pro
 }
 
 export async function addUser(prevState: unknown, formData: FormData) {
-  const actor = await requireAdmin();
+  const actor = await assertAdmin();
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
   const department = formData.get("department") as string;
   const language = (formData.get("language") as string) === "EN" ? "EN" : "TR";
   const companyId = (formData.get("companyId") as string) || null;
+  const roleRaw = formData.get("role") as string;
+  const requestedRole: Role = roleRaw === "ADMIN" ? "ADMIN" : "USER";
+  // ADMIN can only create USER; FOUNDER can create any role
+  const role: Role = actor.role === "FOUNDER" ? requestedRole : "USER";
   // Şifre admin tarafından girilmez — güvenli rastgele üretilir, hoş geldin mailiyle iletilir
   const password = generateTempPassword();
 
@@ -104,7 +103,7 @@ export async function addUser(prevState: unknown, formData: FormData) {
       password: hashed,
       department: department || null,
       language,
-      role: "EMPLOYEE",
+      role,
       companyId,
     },
   });
@@ -142,7 +141,7 @@ export async function addUser(prevState: unknown, formData: FormData) {
  * şifre geri alınamadığı için YENİ bir geçici şifre üretir, kaydeder ve maile koyar.
  */
 export async function resendWelcomeEmail(userId: string): Promise<{ error?: string; success?: boolean }> {
-  const actor = await requireAdmin();
+  const actor = await assertAdmin();
   if (!userId) return { error: "Kullanıcı bulunamadı." };
 
   if (!isSmtpConfigured()) {
@@ -154,7 +153,7 @@ export async function resendWelcomeEmail(userId: string): Promise<{ error?: stri
     include: { company: true },
   });
   if (!user) return { error: "Kullanıcı bulunamadı." };
-  if (user.role !== "EMPLOYEE") return { error: "Yalnızca çalışanlara gönderilebilir." };
+  if (user.role !== "USER") return { error: "Yalnızca çalışanlara gönderilebilir." };
 
   const tempPassword = generateTempPassword();
   await prisma.user.update({
@@ -189,6 +188,7 @@ export async function resendWelcomeEmail(userId: string): Promise<{ error?: stri
 }
 
 export async function addAdmin(prevState: unknown, formData: FormData) {
+  await assertFounder();
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;

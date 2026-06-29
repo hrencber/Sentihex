@@ -25,18 +25,18 @@ import {
 import { logout } from "@/lib/actions/auth";
 import { getT } from "@/lib/i18n";
 import type { SessionPayload } from "@/lib/session";
+import type { Role } from "@/generated/prisma/client";
 
 type MenuSection = "main" | "profile";
 
-export default function AdminShell({
-  session,
-  children,
-}: {
-  session: SessionPayload;
-  children: React.ReactNode;
-}) {
-  const t = getT(session.language);
-  const navItems = [
+const ROLE_BADGE: Record<Role, string> = {
+  FOUNDER: "Founder",
+  ADMIN: "Admin",
+  USER: "User",
+};
+
+function getVisibleNavItems(role: Role, t: ReturnType<typeof getT>) {
+  const all = [
     { href: "/admin", icon: LayoutDashboard, label: t.adminOverviewNav, exact: true },
     { href: "/admin/companies", icon: Building2, label: t.adminCompaniesNav, exact: false },
     { href: "/admin/users", icon: Users, label: t.adminUsersNav, exact: false },
@@ -46,6 +46,20 @@ export default function AdminShell({
     { href: "/admin/audit", icon: History, label: t.adminAuditNav, exact: false },
     { href: "/admin/settings", icon: Settings, label: t.adminSettingsNav, exact: false },
   ];
+  if (role === "FOUNDER") return all;
+  // ADMIN: only dashboard + users
+  return all.slice(0, 1).concat(all.slice(2, 3));
+}
+
+export default function AdminShell({
+  session,
+  children,
+}: {
+  session: SessionPayload;
+  children: React.ReactNode;
+}) {
+  const t = getT(session.language);
+  const navItems = getVisibleNavItems(session.role, t);
 
   const [open, setOpen] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -107,7 +121,7 @@ export default function AdminShell({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">{session.name}</p>
               <span className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                Admin
+                {ROLE_BADGE[session.role]}
               </span>
             </div>
           </div>

@@ -27,7 +27,7 @@ async function authorize(req: NextRequest): Promise<boolean> {
     if (fromHeader || fromQuery) return true;
   }
   const session = await getSession();
-  return !!session && session.role === "ADMIN";
+  return !!session && (session.role === "FOUNDER" || session.role === "ADMIN");
 }
 
 async function run() {
@@ -37,7 +37,7 @@ async function run() {
 
   const incomplete = await prisma.user.findMany({
     where: {
-      role: "EMPLOYEE",
+      role: "USER",
       NOT: { phishingAttempts: { some: { passed: true } } },
     },
     select: {

@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import type { Role } from "@/generated/prisma/client";
 
 const SECRET = new TextEncoder().encode(
   process.env.SESSION_SECRET || "phishing-awareness-secret-key-2024"
@@ -10,7 +11,7 @@ export interface SessionPayload {
   userId: string;
   email: string;
   name: string;
-  role: string;
+  role: Role;
   language: string;
   companyId: string | null;
   companyName: string | null;

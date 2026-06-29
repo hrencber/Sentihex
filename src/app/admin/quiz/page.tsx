@@ -1,13 +1,13 @@
 import { scenarios, type Answer } from "@/lib/scenarios-meta";
 import { prisma } from "@/lib/prisma";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
 import AiScenarioGenerator from "./AiScenarioGenerator";
 
 export default async function AdminQuizPage() {
-  const session = await getFreshSession();
-  const t = getT(session?.language);
-  const isEN = session?.language === "EN";
+  const session = await requireAdmin();
+  const t = getT(session.language);
+  const isEN = session.language === "EN";
 
   // Tüm denemelerin cevaplarından senaryo bazlı başarı oranını hesapla
   const attempts = await prisma.phishingAttempt.findMany({ select: { answers: true } });

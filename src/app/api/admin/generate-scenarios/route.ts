@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { getSession } from "@/lib/session";
 import { logAuditAs } from "@/lib/audit";
+import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export const maxDuration = 60;
 
@@ -45,10 +45,8 @@ const SCENARIO_SCHEMA = {
 } as const;
 
 export async function POST(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
-  }
+  const session = await authorizeApiAdmin();
+  if (session instanceof NextResponse) return session;
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json(

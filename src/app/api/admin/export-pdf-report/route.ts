@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { authorizeApiAdmin } from "@/lib/auth/authorization";
 import { jsPDF } from "jspdf";
 import { getUserStatus } from "@/lib/user-status";
 import { computeRiskScore } from "@/lib/risk";
@@ -68,10 +68,8 @@ const txt = {
 type StatusKey = "completed" | "video_done" | "failed" | "in_progress" | "not_started";
 
 export async function GET(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const session = await authorizeApiAdmin();
+  if (session instanceof NextResponse) return session;
 
   const lang: "TR" | "EN" = session.language === "EN" ? "EN" : "TR";
   const tt = txt[lang];
@@ -79,7 +77,7 @@ export async function GET(req: NextRequest) {
   const companyId = req.nextUrl.searchParams.get("company") || null;
 
   const users = await prisma.user.findMany({
-    where: { role: "EMPLOYEE", ...(companyId ? { companyId } : {}) },
+    where: { role: "USER", ...(companyId ? { companyId } : {}) },
     include: {
       company: { select: { name: true } },
       videoProgress: { select: { watchedPct: true, completed: true, startedAt: true } },

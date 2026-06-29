@@ -24,12 +24,18 @@ model Company {
   simulationCampaigns SimulationCampaign[]
 }
 
+enum Role {
+  FOUNDER
+  ADMIN
+  USER
+}
+
 model User {
   id               String            @id @default(cuid())
   name             String
   email            String            @unique
   password         String
-  role             String            @default("EMPLOYEE")
+  role             Role              @default(USER)
   department       String?
   language         String            @default("TR")
   companyId        String?

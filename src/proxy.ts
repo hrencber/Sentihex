@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import type { Role } from "@/generated/prisma/client";
 
 const SECRET = new TextEncoder().encode(
   process.env.SESSION_SECRET || "phishing-awareness-secret-key-2024"
@@ -24,9 +25,9 @@ export default async function proxy(req: NextRequest) {
 
   try {
     const { payload } = await jwtVerify(token, SECRET);
-    const role = payload.role as string;
+    const role = payload.role as Role;
 
-    if (adminPaths.some((p) => pathname.startsWith(p)) && role !== "ADMIN") {
+    if (adminPaths.some((p) => pathname.startsWith(p)) && role === "USER") {
       return NextResponse.redirect(new URL("/dashboard", req.url));
     }
 

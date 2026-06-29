@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import * as XLSX from "xlsx";
+import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export async function GET() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const session = await authorizeApiAdmin();
+  if (session instanceof NextResponse) return session;
 
   const users = await prisma.user.findMany({
-    where: { role: "EMPLOYEE" },
+    where: { role: "USER" },
     include: {
       company: { select: { name: true } },
       videoProgress: true,

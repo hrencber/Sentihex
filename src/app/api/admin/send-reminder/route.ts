@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { getDeadline } from "@/lib/config";
 import { isSmtpConfigured } from "@/lib/mail";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
+import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export const maxDuration = 60;
 
 export async function POST() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
-  }
+  const session = await authorizeApiAdmin();
+  if (session instanceof NextResponse) return session;
 
   if (!isSmtpConfigured()) {
     return NextResponse.json(
@@ -23,7 +21,7 @@ export async function POST() {
   // Eğitimi tamamlamamış çalışanlar (quiz'i geçmemiş)
   const incomplete = await prisma.user.findMany({
     where: {
-      role: "EMPLOYEE",
+      role: "USER",
       NOT: { phishingAttempts: { some: { passed: true } } },
     },
     select: {

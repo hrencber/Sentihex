@@ -1,10 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { getFreshSession } from "@/lib/current-user";
+import { requireAdmin } from "@/lib/auth/authorization";
 import SimulationsManager from "./SimulationsManager";
 
 export default async function AdminSimulationsPage() {
-  const session = await getFreshSession();
-  const lang = session?.language === "EN" ? "EN" : "TR";
+  const session = await requireAdmin();
+  const lang = session.language === "EN" ? "EN" : "TR";
 
   const [campaigns, companies] = await Promise.all([
     prisma.simulationCampaign.findMany({
