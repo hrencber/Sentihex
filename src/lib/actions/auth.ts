@@ -52,7 +52,7 @@ export async function login(prevState: unknown, formData: FormData) {
   });
 
   // Güvenlik açısından yönetici girişlerini denetim kaydına al
-  if (user.role === "ADMIN") {
+  if (user.role === "FOUNDER" || user.role === "ADMIN") {
     await logAudit({ action: "auth.login", actorEmail: user.email, actorName: user.name, detail: "Yönetici girişi" });
     redirect("/admin");
   } else {
