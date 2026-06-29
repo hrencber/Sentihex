@@ -2,6 +2,9 @@ import { cache } from 'react';
 import { getSession, createSession, type SessionPayload } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 
+// Temporary: Track prisma.user.findUnique() calls per request
+let requestQueryCount = 0;
+
 /**
  * Oturumu JWT'den okur, ardından kullanıcıyı DB'den TAZE çeker.
  * Admin bir kullanıcının adını/dilini değiştirdiğinde, eski JWT yerine
@@ -14,6 +17,10 @@ async function getFreshSessionImpl(): Promise<SessionPayload | null> {
   if (!session) {
     return null;
   }
+
+  // Temporary: Count database queries
+  requestQueryCount++;
+  console.log(`[VERIFY] prisma.user.findUnique() call #${requestQueryCount} during this request`);
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId },
@@ -68,3 +75,10 @@ async function getFreshSessionImpl(): Promise<SessionPayload | null> {
  * Uses React's cache() API, which is request-scoped and secure.
  */
 export const getFreshSession = cache(getFreshSessionImpl);
+
+// Temporary: Export function to report query count and reset for next request
+export function getQueryCountAndReset(): number {
+  const count = requestQueryCount;
+  requestQueryCount = 0; // Reset for next request
+  return count;
+}
