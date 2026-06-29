@@ -65,6 +65,7 @@ model PhishingAttempt {
   completedAt DateTime @default(now())
 
   @@index([userId])
+  @@index([userId, completedAt])
 }
 
 model Setting {

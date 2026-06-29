@@ -10,14 +10,14 @@ const FALLBACK_DEADLINE = new Date("2026-07-30T23:59:59");
  */
 export async function getDeadline(companyId?: string | null): Promise<Date> {
   try {
-    if (companyId) {
-      const company = await prisma.company.findUnique({
+    const [company, setting] = await Promise.all([
+      companyId ? prisma.company.findUnique({
         where: { id: companyId },
         select: { deadline: true },
-      });
-      if (company?.deadline) return new Date(company.deadline);
-    }
-    const setting = await prisma.setting.findUnique({ where: { key: "training_deadline" } });
+      }) : Promise.resolve(null),
+      prisma.setting.findUnique({ where: { key: "training_deadline" } }),
+    ]);
+    if (company?.deadline) return new Date(company.deadline);
     if (setting?.value) return new Date(setting.value);
   } catch {
     // DB henüz hazır değilse fallback kullan

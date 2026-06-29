@@ -15,22 +15,16 @@ export default async function AdminOverviewPage({
 }: {
   searchParams: Promise<{ company?: string }>;
 }) {
-  const pageStart = performance.now();
-  console.log("[PERF] AdminOverviewPage START");
-
-  const sessionStart = performance.now();
-  const session = await getFreshSession();
-  const sessionDuration = performance.now() - sessionStart;
-  console.log(`[PERF] AdminOverviewPage getFreshSession duration: ${sessionDuration.toFixed(2)}ms`);
+  const [session, { company: companyFilter }] = await Promise.all([
+    getFreshSession(),
+    searchParams,
+  ]);
 
   const t = getT(session?.language);
   const lang = session?.language === "EN" ? "EN" : "TR";
-
-  const { company: companyFilter } = await searchParams;
   const companyId = companyFilter || null;
 
-  const queriesStart = performance.now();
-  const [users, companies] = await Promise.all([
+  const [users, companies, deadline] = await Promise.all([
     prisma.user.findMany({
       where: { role: "EMPLOYEE", ...(companyId ? { companyId } : {}) },
       include: {
@@ -43,9 +37,8 @@ export default async function AdminOverviewPage({
       },
     }),
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    getDeadline(companyId),
   ]);
-  const queriesDuration = performance.now() - queriesStart;
-  console.log(`[PERF] prisma.user.findMany + company.findMany duration: ${queriesDuration.toFixed(2)}ms (users: ${users.length}, companies: ${companies.length})`);
 
   const counts = { completed: 0, video_done: 0, failed: 0, in_progress: 0, not_started: 0 };
   for (const u of users) counts[getUserStatus(u)]++;
@@ -57,8 +50,6 @@ export default async function AdminOverviewPage({
   const notStarted = counts.not_started;
   const incompleteCount = totalUsers - completedUsers;
 
-  // Risk skoru: ortalama + dağılım
-  const riskStart = performance.now();
   const riskDist = { low: 0, medium: 0, high: 0 };
   let riskSum = 0;
   for (const u of users) {
@@ -72,18 +63,12 @@ export default async function AdminOverviewPage({
     riskSum += r.score;
     riskDist[r.level]++;
   }
-  const riskDuration = performance.now() - riskStart;
-  console.log(`[PERF] Risk score computation duration: ${riskDuration.toFixed(2)}ms`);
 
   const avgRisk = totalUsers > 0 ? Math.round(riskSum / totalUsers) : 0;
   const avgRiskColor =
     avgRisk < 30 ? "text-green-600" : avgRisk <= 60 ? "text-amber-600" : "text-red-600";
 
-  const deadlineStart = performance.now();
-  const deadline = await getDeadline(companyId);
   const daysLeft = daysLeftFrom(deadline);
-  const deadlineDuration = performance.now() - deadlineStart;
-  console.log(`[PERF] getDeadline duration: ${deadlineDuration.toFixed(2)}ms`);
   const deadlineStr = deadlineFormatted(deadline, lang === "EN" ? "en" : "tr");
   const deadlineBg =
     daysLeft <= 7
@@ -98,10 +83,6 @@ export default async function AdminOverviewPage({
     { label: t.adminStatInProgress, value: inProgress, icon: Clock, color: "amber" },
     { label: t.adminStatNotStarted, value: notStarted, icon: AlertTriangle, color: "red" },
   ];
-
-  const totalDuration = performance.now() - pageStart;
-  console.log(`[PERF] AdminOverviewPage END: ${totalDuration.toFixed(2)}ms`);
-  console.log(`[PERF] AdminOverviewPage breakdown: session=${sessionDuration.toFixed(2)}ms, queries=${queriesDuration.toFixed(2)}ms, risk=${riskDuration.toFixed(2)}ms, deadline=${deadlineDuration.toFixed(2)}ms, total=${totalDuration.toFixed(2)}ms`);
 
   return (
     <div className="p-8">
