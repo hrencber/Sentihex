@@ -1,4 +1,4 @@
-import { getDeadline, deadlineFormatted, deadlineToInputValue, daysUntilDeadline } from "@/lib/config";
+import { getDeadline, deadlineFormatted, deadlineToInputValue, daysLeftFrom } from "@/lib/config";
 import { setDeadline } from "@/lib/actions/admin";
 import { setLanguage } from "@/lib/actions/language";
 import { Calendar, Clock, CheckCircle2, KeyRound, Globe } from "lucide-react";
@@ -9,11 +9,11 @@ import { getT } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const [session, deadline, daysLeft] = await Promise.all([
+  const [session, deadline] = await Promise.all([
     getFreshSession(),
     getDeadline(),
-    daysUntilDeadline(),
   ]);
+  const daysLeft = daysLeftFrom(deadline);
   const lang = session?.language === "EN" ? "EN" : "TR";
   const t = getT(lang);
 

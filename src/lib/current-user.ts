@@ -1,4 +1,4 @@
-import { cache } from 'react';
+import { cache } from "react";
 import { getSession, createSession, type SessionPayload } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 
@@ -10,6 +10,9 @@ let requestQueryCount = 0;
  * Admin bir kullanıcının adını/dilini değiştirdiğinde, eski JWT yerine
  * güncel veriyi döndürür ve çerezi sessizce yeniler.
  * Kullanıcı silinmişse null döner.
+ *
+ * React.cache() ile sarılıdır, böylece aynı render geçişinde layout
+ * ve sayfa tarafından iki kez çağrıldığında DB sorgusu tekrarlanmaz.
  */
 async function getFreshSessionImpl(): Promise<SessionPayload | null> {
   const session = await getSession();

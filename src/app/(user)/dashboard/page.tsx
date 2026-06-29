@@ -17,7 +17,7 @@ import {
 
 import { passThreshold } from "@/lib/quiz";
 import { getT, motivationalQuotes, toLang } from "@/lib/i18n";
-import { daysUntilDeadline, getDeadline, deadlineFormatted } from "@/lib/config";
+import { daysLeftFrom, getDeadline, deadlineFormatted } from "@/lib/config";
 import { computeBadges } from "@/lib/badges";
 import BadgesGrid from "@/components/BadgesGrid";
 
@@ -48,10 +48,8 @@ export default async function DashboardPage() {
 
   const quotes = motivationalQuotes[lang];
   const quote = quotes[attemptNo % quotes.length];
-  const [deadline, daysLeft] = await Promise.all([
-    getDeadline(session.companyId),
-    daysUntilDeadline(session.companyId),
-  ]);
+  const deadline = await getDeadline(session.companyId);
+  const daysLeft = daysLeftFrom(deadline);
   const deadlineStr = deadlineFormatted(deadline, lang === "TR" ? "tr" : "en");
 
   const badges = computeBadges({

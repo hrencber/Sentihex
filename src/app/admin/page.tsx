@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Users, CheckCircle2, AlertTriangle, Clock, Calendar, ShieldAlert } from "lucide-react";
 import SendReminderButton from "./SendReminderButton";
 import CompanyFilterSelect from "./CompanyFilterSelect";
-import { daysUntilDeadline, getDeadline, deadlineFormatted } from "@/lib/config";
+import { daysLeftFrom, getDeadline, deadlineFormatted } from "@/lib/config";
 import { getUserStatus } from "@/lib/user-status";
 import { computeRiskScore } from "@/lib/risk";
 import { getFreshSession } from "@/lib/current-user";
@@ -80,13 +80,10 @@ export default async function AdminOverviewPage({
     avgRisk < 30 ? "text-green-600" : avgRisk <= 60 ? "text-amber-600" : "text-red-600";
 
   const deadlineStart = performance.now();
-  const [deadline, daysLeft] = await Promise.all([
-    getDeadline(companyId),
-    daysUntilDeadline(companyId),
-  ]);
+  const deadline = await getDeadline(companyId);
+  const daysLeft = daysLeftFrom(deadline);
   const deadlineDuration = performance.now() - deadlineStart;
-  console.log(`[PERF] getDeadline + daysUntilDeadline duration: ${deadlineDuration.toFixed(2)}ms`);
-
+  console.log(`[PERF] getDeadline duration: ${deadlineDuration.toFixed(2)}ms`);
   const deadlineStr = deadlineFormatted(deadline, lang === "EN" ? "en" : "tr");
   const deadlineBg =
     daysLeft <= 7

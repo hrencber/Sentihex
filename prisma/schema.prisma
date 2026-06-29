@@ -38,6 +38,8 @@ model User {
   videoProgress     VideoProgress?
   phishingAttempts  PhishingAttempt[]
   simulationTargets SimulationTarget[]
+
+  @@index([companyId])
 }
 
 model VideoProgress {
@@ -61,6 +63,8 @@ model PhishingAttempt {
   answers     String   // JSON: {scenarioId: "PHISHING"|"LEGITIMATE"}
   attemptNo   Int      @default(1)
   completedAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model Setting {
