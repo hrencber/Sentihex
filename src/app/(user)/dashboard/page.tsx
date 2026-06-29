@@ -21,8 +21,6 @@ import { daysLeftFrom, getDeadline, deadlineFormatted } from "@/lib/config";
 import { computeBadges } from "@/lib/badges";
 import BadgesGrid from "@/components/BadgesGrid";
 
-export const dynamic = "force-dynamic";
-
 export default async function DashboardPage() {
   const session = await getFreshSession();
   if (!session) redirect("/login");

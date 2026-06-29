@@ -4,8 +4,6 @@ import { getT } from "@/lib/i18n";
 import { deadlineFormatted, deadlineToInputValue } from "@/lib/config";
 import CompaniesManager from "./CompaniesManager";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminCompaniesPage() {
   const session = await getFreshSession();
   const lang = session?.language === "EN" ? "EN" : "TR";

@@ -4,8 +4,6 @@ import { getFreshSession } from "@/lib/current-user";
 import { getT } from "@/lib/i18n";
 import AiScenarioGenerator from "./AiScenarioGenerator";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminQuizPage() {
   const session = await getFreshSession();
   const t = getT(session?.language);

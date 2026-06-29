@@ -5,8 +5,6 @@ import { setLanguage } from "@/lib/actions/language";
 import { getT, toLang } from "@/lib/i18n";
 import { Globe, KeyRound } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 export default async function SettingsPage() {
   const session = await getFreshSession();
   if (!session) redirect("/login");

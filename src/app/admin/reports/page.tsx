@@ -8,8 +8,6 @@ import { formatDuration, median } from "@/lib/duration";
 import { getFreshSession } from "@/lib/current-user";
 import { getT } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 export default async function ReportsPage() {
   const session = await getFreshSession();
   const t = getT(session?.language);

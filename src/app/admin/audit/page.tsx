@@ -2,8 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { getFreshSession } from "@/lib/current-user";
 import { getT } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 // İşlem koduna göre renk
 const ACTION_STYLES: Record<string, string> = {
   "user.create": "bg-green-100 text-green-700",

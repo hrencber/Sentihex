@@ -8,8 +8,6 @@ import { computeRiskScore } from "@/lib/risk";
 import { getFreshSession } from "@/lib/current-user";
 import { getT } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminOverviewPage({
   searchParams,
 }: {

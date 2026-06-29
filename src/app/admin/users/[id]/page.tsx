@@ -17,8 +17,6 @@ import {
   ClipboardList,
 } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 const PAGE_LABELS = {
   TR: {
     back: "Kullanıcılara Dön",

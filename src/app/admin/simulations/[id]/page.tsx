@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { getFreshSession } from "@/lib/current-user";
 import { ArrowLeft, Send, Eye, MousePointerClick, KeyRound, Users } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 const T = {
   TR: {
     back: "Kampanyalara Dön",

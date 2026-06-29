@@ -3,8 +3,6 @@ import { getFreshSession } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import CertificateDownloadButton from "./CertificateDownloadButton";
 
-export const dynamic = "force-dynamic";
-
 const t = {
   TR: {
     heading: "TAMAMLAMA SERTİFİKASI",

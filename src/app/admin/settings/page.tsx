@@ -6,8 +6,6 @@ import ChangePasswordForm from "@/components/ChangePasswordForm";
 import { getFreshSession } from "@/lib/current-user";
 import { getT } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminSettingsPage() {
   const [session, deadline] = await Promise.all([
     getFreshSession(),

@@ -1,14 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { getFreshSession } from "@/lib/current-user";
-import { getT } from "@/lib/i18n";
 import SimulationsManager from "./SimulationsManager";
-
-export const dynamic = "force-dynamic";
 
 export default async function AdminSimulationsPage() {
   const session = await getFreshSession();
   const lang = session?.language === "EN" ? "EN" : "TR";
-  const t = getT(lang);
 
   const [campaigns, companies] = await Promise.all([
     prisma.simulationCampaign.findMany({

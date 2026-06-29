@@ -10,8 +10,6 @@ import { scenarios, localize } from "@/lib/scenarios-meta";
 import ConfettiEffect from "@/components/ConfettiEffect";
 import CertificateButton from "@/components/CertificateButton";
 
-export const dynamic = "force-dynamic";
-
 export default async function QuizResultsPage() {
   const session = await getFreshSession();
   if (!session) redirect("/login");

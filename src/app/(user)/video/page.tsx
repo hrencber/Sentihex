@@ -4,8 +4,6 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { prisma } from "@/lib/prisma";
 import { getT, toLang } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 export default async function VideoPage() {
   const session = await getFreshSession();
   if (!session) redirect("/login");
