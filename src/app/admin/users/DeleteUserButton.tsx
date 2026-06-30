@@ -35,6 +35,8 @@ export default function DeleteUserButton({
       onClick={handleDelete}
       disabled={loading}
       className="text-slate-500 hover:text-red-600 hover:bg-red-50"
+      aria-label={t.actionDelete}
+      title={t.actionDelete}
     >
       {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
     </Button>

@@ -224,6 +224,7 @@ const tr = {
   loading: "Yükleniyor...",
   // Delete confirmation
   deleteConfirm: (name: string) => `${name} kullanıcısını silmek istediğinize emin misiniz?`,
+  actionDelete: "Sil",
   // Quiz results — wrong answer summary
   reviewTitle: "Cevaplarınız",
   reviewCorrect: "Doğru",
@@ -432,6 +433,7 @@ const en: typeof tr = {
   loading: "Loading...",
   // Delete confirmation
   deleteConfirm: (name: string) => `Are you sure you want to delete ${name}?`,
+  actionDelete: "Delete",
   // Quiz results — wrong answer summary
   reviewTitle: "Your Answers",
   reviewCorrect: "Correct",
