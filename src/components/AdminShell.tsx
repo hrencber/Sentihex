@@ -29,12 +29,6 @@ import type { Role } from "@/generated/prisma/client";
 
 type MenuSection = "main" | "profile";
 
-const ROLE_BADGE: Record<Role, string> = {
-  FOUNDER: "Founder",
-  ADMIN: "Admin",
-  USER: "User",
-};
-
 function getVisibleNavItems(role: Role, t: ReturnType<typeof getT>) {
   const all = [
     { href: "/admin", icon: LayoutDashboard, label: t.adminOverviewNav, exact: true },
@@ -60,6 +54,7 @@ export default function AdminShell({
 }) {
   const t = getT(session.language);
   const navItems = getVisibleNavItems(session.role, t);
+  const roleLabel = session.role === "FOUNDER" ? t.roleFounder : session.role === "ADMIN" ? t.roleAdmin : t.roleUser;
 
   const [open, setOpen] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -121,7 +116,7 @@ export default function AdminShell({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">{session.name}</p>
               <span className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                {ROLE_BADGE[session.role]}
+                {roleLabel}
               </span>
             </div>
           </div>
@@ -200,7 +195,7 @@ export default function AdminShell({
             <button
               onClick={() => setOpen(false)}
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Daralt"
+              aria-label={t.sidebarCollapse}
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
@@ -210,8 +205,8 @@ export default function AdminShell({
             <button
               onClick={() => setOpen(true)}
               className="group relative flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 shadow-sm shadow-blue-500/20 transition-colors hover:bg-blue-700"
-              aria-label="Genişlet"
-              title="Paneli aç"
+              aria-label={t.sidebarExpand}
+              title={t.sidebarOpen}
             >
               <Shield className="h-5 w-5 text-white transition-opacity duration-150 group-hover:opacity-0" />
               <PanelLeftOpen className="absolute h-5 w-5 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100" />

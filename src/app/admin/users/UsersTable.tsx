@@ -17,6 +17,7 @@ import {
 import { getStatusLabels, STATUS_STYLES, type StatusKey } from "@/lib/user-status";
 import { RISK_STYLES, riskLabel, type RiskLevel } from "@/lib/risk";
 import { bulkDeleteUsers, bulkResetProgress, bulkReassignCompany } from "./actions";
+import EditUserDialog from "@/components/EditUserDialog";
 import DeleteUserButton from "./DeleteUserButton";
 import SendResetDialog from "./SendResetDialog";
 
@@ -35,6 +36,10 @@ type Row = {
   status: StatusKey;
   riskScore: number;
   riskLevel: RiskLevel;
+  role: string;
+  isActive: boolean;
+  position: string | null;
+  companyId: string | null;
 };
 
 type CompanyOption = { id: string; name: string };
@@ -90,10 +95,12 @@ export default function UsersTable({
   rows,
   lang = "TR",
   companies = [],
+  isFounder = false,
 }: {
   rows: Row[];
   lang?: "TR" | "EN";
   companies?: CompanyOption[];
+  isFounder?: boolean;
 }) {
   const L = LABELS[lang];
   const router = useRouter();
@@ -368,6 +375,25 @@ export default function UsersTable({
                 </td>
                 <td className="px-5 py-3">
                   <div className="flex items-center gap-1">
+                    {(isFounder || r.role === "USER") && (
+                      <EditUserDialog
+                        user={{
+                          id: r.id,
+                          name: r.name,
+                          email: r.email,
+                          role: r.role,
+                          department: r.department,
+                          position: r.position,
+                          language: r.language,
+                          companyId: r.companyId,
+                          isActive: r.isActive,
+                        }}
+                        lang={lang}
+                        companies={companies}
+                        isFounder={isFounder}
+                        compact
+                      />
+                    )}
                     <SendResetDialog userId={r.id} lang={lang} userName={r.name} />
                     <DeleteUserButton userId={r.id} userName={r.name} lang={lang} />
                   </div>

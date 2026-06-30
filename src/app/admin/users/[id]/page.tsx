@@ -106,7 +106,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   const infoRows = [
     { icon: User, label: L.name, value: user.name },
     { icon: Mail, label: L.email, value: user.email },
-    { icon: BadgeCheck, label: "Rol", value: roleLabel },
+    { icon: BadgeCheck, label: lang === "EN" ? "Role" : "Rol", value: roleLabel },
     { icon: Building2, label: L.company, value: user.company?.name ?? "—" },
     { icon: Briefcase, label: L.department, value: user.department ?? "—" },
     { icon: Globe, label: L.langLabel, value: user.language === "EN" ? L.langEN : L.langTR },

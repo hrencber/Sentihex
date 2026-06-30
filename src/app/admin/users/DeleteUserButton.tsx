@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Trash2, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getT } from "@/lib/i18n";
 
 export default function DeleteUserButton({
   userId,
@@ -14,14 +15,12 @@ export default function DeleteUserButton({
   userName: string;
   lang?: "TR" | "EN";
 }) {
+  const t = getT(lang);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   async function handleDelete() {
-    const msg =
-      lang === "EN"
-        ? `Are you sure you want to delete ${userName}?`
-        : `${userName} kullanıcısını silmek istediğinize emin misiniz?`;
+    const msg = t.deleteConfirm(userName);
     if (!confirm(msg)) return;
     setLoading(true);
     await fetch(`/api/admin/users/${userId}`, { method: "DELETE" });

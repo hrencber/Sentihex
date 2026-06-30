@@ -85,7 +85,7 @@ export default function PhishingQuiz({
       router.refresh();
       router.push("/quiz/results");
     } catch {
-      setError("Bir hata oluştu. Tekrar deneyin.");
+      setError(language === "EN" ? "An error occurred. Please try again." : "Bir hata oluştu. Tekrar deneyin.");
       setSubmitting(false);
     }
   }
@@ -151,6 +151,8 @@ export default function PhishingQuiz({
               <span className="mr-1 hidden text-sm text-slate-600 sm:inline">
                 {language === "TR" ? "Bu mesaj:" : "This message is:"}
               </span>
+
+
               <button
                 onClick={() => pickAnswer("PHISHING")}
                 className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"

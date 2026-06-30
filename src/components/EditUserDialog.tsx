@@ -80,11 +80,13 @@ export default function EditUserDialog({
   lang = "TR",
   companies,
   isFounder = false,
+  compact = false,
 }: {
   user: UserData;
   lang?: "TR" | "EN";
   companies: CompanyOption[];
   isFounder?: boolean;
+  compact?: boolean;
 }) {
   const L = LABELS[lang];
   const [open, setOpen] = useState(false);
@@ -99,9 +101,9 @@ export default function EditUserDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+      <DialogTrigger className={compact ? "inline-flex items-center justify-center rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600" : "inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700"}>
         <Pencil className="h-3.5 w-3.5" />
-        {L.trigger}
+        {compact ? null : L.trigger}
       </DialogTrigger>
       <DialogContent className="bg-white border-slate-200 text-slate-900 max-h-[90vh] overflow-y-auto">
         <DialogHeader>

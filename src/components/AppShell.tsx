@@ -17,7 +17,7 @@ import {
   Mail,
 } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
-import { getT, toLang } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
 import type { SessionPayload } from "@/lib/session";
 
 type MenuSection = "main" | "profile";
@@ -37,7 +37,6 @@ export default function AppShell({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const t = getT(session.language);
-  const lang = toLang(session.language);
   const initial = (session.name?.trim()?.[0] ?? "?").toLocaleUpperCase("tr-TR");
 
   useEffect(() => {
@@ -100,7 +99,7 @@ export default function AppShell({
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-100"
             >
               <User className="h-4 w-4 flex-shrink-0 text-slate-400" />
-              <span className="flex-1 text-left">{lang === "TR" ? "Profil" : "Profile"}</span>
+              <span className="flex-1 text-left">{t.profile}</span>
               <ChevronRight className="h-4 w-4 text-slate-300" />
             </button>
             <div className="my-1 border-t border-slate-100" />
@@ -127,22 +126,20 @@ export default function AppShell({
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-semibold text-slate-800">
-              {lang === "TR" ? "Profil" : "Profile"}
-            </span>
+            <span className="text-sm font-semibold text-slate-800">{t.profile}</span>
           </div>
           <div className="space-y-3 p-4">
             <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-3">
               <User className="h-4 w-4 flex-shrink-0 text-slate-400" />
               <div className="min-w-0">
-                <p className="text-xs text-slate-400">{lang === "TR" ? "Ad Soyad" : "Full Name"}</p>
+                <p className="text-xs text-slate-400">{t.adminDetailName}</p>
                 <p className="truncate text-sm font-medium text-slate-800">{session.name}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-3">
               <Mail className="h-4 w-4 flex-shrink-0 text-slate-400" />
               <div className="min-w-0">
-                <p className="text-xs text-slate-400">{lang === "TR" ? "E-posta" : "Email"}</p>
+                <p className="text-xs text-slate-400">{t.adminDetailEmail}</p>
                 <p className="truncate text-sm font-medium text-slate-800">{session.email}</p>
               </div>
             </div>
@@ -172,7 +169,7 @@ export default function AppShell({
             <button
               onClick={() => setOpen(false)}
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Daralt"
+              aria-label={t.sidebarCollapse}
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
@@ -182,8 +179,8 @@ export default function AppShell({
             <button
               onClick={() => setOpen(true)}
               className="group relative flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 shadow-sm shadow-blue-500/20 transition-colors hover:bg-blue-700"
-              aria-label="Genişlet"
-              title="Paneli aç"
+              aria-label={t.sidebarExpand}
+              title={t.sidebarOpen}
             >
               <Shield className="h-5 w-5 text-white transition-opacity duration-150 group-hover:opacity-0" />
               <PanelLeftOpen className="absolute h-5 w-5 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
@@ -212,10 +209,10 @@ export default function AppShell({
                 ? "bg-blue-50 font-medium text-blue-700"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             } ${open ? "" : "justify-center"}`}
-            title={lang === "TR" ? "Ayarlar" : "Settings"}
+            title={t.navSettings}
           >
             <Settings className="h-5 w-5 flex-shrink-0" />
-            {open && (lang === "TR" ? "Ayarlar" : "Settings")}
+            {open && t.navSettings}
           </Link>
         </nav>
 

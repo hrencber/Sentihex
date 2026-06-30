@@ -26,7 +26,7 @@ async function main() {
     where: { email: "admin@sirket.com" },
     update: { role: "FOUNDER" },
     create: {
-      name: "Sistem Yöneticisi",
+      name: "System Administrator",
       email: "admin@sirket.com",
       password: adminPassword,
       role: "FOUNDER",

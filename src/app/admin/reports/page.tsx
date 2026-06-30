@@ -66,7 +66,7 @@ export default async function ReportsPage() {
         </div>
         <div className="flex gap-3">
           <PdfReportButton lang={lang} />
-          <ExportButton />
+          <ExportButton lang={lang} />
         </div>
       </div>
 

@@ -10,6 +10,7 @@ type Labels = {
   confirm: string;
   submit: string;
   success: string;
+  hint?: string;
 };
 
 export default function ChangePasswordForm({
@@ -23,10 +24,6 @@ export default function ChangePasswordForm({
 }) {
   const [state, action, pending] = useActionState(changePassword, undefined);
   const formRef = useRef<HTMLFormElement>(null);
-  const hint =
-    lang === "EN"
-      ? "At least 8 characters, including one number and one special character."
-      : "En az 8 karakter; en az bir rakam ve bir özel karakter içermeli.";
 
   useEffect(() => {
     if (state?.success) formRef.current?.reset();
@@ -41,7 +38,7 @@ export default function ChangePasswordForm({
       <input name="current" type="password" placeholder={labels.current} required className={inputCls} />
       <input name="next" type="password" placeholder={labels.next} required minLength={8} className={inputCls} />
       <input name="confirm" type="password" placeholder={labels.confirm} required minLength={8} className={inputCls} />
-      <p className="text-xs text-slate-400">{hint}</p>
+      <p className="text-xs text-slate-400">{labels.hint}</p>
 
       {state?.error && (
         <div className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">

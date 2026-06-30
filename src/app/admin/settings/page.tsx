@@ -144,6 +144,7 @@ export default async function AdminSettingsPage() {
               confirm: t.pwConfirm,
               submit: t.pwSubmit,
               success: t.pwSuccess,
+              hint: t.pwHint,
             }}
           />
         </div>

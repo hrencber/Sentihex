@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FileText, Loader2 } from "lucide-react";
+import { getT } from "@/lib/i18n";
 
 export default function PdfReportButton({ lang = "TR" }: { lang?: "TR" | "EN" }) {
+  const t = getT(lang);
   const [loading, setLoading] = useState(false);
-  const label = lang === "EN" ? "PDF Report" : "PDF Rapor";
 
   async function handleExport() {
     setLoading(true);
@@ -32,7 +33,7 @@ export default function PdfReportButton({ lang = "TR" }: { lang?: "TR" | "EN" })
       className="border-slate-300 text-slate-700 hover:bg-slate-100"
     >
       {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
-      {label}
+      {t.exportPdf}
     </Button>
   );
 }

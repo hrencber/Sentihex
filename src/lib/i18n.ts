@@ -22,6 +22,15 @@ export const motivationalQuotes: Record<Lang, string[]> = {
 };
 
 const tr = {
+  // ── Role display labels ────────────────────────────────────────
+  roleFounder: "Kurucu",
+  roleAdmin: "Yönetici",
+  roleUser: "Kullanıcı",
+  // ── Sidebar controls ───────────────────────────────────────────
+  sidebarCollapse: "Daralt",
+  sidebarExpand: "Genişlet",
+  sidebarOpen: "Paneli aç",
+  navSettings: "Ayarlar",
   // ── Admin sidebar nav ──────────────────────────────────────────
   adminPanel: "Admin Paneli",
   adminOverviewNav: "Genel Bakış",
@@ -196,6 +205,25 @@ const tr = {
   pwConfirm: "Yeni şifre (tekrar)",
   pwSubmit: "Şifreyi Güncelle",
   pwSuccess: "Şifreniz güncellendi.",
+  // Password hint
+  pwHint: "En az 8 karakter; en az bir rakam ve bir özel karakter içermeli.",
+  // User detail page
+  detailRole: "Rol",
+  // Error messages
+  errorTryAgain: "Bir hata oluştu. Tekrar deneyin.",
+  // Export / reports
+  exportExcel: "Excel Raporu İndir",
+  exportPdf: "PDF Rapor",
+  // Settings page
+  settingsPageTitle: "Ayarlar",
+  settingsPageSub: "Hesap tercihleriniz",
+  settingsLangSub: "Arayüz dilini seçin",
+  settingsPwSub: "Hesap şifrenizi güncelleyin",
+  // Reset password
+  resetPwSubtitle: "Security Awareness Training",
+  loading: "Yükleniyor...",
+  // Delete confirmation
+  deleteConfirm: (name: string) => `${name} kullanıcısını silmek istediğinize emin misiniz?`,
   // Quiz results — wrong answer summary
   reviewTitle: "Cevaplarınız",
   reviewCorrect: "Doğru",
@@ -206,6 +234,15 @@ const tr = {
 };
 
 const en: typeof tr = {
+  // ── Role display labels ────────────────────────────────────────
+  roleFounder: "Founder",
+  roleAdmin: "Admin",
+  roleUser: "User",
+  // ── Sidebar controls ───────────────────────────────────────────
+  sidebarCollapse: "Collapse",
+  sidebarExpand: "Expand",
+  sidebarOpen: "Open panel",
+  navSettings: "Settings",
   // ── Admin sidebar nav ──────────────────────────────────────────
   adminPanel: "Admin Panel",
   adminOverviewNav: "Overview",
@@ -376,6 +413,25 @@ const en: typeof tr = {
   pwConfirm: "Confirm new password",
   pwSubmit: "Update Password",
   pwSuccess: "Your password has been updated.",
+  // Password hint
+  pwHint: "At least 8 characters, including one number and one special character.",
+  // User detail page
+  detailRole: "Role",
+  // Error messages
+  errorTryAgain: "An error occurred. Please try again.",
+  // Export / reports
+  exportExcel: "Download Excel Report",
+  exportPdf: "PDF Report",
+  // Settings page
+  settingsPageTitle: "Settings",
+  settingsPageSub: "Your account preferences",
+  settingsLangSub: "Choose the interface language",
+  settingsPwSub: "Update your account password",
+  // Reset password
+  resetPwSubtitle: "Security Awareness Training",
+  loading: "Loading...",
+  // Delete confirmation
+  deleteConfirm: (name: string) => `Are you sure you want to delete ${name}?`,
   // Quiz results — wrong answer summary
   reviewTitle: "Your Answers",
   reviewCorrect: "Correct",

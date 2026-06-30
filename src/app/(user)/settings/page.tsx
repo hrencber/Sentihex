@@ -15,12 +15,8 @@ export default async function SettingsPage() {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-10">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">
-          {lang === "TR" ? "Ayarlar" : "Settings"}
-        </h1>
-        <p className="text-slate-500 mt-1">
-          {lang === "TR" ? "Hesap tercihleriniz" : "Your account preferences"}
-        </p>
+        <h1 className="text-2xl font-bold text-slate-900">{t.settingsPageTitle}</h1>
+        <p className="text-slate-500 mt-1">{t.settingsPageSub}</p>
       </div>
 
       {/* Dil */}
@@ -31,9 +27,7 @@ export default async function SettingsPage() {
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-900">{t.settingsLanguage}</p>
-            <p className="text-xs text-slate-500">
-              {lang === "TR" ? "Arayüz dilini seçin" : "Choose the interface language"}
-            </p>
+            <p className="text-xs text-slate-500">{t.settingsLangSub}</p>
           </div>
         </div>
         <div className="px-6 py-5">
@@ -76,9 +70,7 @@ export default async function SettingsPage() {
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-900">{t.settingsPassword}</p>
-            <p className="text-xs text-slate-500">
-              {lang === "TR" ? "Hesap şifrenizi güncelleyin" : "Update your account password"}
-            </p>
+            <p className="text-xs text-slate-500">{t.settingsPwSub}</p>
           </div>
         </div>
         <div className="px-6 py-5 max-w-sm">
@@ -90,6 +82,7 @@ export default async function SettingsPage() {
               confirm: t.pwConfirm,
               submit: t.pwSubmit,
               success: t.pwSuccess,
+              hint: t.pwHint,
             }}
           />
         </div>

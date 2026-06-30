@@ -49,6 +49,10 @@ export default async function UsersPage() {
       status,
       riskScore: risk.score,
       riskLevel: risk.level,
+      role: u.role,
+      isActive: u.isActive,
+      position: u.position,
+      companyId: u.companyId,
     };
   });
 
@@ -70,7 +74,7 @@ export default async function UsersPage() {
           {t.adminUsersEmpty}
         </div>
       ) : (
-        <UsersTable rows={rows} lang={lang} companies={companies} />
+        <UsersTable rows={rows} lang={lang} companies={companies} isFounder={session.role === "FOUNDER"} />
       )}
     </div>
   );
