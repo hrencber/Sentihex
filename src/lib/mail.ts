@@ -149,4 +149,17 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-export const APP_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+function ensureProtocol(url: string): string {
+  if (/^https?:\/\//.test(url)) return url;
+  return `https://${url}`;
+}
+
+function resolveAppUrl(): string {
+  if (process.env.NEXT_PUBLIC_BASE_URL) return ensureProtocol(process.env.NEXT_PUBLIC_BASE_URL);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return ensureProtocol(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+  if (process.env.VERCEL_BRANCH_URL) return ensureProtocol(process.env.VERCEL_BRANCH_URL);
+  if (process.env.VERCEL_URL) return ensureProtocol(process.env.VERCEL_URL);
+  return "http://localhost:3000";
+}
+
+export const APP_URL = resolveAppUrl();
