@@ -2,19 +2,26 @@
 
 import { useState } from "react";
 import { Mail, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 
 const LABELS = {
   TR: {
+    title: "Hatırlatma Gönder",
     confirm: (n: number) => `${n} kişiye hatırlatma maili gönderilecek. Devam?`,
     send: (n: number) => `Tamamlamayanlara Mail Gönder (${n})`,
     sending: "Gönderiliyor…",
     error: "Bir hata oluştu.",
+    sendLabel: "Gönder",
+    cancel: "İptal",
   },
   EN: {
+    title: "Send Reminder",
     confirm: (n: number) => `A reminder email will be sent to ${n} people. Continue?`,
     send: (n: number) => `Send Reminder to Incomplete (${n})`,
     sending: "Sending…",
     error: "An error occurred.",
+    sendLabel: "Send",
+    cancel: "Cancel",
   },
 } as const;
 
@@ -26,11 +33,11 @@ export default function SendReminderButton({
   lang?: "TR" | "EN";
 }) {
   const L = LABELS[lang];
+  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
-  async function send() {
-    if (!confirm(L.confirm(incompleteCount))) return;
+  async function handleConfirm() {
     setLoading(true);
     setResult(null);
     try {
@@ -41,13 +48,14 @@ export default function SendReminderButton({
       setResult({ ok: false, message: L.error });
     } finally {
       setLoading(false);
+      setOpen(false);
     }
   }
 
   return (
     <div className="flex flex-col items-start gap-2">
       <button
-        onClick={send}
+        onClick={() => setOpen(true)}
         disabled={loading || incompleteCount === 0}
         className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
       >
@@ -70,6 +78,16 @@ export default function SendReminderButton({
           {result.message}
         </div>
       )}
+      <ConfirmationDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={L.title}
+        description={L.confirm(incompleteCount)}
+        confirmLabel={L.sendLabel}
+        cancelLabel={L.cancel}
+        onConfirm={handleConfirm}
+        loading={loading}
+      />
     </div>
   );
 }

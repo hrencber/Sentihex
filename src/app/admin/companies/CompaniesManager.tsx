@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Building2, Plus, Loader2, Pencil, Trash2, Users } from "lucide-react";
+import { toast } from "sonner";
 import { getT } from "@/lib/i18n";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { createCompany, updateCompany, deleteCompany } from "@/lib/actions/companies";
 
 type Company = {
@@ -243,24 +245,39 @@ function CompanyForm({
 
 function DeleteCompanyButton({ company, lang }: { company: Company; lang: "TR" | "EN" }) {
   const t = getT(lang);
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  function handleDelete() {
-    if (!confirm(t.adminCompanyDeleteConfirm(company.name))) return;
+  function handleConfirm() {
     startTransition(async () => {
       const res = await deleteCompany(company.id);
-      if (res?.error) alert(res.error);
+      if (res?.error) {
+        toast.error(res.error);
+      }
+      setOpen(false);
     });
   }
 
   return (
-    <button
-      onClick={handleDelete}
-      disabled={pending}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-      title={t.adminCompanyDeleteConfirm(company.name)}
-    >
-      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-    </button>
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+        title={t.adminCompanyDeleteConfirm(company.name)}
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+      <ConfirmationDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t.actionDelete}
+        description={t.adminCompanyDeleteConfirm(company.name)}
+        confirmLabel={t.actionDelete}
+        cancelLabel={t.adminCompanyCancel}
+        destructive
+        onConfirm={handleConfirm}
+        loading={pending}
+      />
+    </>
   );
 }

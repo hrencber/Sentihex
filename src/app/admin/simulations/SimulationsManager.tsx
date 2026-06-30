@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Loader2, Send, Trash2, Eye, MousePointerClick, KeyRound } from "lucide-react";
+import { toast } from "sonner";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { createSimCampaign, sendSimCampaign, deleteSimCampaign } from "@/lib/actions/simulations";
 
 type CompanyOption = { id: string; name: string };
@@ -48,9 +50,11 @@ const L = {
     draft: "Taslak",
     sent: "Gönderildi",
     send: "Gönder",
+    sendTitle: "Kampanyayı Gönder",
     sendConfirm: (n: number) => `${n} çalışana gerçek phishing testi e-postası gönderilecek. Devam?`,
     detail: "Detay",
     delete: "Sil",
+    deleteTitle: "Kampanyayı Sil",
     deleteConfirm: (name: string) => `"${name}" kampanyası ve tüm sonuçları silinecek. Emin misiniz?`,
     cols: ["Kampanya", "Şirket", "Durum", "Gönderildi", "Açıldı", "Tıklandı", "Form", ""],
   },
@@ -72,9 +76,11 @@ const L = {
     draft: "Draft",
     sent: "Sent",
     send: "Send",
+    sendTitle: "Send Campaign",
     sendConfirm: (n: number) => `A real phishing test email will be sent to ${n} employees. Continue?`,
     detail: "Details",
     delete: "Delete",
+    deleteTitle: "Delete Campaign",
     deleteConfirm: (name: string) => `Campaign "${name}" and all its results will be deleted. Are you sure?`,
     cols: ["Campaign", "Company", "Status", "Sent", "Opened", "Clicked", "Form", ""],
   },
@@ -251,51 +257,82 @@ function CampaignForm({
 function SendButton({ campaign, lang }: { campaign: Campaign; lang: "TR" | "EN" }) {
   const t = L[lang];
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
 
-  function handle() {
-    if (!confirm(t.sendConfirm(campaign.total))) return;
+  function handleConfirm() {
     start(async () => {
       const res = await sendSimCampaign(campaign.id);
-      if (res?.error) alert(res.error);
-      if (res?.success) router.refresh();
+      if (res?.error) {
+        toast.error(res.error);
+      } else if (res?.success) {
+        router.refresh();
+      }
+      setOpen(false);
     });
   }
 
   return (
-    <button
-      onClick={handle}
-      disabled={pending}
-      className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-    >
-      {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-      {t.send}
-    </button>
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-xs font-medium text-white hover:bg-blue-700"
+      >
+        <Send className="h-3.5 w-3.5" />
+        {t.send}
+      </button>
+      <ConfirmationDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t.sendTitle}
+        description={t.sendConfirm(campaign.total)}
+        confirmLabel={t.send}
+        cancelLabel={t.cancel}
+        onConfirm={handleConfirm}
+        loading={pending}
+      />
+    </>
   );
 }
 
 function DeleteButton({ campaign, lang }: { campaign: Campaign; lang: "TR" | "EN" }) {
   const t = L[lang];
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
 
-  function handle() {
-    if (!confirm(t.deleteConfirm(campaign.name))) return;
+  function handleConfirm() {
     start(async () => {
       const res = await deleteSimCampaign(campaign.id);
-      if (res?.error) alert(res.error);
-      else router.refresh();
+      if (res?.error) {
+        toast.error(res.error);
+      } else {
+        router.refresh();
+      }
+      setOpen(false);
     });
   }
 
   return (
-    <button
-      onClick={handle}
-      disabled={pending}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-      title={t.delete}
-    >
-      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-    </button>
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+        title={t.delete}
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+      <ConfirmationDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t.deleteTitle}
+        description={t.deleteConfirm(campaign.name)}
+        confirmLabel={t.delete}
+        cancelLabel={t.cancel}
+        destructive
+        onConfirm={handleConfirm}
+        loading={pending}
+      />
+    </>
   );
 }

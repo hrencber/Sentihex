@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,15 +12,16 @@ import {
   Trash2,
   RotateCcw,
   X,
-  Loader2,
   Eye,
 } from "lucide-react";
 import { getStatusLabels, STATUS_STYLES, type StatusKey } from "@/lib/user-status";
 import { RISK_STYLES, riskLabel, type RiskLevel } from "@/lib/risk";
+import { toast } from "sonner";
 import { bulkDeleteUsers, bulkResetProgress, bulkReassignCompany } from "./actions";
 import EditUserDialog from "@/components/EditUserDialog";
 import DeleteUserButton from "./DeleteUserButton";
 import SendResetDialog from "./SendResetDialog";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 
 type Row = {
   id: string;
@@ -69,9 +70,15 @@ const LABELS = {
     clear: "Temizle",
     confirmDelete: (n: number) => `${n} kullanıcı silinecek. Emin misiniz?`,
     confirmReset: (n: number) => `${n} kullanıcının video ve quiz ilerlemesi sıfırlanacak. Emin misiniz?`,
+    deleteTitle: "Kullanıcıları Sil",
+    resetTitle: "İlerlemeyi Sıfırla",
+    cancel: "İptal",
     edit: "Düzenle",
     resetPw: "Şifre Sıfırla",
     viewDetails: "Detay",
+    deleted: "Kullanıcılar silindi.",
+    resetDone: "İlerleme sıfırlandı.",
+    moved: "Kullanıcılar taşındı.",
   },
   EN: {
     all: "All",
@@ -92,9 +99,15 @@ const LABELS = {
     clear: "Clear",
     confirmDelete: (n: number) => `${n} users will be deleted. Are you sure?`,
     confirmReset: (n: number) => `Video and quiz progress of ${n} users will be reset. Are you sure?`,
+    deleteTitle: "Delete Users",
+    resetTitle: "Reset Progress",
+    cancel: "Cancel",
     edit: "Edit",
     resetPw: "Reset Password",
     viewDetails: "Details",
+    deleted: "Users deleted.",
+    resetDone: "Progress reset.",
+    moved: "Users moved.",
   },
 } as const;
 
@@ -179,31 +192,48 @@ export default function UsersTable({
     setMoveTarget("");
   }
 
-  function runBulk(fn: () => Promise<{ error?: string }>) {
-    startTransition(async () => {
-      const res = await fn();
+  const ids = useCallback(() => [...selected], [selected]);
+
+  const [confirmType, setConfirmType] = useState<"delete" | "reset" | null>(null);
+  const [bulkLoading, setBulkLoading] = useState(false);
+
+  const handleBulkConfirm = useCallback(async () => {
+    setBulkLoading(true);
+    if (confirmType === "delete") {
+      const res = await bulkDeleteUsers(ids());
       if (res?.error) {
-        alert(res.error);
-        return;
+        toast.error(res.error);
+      } else {
+        toast.success(L.deleted);
+        clearSelection();
+        router.refresh();
       }
-      clearSelection();
-      router.refresh();
-    });
-  }
+    } else if (confirmType === "reset") {
+      const res = await bulkResetProgress(ids());
+      if (res?.error) {
+        toast.error(res.error);
+      } else {
+        toast.success(L.resetDone);
+        clearSelection();
+        router.refresh();
+      }
+    }
+    setBulkLoading(false);
+    setConfirmType(null);
+  }, [confirmType, ids, L, router]);
 
-  const ids = () => [...selected];
-
-  function handleDelete() {
-    if (!confirm(L.confirmDelete(selected.size))) return;
-    runBulk(() => bulkDeleteUsers(ids()));
-  }
-  function handleReset() {
-    if (!confirm(L.confirmReset(selected.size))) return;
-    runBulk(() => bulkResetProgress(ids()));
-  }
   function handleMove() {
     if (!moveTarget) return;
-    runBulk(() => bulkReassignCompany(ids(), moveTarget));
+    startTransition(async () => {
+      const res = await bulkReassignCompany(ids(), moveTarget);
+      if (res?.error) {
+        toast.error(res.error);
+      } else {
+        toast.success(L.moved);
+        clearSelection();
+        router.refresh();
+      }
+    });
   }
 
   return (
@@ -257,16 +287,14 @@ export default function UsersTable({
           <span className="text-sm font-medium text-blue-800">{L.selected(selected.size)}</span>
           <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={handleDelete}
-              disabled={pending}
+              onClick={() => setConfirmType("delete")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
             >
-              {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              <Trash2 className="h-3.5 w-3.5" />
               {L.bulkDelete}
             </button>
             <button
-              onClick={handleReset}
-              disabled={pending}
+              onClick={() => setConfirmType("reset")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -287,6 +315,8 @@ export default function UsersTable({
                 <button
                   onClick={handleMove}
                   disabled={pending || !moveTarget}
+                  aria-busy={pending}
+                  aria-disabled={pending || !moveTarget}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
                   <Building2 className="h-3.5 w-3.5" />
@@ -456,6 +486,18 @@ export default function UsersTable({
           </div>
         )}
       </div>
+
+      <ConfirmationDialog
+        open={confirmType !== null}
+        onOpenChange={(open) => { if (!open) setConfirmType(null); }}
+        title={confirmType === "delete" ? L.deleteTitle : L.resetTitle}
+        description={confirmType === "delete" ? L.confirmDelete(selected.size) : L.confirmReset(selected.size)}
+        confirmLabel={confirmType === "delete" ? L.bulkDelete : L.bulkReset}
+        cancelLabel={L.cancel}
+        destructive={confirmType === "delete"}
+        onConfirm={handleBulkConfirm}
+        loading={bulkLoading}
+      />
     </div>
   );
 }

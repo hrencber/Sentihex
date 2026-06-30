@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useActionState } from "react";
+import { useState, useActionState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserPlus, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { addUser } from "./actions";
 
 const LABELS = {
@@ -31,6 +32,7 @@ const LABELS = {
     langEN: "İngilizce",
     passwordNote: "Güvenli bir geçici şifre otomatik oluşturulur ve hoş geldin e-postasıyla kullanıcıya gönderilir.",
     submit: "Ekle",
+    added: "Kullanıcı eklendi.",
   },
   EN: {
     trigger: "Add User",
@@ -48,6 +50,7 @@ const LABELS = {
     langEN: "English",
     passwordNote: "A secure temporary password is generated automatically and sent to the user in the welcome email.",
     submit: "Add",
+    added: "User added.",
   },
 } as const;
 
@@ -65,6 +68,10 @@ export default function AddUserDialog({
   const L = LABELS[lang];
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(addUser, undefined);
+
+  useEffect(() => {
+    if (state?.success) toast.success(L.added);
+  }, [state?.success, L]);
 
   if (state?.success && open) {
     setOpen(false);
@@ -135,7 +142,7 @@ export default function AddUserDialog({
             {L.passwordNote}
           </p>
           {state?.error && <p className="text-red-600 text-sm">{state.error}</p>}
-          <Button type="submit" disabled={pending} className="w-full bg-blue-600 hover:bg-blue-700">
+          <Button type="submit" disabled={pending} aria-busy={pending} aria-disabled={pending} className="w-full bg-blue-600 hover:bg-blue-700">
             {pending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             {L.submit}
           </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useActionState } from "react";
+import { useState, useActionState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pencil, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { editUser } from "@/app/admin/users/actions";
 
 const LABELS = {
@@ -36,6 +37,7 @@ const LABELS = {
     activeNo: "Pasif",
     submit: "Kaydet",
     cancel: "İptal",
+    saved: "Kullanıcı güncellendi.",
   },
   EN: {
     trigger: "Edit",
@@ -58,6 +60,7 @@ const LABELS = {
     activeNo: "Inactive",
     submit: "Save",
     cancel: "Cancel",
+    saved: "User updated.",
   },
 };
 
@@ -94,6 +97,10 @@ export default function EditUserDialog({
     editUser.bind(null, user.id),
     undefined
   );
+
+  useEffect(() => {
+    if (state?.success) toast.success(L.saved);
+  }, [state?.success, L]);
 
   if (state?.success && open) {
     setOpen(false);
@@ -207,6 +214,8 @@ export default function EditUserDialog({
             <Button
               type="submit"
               disabled={pending}
+              aria-busy={pending}
+              aria-disabled={pending}
               className="bg-blue-600 hover:bg-blue-700"
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
