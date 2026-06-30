@@ -1,38 +1,34 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { logAuditAs } from "@/lib/audit";
+import { assertFounder } from "@/lib/auth/authorization";
 
 type ActionResult = { error?: string; success?: boolean };
 
-function parseDeadline(value: string | null): Date | null {
-  if (!value) return null;
+function parseDeadline(value: string): Date {
   // Seçilen günün sonuna ayarla (23:59:59) — son gün erkenden "geçti" görünmesin
   return new Date(`${value}T23:59:59`);
 }
 
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    throw new Error("Yetkisiz");
-  }
-  return session;
-}
-
 export async function createCompany(prevState: unknown, formData: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await assertFounder();
 
   const name = (formData.get("name") as string)?.trim();
   const logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
   const primaryColor = (formData.get("primaryColor") as string)?.trim() || "#2563eb";
   const emailFrom = (formData.get("emailFrom") as string)?.trim() || null;
-  const deadline = parseDeadline(formData.get("deadline") as string);
+  const deadlineRaw = (formData.get("deadline") as string)?.trim();
 
   if (!name) {
     return { error: "Şirket adı zorunludur." };
   }
+  if (!deadlineRaw) {
+    return { error: "Eğitim son tarihi zorunludur." };
+  }
+
+  const deadline = parseDeadline(deadlineRaw);
 
   const existing = await prisma.company.findUnique({ where: { name } });
   if (existing) {
@@ -49,17 +45,20 @@ export async function createCompany(prevState: unknown, formData: FormData): Pro
 }
 
 export async function updateCompany(prevState: unknown, formData: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await assertFounder();
 
   const id = formData.get("id") as string;
   const name = (formData.get("name") as string)?.trim();
   const logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
   const primaryColor = (formData.get("primaryColor") as string)?.trim() || "#2563eb";
   const emailFrom = (formData.get("emailFrom") as string)?.trim() || null;
-  const deadline = parseDeadline(formData.get("deadline") as string);
+  const deadlineRaw = (formData.get("deadline") as string)?.trim();
 
   if (!id) return { error: "Şirket bulunamadı." };
   if (!name) return { error: "Şirket adı zorunludur." };
+  if (!deadlineRaw) return { error: "Eğitim son tarihi zorunludur." };
+
+  const deadline = parseDeadline(deadlineRaw);
 
   // Aynı isimde başka bir şirket var mı?
   const clash = await prisma.company.findFirst({ where: { name, NOT: { id } } });
@@ -79,7 +78,7 @@ export async function updateCompany(prevState: unknown, formData: FormData): Pro
 }
 
 export async function deleteCompany(id: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await assertFounder();
 
   if (!id) return { error: "Şirket bulunamadı." };
 

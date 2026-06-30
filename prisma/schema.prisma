@@ -18,7 +18,7 @@ model Company {
   logoUrl             String? // e-posta ve sertifika markası için logo URL'si
   primaryColor        String               @default("#2563eb") // marka rengi (hex) — e-posta şablonlarında kullanılır
   emailFrom           String? // özel gönderen adı/adresi (örn. "Acme Güvenlik <noreply@acme.com>")
-  deadline            DateTime? // şirkete özel eğitim son tarihi
+  deadline            DateTime // şirkete özel eğitim son tarihi
   createdAt           DateTime             @default(now())
   users               User[]
   simulationCampaigns SimulationCampaign[]
@@ -88,11 +88,6 @@ model PhishingAttempt {
 
   @@index([userId])
   @@index([userId, completedAt])
-}
-
-model Setting {
-  key   String @id
-  value String
 }
 
 model AuditLog {

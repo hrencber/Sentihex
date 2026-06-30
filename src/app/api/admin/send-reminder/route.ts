@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getDeadline } from "@/lib/config";
 import { isSmtpConfigured } from "@/lib/mail";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
 import { authorizeApiAdmin } from "@/lib/auth/authorization";
@@ -39,14 +38,15 @@ export async function POST() {
     return NextResponse.json({ sent: 0, message: "Tüm çalışanlar eğitimi tamamladı!" });
   }
 
-  // Şirketi olmayan (veya son tarihi olmayan) kullanıcılar için global varsayılan
-  const globalDeadline = await getDeadline();
-
   let sent = 0;
   const errors: string[] = [];
 
-  async function sendOne(user: (typeof incomplete)[number]) {
-    const deadline = user.company?.deadline ? new Date(user.company.deadline) : globalDeadline;
+  async function sendOne(user: (typeof incomplete)[number]): Promise<boolean> {
+    if (!user.company?.deadline) {
+      console.warn(`[send-reminder] User ${user.email} has no company deadline — skipping (data integrity issue)`);
+      return false;
+    }
+    const deadline = new Date(user.company.deadline);
     await sendDeadlineReminderEmail({
       name: user.name,
       email: user.email,
@@ -55,6 +55,7 @@ export async function POST() {
       deadline,
       videoPct: user.videoProgress?.watchedPct ?? 0,
     });
+    return true;
   }
 
   // 20'lik gruplar halinde paralel gönder
@@ -63,9 +64,9 @@ export async function POST() {
     const batch = incomplete.slice(i, i + BATCH_SIZE);
     const results = await Promise.allSettled(batch.map(sendOne));
     results.forEach((r, idx) => {
-      if (r.status === "fulfilled") {
+      if (r.status === "fulfilled" && r.value) {
         sent++;
-      } else {
+      } else if (r.status === "rejected") {
         errors.push(batch[idx].email);
         console.error(`Mail gönderilemedi: ${batch[idx].email}`, r.reason);
       }

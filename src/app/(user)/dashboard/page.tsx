@@ -17,7 +17,7 @@ import {
 
 import { passThreshold } from "@/lib/quiz";
 import { getT, motivationalQuotes, toLang } from "@/lib/i18n";
-import { daysLeftFrom, getDeadline, deadlineFormatted } from "@/lib/config";
+import { daysLeftFrom, deadlineFormatted } from "@/lib/config";
 import { computeBadges } from "@/lib/badges";
 import BadgesGrid from "@/components/BadgesGrid";
 
@@ -46,9 +46,12 @@ export default async function DashboardPage() {
 
   const quotes = motivationalQuotes[lang];
   const quote = quotes[attemptNo % quotes.length];
-  const deadline = await getDeadline(session.companyId);
-  const daysLeft = daysLeftFrom(deadline);
-  const deadlineStr = deadlineFormatted(deadline, lang === "TR" ? "tr" : "en");
+  const dbCompany = session.companyId
+    ? await prisma.company.findUnique({ where: { id: session.companyId }, select: { deadline: true } })
+    : null;
+  const deadline = dbCompany?.deadline;
+  const daysLeft = deadline ? daysLeftFrom(new Date(deadline)) : null;
+  const deadlineStr = deadline ? deadlineFormatted(new Date(deadline), lang === "TR" ? "tr" : "en") : null;
 
   const badges = computeBadges({
     passed: quizPassed,
@@ -104,15 +107,15 @@ export default async function DashboardPage() {
   }
 
   const deadlineBg =
-    daysLeft <= 0
+    daysLeft !== null && daysLeft <= 0
       ? "bg-red-50 border-red-200 text-red-700"
-      : daysLeft <= 7
+      : daysLeft !== null && daysLeft <= 7
       ? "bg-red-50 border-red-200 text-red-700"
-      : daysLeft <= 14
+      : daysLeft !== null && daysLeft <= 14
       ? "bg-amber-50 border-amber-200 text-amber-700"
       : "bg-blue-50 border-blue-200 text-blue-700";
   const deadlineIconColor =
-    daysLeft <= 14 && daysLeft > 0 ? "text-amber-500" : daysLeft <= 0 ? "text-red-500" : "text-blue-500";
+    daysLeft !== null && daysLeft <= 14 && daysLeft > 0 ? "text-amber-500" : daysLeft !== null && daysLeft <= 0 ? "text-red-500" : "text-blue-500";
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-10">
@@ -121,14 +124,16 @@ export default async function DashboardPage() {
         <p className="text-slate-500 mt-1">{t.dashSubtitle}</p>
       </div>
 
-      <div className={`flex items-center gap-3 rounded-xl border px-4 py-3 mb-6 ${deadlineBg}`}>
-        <Calendar className={`w-5 h-5 flex-shrink-0 ${deadlineIconColor}`} />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium">{t.deadlineBannerTitle}</p>
-          <p className="text-xs opacity-80">{deadlineStr}</p>
+      {deadline && (
+        <div className={`flex items-center gap-3 rounded-xl border px-4 py-3 mb-6 ${deadlineBg}`}>
+          <Calendar className={`w-5 h-5 flex-shrink-0 ${deadlineIconColor}`} />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium">{t.deadlineBannerTitle}</p>
+            <p className="text-xs opacity-80">{deadlineStr}</p>
+          </div>
+          <span className="text-sm font-bold whitespace-nowrap">{t.deadlineDays(daysLeft!)}</span>
         </div>
-        <span className="text-sm font-bold whitespace-nowrap">{t.deadlineDays(daysLeft)}</span>
-      </div>
+      )}
 
       <div className="space-y-4 mb-8">
         <StepCard

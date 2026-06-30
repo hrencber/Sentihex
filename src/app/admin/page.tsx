@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Users, CheckCircle2, AlertTriangle, Clock, Calendar, ShieldAlert } from "lucide-react";
 import SendReminderButton from "./SendReminderButton";
 import CompanyFilterSelect from "./CompanyFilterSelect";
-import { daysLeftFrom, getDeadline, deadlineFormatted } from "@/lib/config";
+import { daysLeftFrom, deadlineFormatted } from "@/lib/config";
 import { getUserStatus } from "@/lib/user-status";
 import { computeRiskScore } from "@/lib/risk";
 import { requireAdmin } from "@/lib/auth/authorization";
@@ -35,7 +35,9 @@ export default async function AdminOverviewPage({
       },
     }),
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    getDeadline(companyId),
+    companyId
+      ? prisma.company.findUnique({ where: { id: companyId }, select: { name: true, deadline: true } })
+      : prisma.company.findFirst({ orderBy: { deadline: "asc" }, select: { name: true, deadline: true } }),
   ]);
 
   const counts = { completed: 0, video_done: 0, failed: 0, in_progress: 0, not_started: 0 };
@@ -66,12 +68,17 @@ export default async function AdminOverviewPage({
   const avgRiskColor =
     avgRisk < 30 ? "text-green-600" : avgRisk <= 60 ? "text-amber-600" : "text-red-600";
 
-  const daysLeft = daysLeftFrom(deadline);
-  const deadlineStr = deadlineFormatted(deadline, lang === "EN" ? "en" : "tr");
+  const deadlineDate = deadline?.deadline ? new Date(deadline.deadline) : null;
+  const deadlineCompanyName = deadline?.name ?? null;
+  const daysLeft = deadlineDate ? daysLeftFrom(deadlineDate) : null;
+  const deadlineStr = deadlineDate ? deadlineFormatted(deadlineDate, lang === "EN" ? "en" : "tr") : null;
+  const deadlineLabel = companyId
+    ? t.adminDeadlinePre
+    : lang === "EN" ? "Next deadline:" : "En yakın son tarih:";
   const deadlineBg =
-    daysLeft <= 7
+    daysLeft !== null && daysLeft <= 7
       ? "bg-red-50 border-red-200 text-red-700"
-      : daysLeft <= 14
+      : daysLeft !== null && daysLeft <= 14
       ? "bg-amber-50 border-amber-200 text-amber-700"
       : "bg-blue-50 border-blue-200 text-blue-700";
 
@@ -97,14 +104,15 @@ export default async function AdminOverviewPage({
               allLabel={t.adminAllCompanies}
             />
           )}
-          {/* Deadline */}
-          <div className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm ${deadlineBg}`}>
-          <Calendar className="w-4 h-4 flex-shrink-0" />
-          <span>
-            {t.adminDeadlinePre} <strong>{deadlineStr}</strong>
-          </span>
-          <span className="font-bold">{t.adminDaysLeftShort(daysLeft)}</span>
-          </div>
+          {deadlineDate && (
+            <div className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm ${deadlineBg}`}>
+            <Calendar className="w-4 h-4 flex-shrink-0" />
+            <span>
+              {deadlineLabel} <strong>{deadlineCompanyName}</strong>{deadlineCompanyName ? " — " : ""}{deadlineStr}
+            </span>
+            <span className="font-bold">{t.adminDaysLeftShort(daysLeft!)}</span>
+            </div>
+          )}
         </div>
       </div>
 

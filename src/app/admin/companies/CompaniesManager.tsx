@@ -25,36 +25,41 @@ type Company = {
   emailFrom: string | null;
   userCount: number;
   deadlineInput: string;
-  deadlineFormatted: string | null;
+  deadlineFormatted: string;
 };
 
 export default function CompaniesManager({
   companies,
   lang,
+  sessionRole,
 }: {
   companies: Company[];
   lang: "TR" | "EN";
+  sessionRole?: string | null;
 }) {
   const t = getT(lang);
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<Company | null>(null);
+  const isFounder = sessionRole === "FOUNDER";
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-slate-500">{t.adminCompaniesCount(companies.length)}</p>
-        <Dialog open={addOpen} onOpenChange={setAddOpen}>
-          <DialogTrigger className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
-            <Plus className="h-4 w-4" />
-            {t.adminCompanyAdd}
-          </DialogTrigger>
-          <DialogContent className="bg-white border-slate-200 text-slate-900">
-            <DialogHeader>
-              <DialogTitle>{t.adminCompanyNew}</DialogTitle>
-            </DialogHeader>
-            <CompanyForm lang={lang} mode="create" onDone={() => setAddOpen(false)} />
-          </DialogContent>
-        </Dialog>
+        {isFounder && (
+          <Dialog open={addOpen} onOpenChange={setAddOpen}>
+            <DialogTrigger className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+              <Plus className="h-4 w-4" />
+              {t.adminCompanyAdd}
+            </DialogTrigger>
+            <DialogContent className="bg-white border-slate-200 text-slate-900">
+              <DialogHeader>
+                <DialogTitle>{t.adminCompanyNew}</DialogTitle>
+              </DialogHeader>
+              <CompanyForm lang={lang} mode="create" onDone={() => setAddOpen(false)} />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {companies.length === 0 ? (
@@ -102,9 +107,7 @@ export default function CompaniesManager({
                     </span>
                   </td>
                   <td className="px-5 py-3 text-sm text-slate-600">
-                    {c.deadlineFormatted ?? (
-                      <span className="text-slate-400">{t.adminCompanyNoDeadline}</span>
-                    )}
+                    {c.deadlineFormatted}
                   </td>
                   <td className="px-5 py-3">
                     <span
@@ -115,14 +118,18 @@ export default function CompaniesManager({
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <button
-                        onClick={() => setEditing(c)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600"
-                        title={t.adminCompanyEdit}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <DeleteCompanyButton company={c} lang={lang} />
+                      {isFounder && (
+                        <>
+                          <button
+                            onClick={() => setEditing(c)}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                            title={t.adminCompanyEdit}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <DeleteCompanyButton company={c} lang={lang} />
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -204,6 +211,7 @@ function CompanyForm({
             type="date"
             defaultValue={company?.deadlineInput ?? ""}
             className="bg-white border-slate-300 text-slate-900"
+            required
           />
         </div>
       </div>

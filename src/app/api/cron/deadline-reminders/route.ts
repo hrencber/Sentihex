@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { getDeadline, daysLeftFrom } from "@/lib/config";
+import { daysLeftFrom } from "@/lib/config";
 import { isSmtpConfigured } from "@/lib/mail";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
 
@@ -51,14 +51,16 @@ async function run() {
     },
   });
 
-  const globalDeadline = await getDeadline();
-
   let sent = 0;
   const errors: string[] = [];
   const byDay: Record<number, number> = { 7: 0, 3: 0, 1: 0 };
 
   for (const user of incomplete) {
-    const deadline = user.company?.deadline ? new Date(user.company.deadline) : globalDeadline;
+    if (!user.company?.deadline) {
+      console.warn(`[deadline-reminders] User ${user.email} has no company deadline — skipping (data integrity issue)`);
+      continue;
+    }
+    const deadline = new Date(user.company.deadline);
     const daysLeft = daysLeftFrom(deadline);
     if (!REMINDER_DAYS.has(daysLeft)) continue;
 

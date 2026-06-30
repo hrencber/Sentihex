@@ -1,4 +1,4 @@
-import { getDeadline, deadlineFormatted } from "@/lib/config";
+import { deadlineFormatted } from "@/lib/config";
 import {
   isSmtpConfigured,
   renderBrandedEmail,
@@ -12,7 +12,7 @@ type CompanyInfo = {
   logoUrl: string | null;
   primaryColor: string | null;
   emailFrom: string | null;
-  deadline: Date | null;
+  deadline: Date;
 } | null;
 
 function companyToBranding(company: CompanyInfo): Branding {
@@ -40,8 +40,8 @@ export async function sendWelcomeEmail(opts: {
   const isEN = opts.language === "EN";
   const branding = companyToBranding(opts.company);
 
-  const deadline = opts.company?.deadline ? new Date(opts.company.deadline) : await getDeadline();
-  const deadlineStr = deadlineFormatted(deadline, isEN ? "en" : "tr");
+  const deadline = opts.company ? new Date(opts.company.deadline) : null;
+  const deadlineStr = deadline ? deadlineFormatted(deadline, isEN ? "en" : "tr") : "—";
 
   const orgName = opts.company?.name?.trim();
 

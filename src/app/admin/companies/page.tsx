@@ -8,6 +8,7 @@ export default async function AdminCompaniesPage() {
   const session = await getFreshSession();
   const lang = session?.language === "EN" ? "EN" : "TR";
   const t = getT(lang);
+  const locale = lang === "EN" ? "en" : "tr";
 
   const companies = await prisma.company.findMany({
     orderBy: { createdAt: "desc" },
@@ -21,10 +22,8 @@ export default async function AdminCompaniesPage() {
     primaryColor: c.primaryColor,
     emailFrom: c.emailFrom,
     userCount: c._count.users,
-    deadlineInput: c.deadline ? deadlineToInputValue(new Date(c.deadline)) : "",
-    deadlineFormatted: c.deadline
-      ? deadlineFormatted(new Date(c.deadline), lang === "EN" ? "en" : "tr")
-      : null,
+    deadlineInput: deadlineToInputValue(new Date(c.deadline)),
+    deadlineFormatted: deadlineFormatted(new Date(c.deadline), locale),
   }));
 
   return (
@@ -36,7 +35,7 @@ export default async function AdminCompaniesPage() {
         </div>
       </div>
 
-      <CompaniesManager companies={rows} lang={lang} />
+      <CompaniesManager companies={rows} lang={lang} sessionRole={session?.role} />
     </div>
   );
 }
