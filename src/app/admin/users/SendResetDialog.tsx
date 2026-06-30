@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Loader2, ShieldAlert, Mail } from "lucide-react";
+import { Loader2, ShieldAlert, KeyRound, Mail } from "lucide-react";
 import { adminSendPasswordReset } from "@/lib/actions/reset-password";
 
 const LABELS = {
@@ -39,10 +39,12 @@ export default function SendResetDialog({
   userId,
   lang = "TR",
   userName,
+  compact = false,
 }: {
   userId: string;
   lang?: "TR" | "EN";
   userName: string;
+  compact?: boolean;
 }) {
   const L = LABELS[lang];
   const [open, setOpen] = useState(false);
@@ -55,9 +57,9 @@ export default function SendResetDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-600">
-        <ShieldAlert className="h-3.5 w-3.5" />
-        {L.trigger}
+      <DialogTrigger className={compact ? "inline-flex items-center justify-center rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600" : "inline-flex items-center gap-2 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-600"} aria-label={compact ? L.trigger : undefined} title={compact ? L.trigger : undefined}>
+        {compact ? <KeyRound className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}
+        {compact ? null : L.trigger}
       </DialogTrigger>
       <DialogContent className="bg-white border-slate-200 text-slate-900">
         <DialogHeader>

@@ -14,7 +14,6 @@ export default async function UsersPage() {
 
   const [users, companies] = await Promise.all([
     prisma.user.findMany({
-      where: { role: "USER" },
       include: {
         company: { select: { name: true } },
         videoProgress: true,

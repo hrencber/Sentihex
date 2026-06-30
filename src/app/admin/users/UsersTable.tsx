@@ -13,6 +13,7 @@ import {
   RotateCcw,
   X,
   Loader2,
+  Eye,
 } from "lucide-react";
 import { getStatusLabels, STATUS_STYLES, type StatusKey } from "@/lib/user-status";
 import { RISK_STYLES, riskLabel, type RiskLevel } from "@/lib/risk";
@@ -68,6 +69,9 @@ const LABELS = {
     clear: "Temizle",
     confirmDelete: (n: number) => `${n} kullanıcı silinecek. Emin misiniz?`,
     confirmReset: (n: number) => `${n} kullanıcının video ve quiz ilerlemesi sıfırlanacak. Emin misiniz?`,
+    edit: "Düzenle",
+    resetPw: "Şifre Sıfırla",
+    viewDetails: "Detay",
   },
   EN: {
     all: "All",
@@ -88,6 +92,9 @@ const LABELS = {
     clear: "Clear",
     confirmDelete: (n: number) => `${n} users will be deleted. Are you sure?`,
     confirmReset: (n: number) => `Video and quiz progress of ${n} users will be reset. Are you sure?`,
+    edit: "Edit",
+    resetPw: "Reset Password",
+    viewDetails: "Details",
   },
 } as const;
 
@@ -394,7 +401,15 @@ export default function UsersTable({
                         compact
                       />
                     )}
-                    <SendResetDialog userId={r.id} lang={lang} userName={r.name} />
+                    <SendResetDialog userId={r.id} lang={lang} userName={r.name} compact />
+                    <Link
+                      href={`/admin/users/${r.id}`}
+                      className="inline-flex items-center justify-center rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                      aria-label={L.viewDetails}
+                      title={L.viewDetails}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                    </Link>
                     <DeleteUserButton userId={r.id} userName={r.name} lang={lang} />
                   </div>
                 </td>
