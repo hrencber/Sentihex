@@ -401,7 +401,9 @@ export default function UsersTable({
                         compact
                       />
                     )}
-                    <SendResetDialog userId={r.id} lang={lang} userName={r.name} compact />
+                    {(isFounder || r.role === "USER") && (
+                      <SendResetDialog userId={r.id} lang={lang} userName={r.name} compact />
+                    )}
                     <Link
                       href={`/admin/users/${r.id}`}
                       className="inline-flex items-center justify-center rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600"
