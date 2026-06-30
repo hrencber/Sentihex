@@ -8,7 +8,7 @@ const SECRET = new TextEncoder().encode(
 
 // /sim ve /api/sim: phishing simülasyonu takip uçları — alıcılar giriş yapmamış olur.
 // /api/cron kendi CRON_SECRET kontrolünü yapar; proxy burada route'a ulaşmasına izin verir.
-const publicPaths = ["/login", "/sim", "/api/sim", "/api/cron"];
+const publicPaths = ["/login", "/reset-password", "/sim", "/api/sim", "/api/cron"];
 const adminPaths = ["/admin"];
 
 export default async function proxy(req: NextRequest) {

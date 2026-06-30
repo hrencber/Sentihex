@@ -18,6 +18,7 @@ import { getStatusLabels, STATUS_STYLES, type StatusKey } from "@/lib/user-statu
 import { RISK_STYLES, riskLabel, type RiskLevel } from "@/lib/risk";
 import { bulkDeleteUsers, bulkResetProgress, bulkReassignCompany } from "./actions";
 import DeleteUserButton from "./DeleteUserButton";
+import SendResetDialog from "./SendResetDialog";
 
 type Row = {
   id: string;
@@ -366,7 +367,10 @@ export default function UsersTable({
                   </span>
                 </td>
                 <td className="px-5 py-3">
-                  <DeleteUserButton userId={r.id} userName={r.name} lang={lang} />
+                  <div className="flex items-center gap-1">
+                    <SendResetDialog userId={r.id} lang={lang} userName={r.name} />
+                    <DeleteUserButton userId={r.id} userName={r.name} lang={lang} />
+                  </div>
                 </td>
               </tr>
             ))}

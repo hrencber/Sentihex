@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getStatusLabels, STATUS_STYLES, getUserStatus } from "@/lib/user-status";
 import { requireAdmin } from "@/lib/auth/authorization";
 import ResendWelcomeButton from "./ResendWelcomeButton";
+import SendResetDialog from "../SendResetDialog";
+import EditUserDialog from "@/components/EditUserDialog";
 import {
   ArrowLeft,
   User,
@@ -15,6 +17,7 @@ import {
   CheckCircle2,
   XCircle,
   ClipboardList,
+  BadgeCheck,
 } from "lucide-react";
 
 const PAGE_LABELS = {
@@ -90,15 +93,20 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
 
   if (!user || (user.role !== "USER" && user.role !== "ADMIN")) notFound();
 
+  const companies = await prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
+
   const statusInput = {
     videoProgress: user.videoProgress,
     phishingAttempts: [...user.phishingAttempts].reverse(),
   };
   const status = getUserStatus(statusInput);
 
+  const roleLabel = user.role === "ADMIN" ? (lang === "EN" ? "Admin" : "Yönetici") : (lang === "EN" ? "User" : "Kullanıcı");
+
   const infoRows = [
     { icon: User, label: L.name, value: user.name },
     { icon: Mail, label: L.email, value: user.email },
+    { icon: BadgeCheck, label: "Rol", value: roleLabel },
     { icon: Building2, label: L.company, value: user.company?.name ?? "—" },
     { icon: Briefcase, label: L.department, value: user.department ?? "—" },
     { icon: Globe, label: L.langLabel, value: user.language === "EN" ? L.langEN : L.langTR },
@@ -124,7 +132,24 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               {statusLabels[status]}
             </span>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <EditUserDialog
+              user={{
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                department: user.department,
+                position: user.position,
+                language: user.language,
+                companyId: user.companyId,
+                isActive: user.isActive,
+              }}
+              lang={lang}
+              companies={companies}
+              isFounder={session.role === "FOUNDER"}
+            />
+            <SendResetDialog userId={user.id} lang={lang} userName={user.name} />
             <ResendWelcomeButton userId={user.id} lang={lang} />
           </div>
         </div>

@@ -16,6 +16,14 @@ function generateTempPassword(): string {
   return "Pa" + randomBytes(6).toString("base64").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8) + "9!";
 }
 
+/** Verilen kullanıcı dışında en az bir aktif FOUNDER var mı? */
+async function hasOtherActiveFounder(excludeUserId: string): Promise<boolean> {
+  const count = await prisma.user.count({
+    where: { role: "FOUNDER", isActive: true, id: { not: excludeUserId } },
+  });
+  return count > 0;
+}
+
 type BulkResult = { error?: string; success?: boolean; count?: number };
 
 /** Seçili çalışanları toplu siler (admin hesapları korunur). */
@@ -208,5 +216,96 @@ export async function addAdmin(prevState: unknown, formData: FormData) {
   });
 
   revalidatePath("/admin/users");
+  return { success: true };
+}
+
+/** Admin tarafından kullanıcıya şifre sıfırlama e-postası gönderir. */
+export async function adminResetPassword(
+  userId: string
+): Promise<{ error?: string; success?: boolean }> {
+  const { adminSendPasswordReset } = await import("@/lib/actions/reset-password");
+  return adminSendPasswordReset(userId);
+}
+
+/** Admin tarafından kullanıcı düzenleme. */
+export async function editUser(
+  userId: string,
+  prevState: unknown,
+  formData: FormData
+): Promise<{ error?: string; success?: boolean }> {
+  const actor = await assertAdmin();
+
+  const targetUser = await prisma.user.findUnique({ where: { id: userId } });
+  if (!targetUser) return { error: "Kullanıcı bulunamadı." };
+
+  if (actor.role === "ADMIN" && targetUser.role !== "USER") {
+    return { error: "Yalnızca kullanıcı hesaplarını düzenleyebilirsiniz." };
+  }
+
+  const name = formData.get("name") as string;
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const department = formData.get("department") as string;
+  const position = formData.get("position") as string;
+  const language = (formData.get("language") as string) === "EN" ? "EN" : "TR";
+  const companyId = (formData.get("companyId") as string) || null;
+  const isActive = formData.get("isActive") === "true";
+  const roleRaw = formData.get("role") as string;
+
+  if (!name || !email) {
+    return { error: "Ad ve e-posta zorunludur." };
+  }
+
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!EMAIL_REGEX.test(email)) {
+    return { error: "Geçerli bir e-posta adresi girin." };
+  }
+
+  if (email !== targetUser.email) {
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      return { error: "Bu e-posta adresi zaten kullanılıyor." };
+    }
+  }
+
+  const updateData: Record<string, unknown> = {
+    name,
+    email,
+    department: department || null,
+    position: position || null,
+    language,
+    companyId,
+    isActive,
+  };
+
+  if (actor.role === "FOUNDER" && roleRaw) {
+    const requestedRole =
+      roleRaw === "FOUNDER" ? "FOUNDER" : roleRaw === "ADMIN" ? "ADMIN" : "USER";
+    if (requestedRole !== targetUser.role) {
+      if (targetUser.role === "FOUNDER" && !(await hasOtherActiveFounder(userId))) {
+        return { error: "Son kurucu üye indirgenemez. Önce başka bir kurucu atayın." };
+      }
+      updateData.role = requestedRole;
+    }
+  }
+
+  if (targetUser.role === "FOUNDER" && isActive === false && targetUser.isActive === true) {
+    if (!(await hasOtherActiveFounder(userId))) {
+      return { error: "Son kurucu üye devre dışı bırakılamaz. Önce başka bir kurucu atayın." };
+    }
+  }
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: updateData,
+  });
+
+  await logAuditAs(
+    actor,
+    "user.edit",
+    `Kullanıcı düzenlendi: ${targetUser.email} → ${email}`
+  );
+
+  revalidatePath("/admin/users");
+  revalidatePath(`/admin/users/${userId}`);
   return { success: true };
 }

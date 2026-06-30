@@ -159,3 +159,48 @@ export async function sendDeadlineReminderEmail(opts: {
 
   await sendMail({ to: opts.email, subject, html, branding });
 }
+
+/**
+ * Şifre sıfırlama bağlantısı içeren e-posta gönderir.
+ * Token süresi 15 dakika ile sınırlıdır ve tek kullanımlıktır.
+ */
+export async function sendPasswordResetEmail(opts: {
+  name: string;
+  email: string;
+  token: string;
+  language: string;
+  company: CompanyInfo;
+}): Promise<void> {
+  if (!isSmtpConfigured()) return;
+
+  const isEN = opts.language === "EN";
+  const branding = companyToBranding(opts.company);
+  const resetUrl = `${APP_URL}/reset-password?token=${opts.token}`;
+
+  const subject = isEN
+    ? "Password Reset — Security Awareness Training"
+    : "Şifre Sıfırlama — Güvenlik Farkındalık Eğitimi";
+
+  const heading = isEN ? `Hello ${opts.name},` : `Merhaba ${opts.name},`;
+
+  const bodyHtml = isEN
+    ? `<p style="margin:0 0 12px">A password reset was requested for your account.</p>
+       <p style="margin:0 0 12px">Click the button below to set a new password. This link expires in <strong>15 minutes</strong> and can only be used once.</p>`
+    : `<p style="margin:0 0 12px">Hesabınız için bir şifre sıfırlama talebinde bulunuldu.</p>
+       <p style="margin:0 0 12px">Yeni bir şifre belirlemek için aşağıdaki butona tıklayın. Bu bağlantının süresi <strong>15 dakika</strong> içinde dolar ve yalnızca bir kez kullanılabilir.</p>`;
+
+  const ignoreNote = isEN
+    ? "If you did not request a password reset, please ignore this email."
+    : "Eğer şifre sıfırlama talebinde bulunmadıysanız, bu e-postayı dikkate almayın.";
+
+  const html = renderBrandedEmail({
+    branding,
+    heading,
+    bodyHtml,
+    ctaLabel: isEN ? "Reset Password" : "Şifre Sıfırla",
+    ctaUrl: resetUrl,
+    footerNote: ignoreNote,
+  });
+
+  await sendMail({ to: opts.email, subject, html, branding });
+}

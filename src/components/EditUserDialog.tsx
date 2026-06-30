@@ -1,0 +1,218 @@
+"use client";
+
+import { useState, useActionState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Pencil, Loader2 } from "lucide-react";
+import { editUser } from "@/app/admin/users/actions";
+
+const LABELS = {
+  TR: {
+    trigger: "Düzenle",
+    title: "Kullanıcıyı Düzenle",
+    name: "Ad Soyad",
+    email: "E-posta",
+    department: "Departman",
+    position: "Pozisyon",
+    company: "Şirket",
+    companyPlaceholder: "Şirket seçin…",
+    language: "Dil",
+    langTR: "Türkçe",
+    langEN: "İngilizce",
+    role: "Rol",
+    roleUser: "Kullanıcı",
+    roleAdmin: "Yönetici",
+    roleFounder: "Kurucu",
+    active: "Aktif",
+    activeYes: "Aktif",
+    activeNo: "Pasif",
+    submit: "Kaydet",
+    cancel: "İptal",
+  },
+  EN: {
+    trigger: "Edit",
+    title: "Edit User",
+    name: "Full Name",
+    email: "Email",
+    department: "Department",
+    position: "Position",
+    company: "Company",
+    companyPlaceholder: "Select a company…",
+    language: "Language",
+    langTR: "Turkish",
+    langEN: "English",
+    role: "Role",
+    roleUser: "User",
+    roleAdmin: "Admin",
+    roleFounder: "Founder",
+    active: "Status",
+    activeYes: "Active",
+    activeNo: "Inactive",
+    submit: "Save",
+    cancel: "Cancel",
+  },
+};
+
+type CompanyOption = { id: string; name: string };
+
+type UserData = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  department: string | null;
+  position: string | null;
+  language: string;
+  companyId: string | null;
+  isActive: boolean;
+};
+
+export default function EditUserDialog({
+  user,
+  lang = "TR",
+  companies,
+  isFounder = false,
+}: {
+  user: UserData;
+  lang?: "TR" | "EN";
+  companies: CompanyOption[];
+  isFounder?: boolean;
+}) {
+  const L = LABELS[lang];
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(
+    editUser.bind(null, user.id),
+    undefined
+  );
+
+  if (state?.success && open) {
+    setOpen(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700">
+        <Pencil className="h-3.5 w-3.5" />
+        {L.trigger}
+      </DialogTrigger>
+      <DialogContent className="bg-white border-slate-200 text-slate-900 max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{L.title}</DialogTitle>
+        </DialogHeader>
+        <form action={action} className="space-y-4 mt-2">
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.name}</Label>
+            <Input
+              name="name"
+              defaultValue={user.name}
+              className="bg-white border-slate-300 text-slate-900"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.email}</Label>
+            <Input
+              name="email"
+              type="email"
+              defaultValue={user.email}
+              className="bg-white border-slate-300 text-slate-900"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.company}</Label>
+            <select
+              name="companyId"
+              defaultValue={user.companyId || ""}
+              className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+            >
+              <option value="">{L.companyPlaceholder}</option>
+              {companies.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.department}</Label>
+            <Input
+              name="department"
+              defaultValue={user.department || ""}
+              className="bg-white border-slate-300 text-slate-900"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.position}</Label>
+            <Input
+              name="position"
+              defaultValue={user.position || ""}
+              className="bg-white border-slate-300 text-slate-900"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.language}</Label>
+            <select
+              name="language"
+              defaultValue={user.language}
+              className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+            >
+              <option value="TR">{L.langTR}</option>
+              <option value="EN">{L.langEN}</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">{L.active}</Label>
+            <select
+              name="isActive"
+              defaultValue={String(user.isActive)}
+              className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+            >
+              <option value="true">{L.activeYes}</option>
+              <option value="false">{L.activeNo}</option>
+            </select>
+          </div>
+          {isFounder && (
+            <div className="space-y-2">
+              <Label className="text-slate-700">{L.role}</Label>
+              <select
+                name="role"
+                defaultValue={user.role}
+                className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+              >
+                <option value="USER">{L.roleUser}</option>
+                <option value="ADMIN">{L.roleAdmin}</option>
+                <option value="FOUNDER">{L.roleFounder}</option>
+              </select>
+            </div>
+          )}
+          {state?.error && <p className="text-red-600 text-sm">{state.error}</p>}
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              className="border-slate-300 text-slate-700"
+            >
+              {L.cancel}
+            </Button>
+            <Button
+              type="submit"
+              disabled={pending}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              {pending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              {L.submit}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -31,21 +31,37 @@ enum Role {
 }
 
 model User {
-  id               String            @id @default(cuid())
+  id               String              @id @default(cuid())
   name             String
-  email            String            @unique
+  email            String              @unique
   password         String
-  role             Role              @default(USER)
+  role             Role                @default(USER)
   department       String?
-  language         String            @default("TR")
+  position         String?
+  isActive         Boolean             @default(true)
+  language         String              @default("TR")
   companyId        String?
-  company          Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
   createdAt         DateTime           @default(now())
+  passwordChangedAt DateTime?
   videoProgress     VideoProgress?
   phishingAttempts  PhishingAttempt[]
   simulationTargets SimulationTarget[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([companyId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model VideoProgress {
