@@ -20,6 +20,7 @@ const LABELS = {
     confirm: "E-postayı Gönder",
     cancel: "İptal",
     sent: "Şifre sıfırlama e-postası gönderildi.",
+    ok: "Tamam",
     error: "Gönderilemedi: ",
   },
   EN: {
@@ -29,6 +30,7 @@ const LABELS = {
     confirm: "Send Email",
     cancel: "Cancel",
     sent: "Password reset email sent.",
+    ok: "OK",
     error: "Failed: ",
   },
 };
@@ -70,7 +72,7 @@ export default function SendResetDialog({
               onClick={() => setOpen(false)}
               className="mt-4 bg-blue-600 hover:bg-blue-700"
             >
-              {L.cancel}
+              {L.ok}
             </Button>
           </div>
         ) : (
