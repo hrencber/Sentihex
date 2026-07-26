@@ -318,15 +318,20 @@ function buildPlainText(
 }
 
 /**
- * Reject emails with localhost or Vercel preview URLs in production.
- * Preview deployments and local development continue to function normally.
+ * Guard against sending production emails with localhost URLs.
+ * Warns (but does not block) when using a vercel.app domain.
  */
 function enforceProductionUrlGuard(): void {
   if (process.env.NODE_ENV !== "production") return;
   const url = APP_URL;
-  if (url.includes("localhost") || url.includes("vercel.app")) {
+  if (url.includes("localhost")) {
     throw new Error(
       `Cannot send email with APP_URL="${url}" in production. Set NEXT_PUBLIC_BASE_URL to a production domain.`
+    );
+  }
+  if (url.includes("vercel.app")) {
+    console.warn(
+      `APP_URL="${url}" is a Vercel preview domain. For better deliverability, set NEXT_PUBLIC_BASE_URL to a custom domain.`
     );
   }
 }
