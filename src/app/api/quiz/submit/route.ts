@@ -44,8 +44,8 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
   });
 
   const subject = isEN
-    ? "🎉 Congratulations — Phishing Awareness Training completed"
-    : "🎉 Tebrikler — Phishing Awareness Eğitimini tamamladınız";
+    ? "Congratulations — Phishing Awareness Training completed"
+    : "Tebrikler — Phishing Awareness Eğitimini tamamladınız";
 
   const heading = isEN ? `Congratulations, ${user.name}!` : `Tebrikler, ${user.name}!`;
   const bodyHtml = isEN
@@ -54,10 +54,15 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
     : `<p style="margin:0 0 10px"><strong>Phishing Awareness Eğitimi</strong>'ni <strong>${correct}/${total}</strong> puanla başarıyla tamamladınız.</p>
        <p style="margin:0">Sertifikanız bu e-postanın ekindedir. Güvenlik alışkanlıklarınızı sürdürün! 🛡️</p>`;
 
-  const html = renderBrandedEmail({
+  const preheader = isEN
+    ? `You scored ${correct}/${total}. Your certificate is attached.`
+    : `${correct}/${total} puan aldınız. Sertifikanız ektedir.`;
+
+  const { html, text } = renderBrandedEmail({
     branding,
     heading,
     bodyHtml,
+    preheader,
     ctaLabel: isEN ? "Go to Platform →" : "Platforma Git →",
     ctaUrl: APP_URL,
   });
@@ -66,7 +71,10 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
     to: user.email,
     subject,
     html,
+    text,
     branding,
+    replyTo: user.company?.emailFrom || undefined,
+    autoSubmittedHeader: "auto-generated",
     attachments: [
       { filename: certificateFilename(lang), content: pdf, contentType: "application/pdf" },
     ],

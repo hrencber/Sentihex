@@ -65,6 +65,11 @@ export function generateCertificatePdf(opts: {
   const accentLight = tint(accent, 0.75);
 
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  doc.setProperties({
+    title: "Phishing Awareness Certificate",
+    author: brand,
+    subject: "Security Awareness Training Completion",
+  });
   const W = 297;
   const H = 210;
 

@@ -21,6 +21,11 @@ let cachedSystemTransporter: nodemailer.Transporter | null = null;
 /**
  * System-wide SMTP transporter (from environment variables).
  * Cached for the lifetime of the server process.
+ *
+ * Supports optional DKIM signing via DKIM_DOMAIN, DKIM_KEY_SELECTOR, and
+ * DKIM_PRIVATE_KEY environment variables. When all three are set, outbound
+ * emails are DKIM-signed — significantly improving deliverability with
+ * Microsoft 365, Gmail, and Yahoo.
  */
 export function getSystemTransporter(): nodemailer.Transporter {
   if (cachedSystemTransporter) return cachedSystemTransporter;
@@ -29,11 +34,24 @@ export function getSystemTransporter(): nodemailer.Transporter {
     throw new Error("System SMTP is not configured (missing SMTP_HOST, SMTP_USER, or SMTP_PASS)");
   }
 
+  const dkimDomain = process.env.DKIM_DOMAIN;
+  const dkimKeySelector = process.env.DKIM_KEY_SELECTOR;
+  const dkimPrivateKey = process.env.DKIM_PRIVATE_KEY;
+
   cachedSystemTransporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: parseInt(process.env.SMTP_PORT || "587"),
     secure: process.env.SMTP_SECURE === "true",
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    ...(dkimDomain && dkimKeySelector && dkimPrivateKey
+      ? {
+          dkim: {
+            domainName: dkimDomain,
+            keySelector: dkimKeySelector,
+            privateKey: dkimPrivateKey,
+          },
+        }
+      : {}),
   });
 
   return cachedSystemTransporter;

@@ -84,15 +84,28 @@ export async function sendWelcomeEmail(opts: {
     ? `<p style="margin:0;font-size:13px;color:#64748b">You can change this password from your profile after signing in. If you have any questions, please contact your IT department.</p>`
     : `<p style="margin:0;font-size:13px;color:#64748b">Giriş yaptıktan sonra bu şifreyi profilinizden değiştirebilirsiniz. Sorularınız için BT departmanınıza başvurabilirsiniz.</p>`;
 
-  const html = renderBrandedEmail({
+  const preheader = isEN
+    ? `Your account for the security awareness training portal is ready.`
+    : `Güvenlik farkındalık eğitim portalı hesabınız hazır.`;
+
+  const { html, text } = renderBrandedEmail({
     branding,
     heading,
     bodyHtml: intro + credBox + outro,
+    preheader,
     ctaLabel: isEN ? "Open the learning portal" : "Öğrenme portalını aç",
     ctaUrl: `${APP_URL}/login`,
   });
 
-  await sendMail({ to: opts.email, subject, html, branding });
+  await sendMail({
+    to: opts.email,
+    subject,
+    html,
+    text,
+    branding,
+    replyTo: opts.company?.emailFrom || undefined,
+    autoSubmittedHeader: "auto-generated",
+  });
 }
 
 /**
@@ -151,15 +164,28 @@ export async function sendDeadlineReminderEmail(opts: {
     : `<p style="margin:0 0 10px">Kurum içi kısa güvenlik farkındalık kursunuzun hâlâ açık olduğunu hatırlatmak isteriz.</p>
        ${progressNote}${daysNote}<p style="margin:0;color:#475569">Uygun olduğunuzda yalnızca birkaç dakikanızı alır.</p>`;
 
-  const html = renderBrandedEmail({
+  const preheader = isEN
+    ? `Your security awareness training is still open.`
+    : `Güvenlik farkındalık eğitiminiz hâlâ açık.`;
+
+  const { html, text } = renderBrandedEmail({
     branding,
     heading,
     bodyHtml,
+    preheader,
     ctaLabel: isEN ? "Open the learning portal" : "Öğrenme portalını aç",
     ctaUrl: APP_URL,
   });
 
-  await sendMail({ to: opts.email, subject, html, branding });
+  await sendMail({
+    to: opts.email,
+    subject,
+    html,
+    text,
+    branding,
+    replyTo: opts.company?.emailFrom || undefined,
+    autoSubmittedHeader: "auto-generated",
+  });
 }
 
 /**
@@ -195,14 +221,27 @@ export async function sendPasswordResetEmail(opts: {
     ? "If you did not request a password reset, please ignore this email."
     : "Eğer şifre sıfırlama talebinde bulunmadıysanız, bu e-postayı dikkate almayın.";
 
-  const html = renderBrandedEmail({
+  const preheader = isEN
+    ? `A password reset was requested for your account.`
+    : `Hesabınız için bir şifre sıfırlama talebinde bulunuldu.`;
+
+  const { html, text } = renderBrandedEmail({
     branding,
     heading,
     bodyHtml,
+    preheader,
     ctaLabel: isEN ? "Reset Password" : "Şifre Sıfırla",
     ctaUrl: resetUrl,
     footerNote: ignoreNote,
   });
 
-  await sendMail({ to: opts.email, subject, html, branding });
+  await sendMail({
+    to: opts.email,
+    subject,
+    html,
+    text,
+    branding,
+    replyTo: opts.company?.emailFrom || undefined,
+    autoSubmittedHeader: "auto-generated",
+  });
 }

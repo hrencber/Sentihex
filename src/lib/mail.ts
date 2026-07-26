@@ -40,16 +40,20 @@ function resolveColor(branding?: Branding): string {
 /**
  * Renders a branded HTML email body with company identity in the header
  * (logo or company name), content, optional CTA button, and footer.
+ *
+ * Returns { html, text } — a full HTML document with preheader and a
+ * plain-text alternative for multipart/alternative MIME.
  */
 export function renderBrandedEmail(opts: {
   branding?: Branding;
   heading: string;
   bodyHtml: string;
+  preheader?: string;
   ctaLabel?: string;
   ctaUrl?: string;
   footerNote?: string;
-}): string {
-  const { branding, heading, bodyHtml, ctaLabel, ctaUrl, footerNote } = opts;
+}): { html: string; text: string } {
+  const { branding, heading, bodyHtml, preheader, ctaLabel, ctaUrl, footerNote } = opts;
   const color = resolveColor(branding);
   const brandName = branding?.companyName?.trim() || BRAND_FALLBACK;
   const logo = branding?.logoUrl?.trim();
@@ -73,7 +77,19 @@ export function renderBrandedEmail(opts: {
     ? `<p style="color:#94a3b8;font-size:12px;margin:4px 0 0">${footerNote}</p>`
     : "";
 
-  return `
+  const preheaderDiv = preheader
+    ? `<div style="display:none;font-size:1px;color:#f1f5f9;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">${escapeHtml(preheader)}</div>`
+    : "";
+
+  const html = `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(heading)}</title>
+</head>
+<body style="margin:0;padding:0">
+  ${preheaderDiv}
   <div style="background:#f1f5f9;padding:28px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08)">
       <tr>
@@ -93,7 +109,13 @@ export function renderBrandedEmail(opts: {
         </td>
       </tr>
     </table>
-  </div>`;
+  </div>
+</body>
+</html>`;
+
+  const text = buildPlainText(heading, bodyHtml, ctaLabel, ctaUrl, brandName, footerNote);
+
+  return { html, text };
 }
 
 /**
@@ -106,17 +128,25 @@ export function renderBrandedEmail(opts: {
  *
  * @param fallbackPolicy - "fallback" (default) allows silent fallback to system SMTP.
  *                         "fail" throws the error without fallback (used for simulations).
+ * @param replyTo - Reply-To address for transactional emails.
+ * @param autoSubmittedHeader - Set to "auto-generated" for transactional emails.
+ *                              Do NOT set for phishing simulation emails.
  */
 export async function sendMail(opts: {
   to: string;
   subject: string;
   html: string;
+  text?: string;
   branding?: Branding;
   attachments?: MailAttachment[];
   fallbackPolicy?: FallbackPolicy;
   forceSystemSmtp?: boolean;
+  replyTo?: string;
+  autoSubmittedHeader?: string;
 }): Promise<void> {
   const fallbackPolicy = opts.fallbackPolicy ?? "fallback";
+
+  enforceProductionUrlGuard();
 
   // --- Resolve company SMTP config if applicable ---
   let companyConfig: CompanySmtpConfig | null = null;
@@ -135,11 +165,21 @@ export async function sendMail(opts: {
       const transporter = createCompanyTransporter(companyConfig);
       const from = resolveCompanyFrom(companyConfig);
 
+      const companyHeaders: Record<string, string> = {};
+      if (opts.autoSubmittedHeader) {
+        companyHeaders["Auto-Submitted"] = opts.autoSubmittedHeader;
+        companyHeaders["X-Auto-Response-Suppress"] = "All";
+      }
+
       await transporter.sendMail({
         from,
         to: opts.to,
         subject: opts.subject,
         html: opts.html,
+        text: opts.text,
+        replyTo: opts.replyTo,
+        headers: Object.keys(companyHeaders).length > 0 ? companyHeaders : undefined,
+        envelope: { from: opts.replyTo || opts.to, to: opts.to },
         attachments: opts.attachments?.map((a) => ({
           filename: a.filename,
           content: a.content,
@@ -173,11 +213,20 @@ export async function sendMail(opts: {
   const from = resolveSystemFrom(opts.branding);
   const authAddress = (process.env.SMTP_USER || "").trim();
 
+  const systemHeaders: Record<string, string> = {};
+  if (opts.autoSubmittedHeader) {
+    systemHeaders["Auto-Submitted"] = opts.autoSubmittedHeader;
+    systemHeaders["X-Auto-Response-Suppress"] = "All";
+  }
+
   await getSystemTransporter().sendMail({
     from,
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
+    text: opts.text,
+    replyTo: opts.replyTo,
+    headers: Object.keys(systemHeaders).length > 0 ? systemHeaders : undefined,
     envelope: { from: authAddress, to: opts.to },
     attachments: opts.attachments?.map((a) => ({
       filename: a.filename,
@@ -198,6 +247,67 @@ function escapeHtml(s: string): string {
 function ensureProtocol(url: string): string {
   if (/^https?:\/\//.test(url)) return url;
   return `https://${url}`;
+}
+
+/**
+ * Convert HTML to plain text for multipart/alternative MIME emails.
+ * Strips tags, converts block elements to line breaks, collapses whitespace.
+ */
+function htmlToPlainText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * Build plain-text version of a branded email from its component parts.
+ */
+function buildPlainText(
+  heading: string,
+  bodyHtml: string,
+  ctaLabel?: string,
+  ctaUrl?: string,
+  brandName?: string,
+  footerNote?: string
+): string {
+  const parts: string[] = [];
+  parts.push(heading);
+  parts.push("");
+  parts.push(htmlToPlainText(bodyHtml));
+  if (ctaLabel && ctaUrl) {
+    parts.push("");
+    parts.push(`${ctaLabel}: ${ctaUrl}`);
+  }
+  if (footerNote) {
+    parts.push("");
+    parts.push(footerNote);
+  }
+  parts.push("");
+  parts.push(`${brandName || BRAND_FALLBACK} • Security Awareness Training`);
+  return parts.join("\n");
+}
+
+/**
+ * Reject emails with localhost or Vercel preview URLs.
+ * Production emails must use a proper custom domain.
+ */
+function enforceProductionUrlGuard(): void {
+  const url = APP_URL;
+  if (url.includes("localhost") || url.includes("vercel.app")) {
+    throw new Error(
+      `Cannot send email with APP_URL="${url}". Set NEXT_PUBLIC_BASE_URL to a production domain.`
+    );
+  }
 }
 
 function resolveAppUrl(): string {
