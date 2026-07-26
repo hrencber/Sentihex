@@ -171,10 +171,15 @@ export async function sendMail(opts: {
         companyHeaders["X-Auto-Response-Suppress"] = "All";
       }
 
-      // envelope.from (Return-Path) uses the authenticated SMTP identity,
-      // not the display From address. This ensures SPF alignment: the
-      // receiving server checks the envelope sender domain against the
-      // sending server's IP authorization (SPF record).
+      // envelope.from (Return-Path) determines SPF alignment.
+      // Use the authenticated SMTP identity when it is a valid email
+      // (covers Gmail, M365, Zoho, PrivateEmail, etc.). Fall back to
+      // the configured From address for providers that use non-email
+      // usernames (e.g. API keys).
+      const envelopeFrom = isValidEmail(companyConfig.auth.user)
+        ? companyConfig.auth.user
+        : companyConfig.fromEmail;
+
       await transporter.sendMail({
         from,
         to: opts.to,
@@ -183,7 +188,7 @@ export async function sendMail(opts: {
         text: opts.text,
         replyTo: opts.replyTo,
         headers: Object.keys(companyHeaders).length > 0 ? companyHeaders : undefined,
-        envelope: { from: companyConfig.auth.user, to: opts.to },
+        envelope: { from: envelopeFrom, to: opts.to },
         attachments: opts.attachments?.map((a) => ({
           filename: a.filename,
           content: a.content,
@@ -216,6 +221,7 @@ export async function sendMail(opts: {
 
   const from = resolveSystemFrom(opts.branding);
   const authAddress = (process.env.SMTP_USER || "").trim();
+  const envelopeFrom = isValidEmail(authAddress) ? authAddress : undefined;
 
   const systemHeaders: Record<string, string> = {};
   if (opts.autoSubmittedHeader) {
@@ -231,7 +237,7 @@ export async function sendMail(opts: {
     text: opts.text,
     replyTo: opts.replyTo,
     headers: Object.keys(systemHeaders).length > 0 ? systemHeaders : undefined,
-    envelope: { from: authAddress, to: opts.to },
+    envelope: { from: envelopeFrom, to: opts.to },
     attachments: opts.attachments?.map((a) => ({
       filename: a.filename,
       content: a.content,
@@ -246,6 +252,16 @@ function escapeHtml(s: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/**
+ * Validate that a string is a plausible email address.
+ * Used to decide the envelope sender: if the SMTP username is a valid
+ * email it is used directly (most providers); otherwise we fall back
+ * to the configured From address.
+ */
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
 function ensureProtocol(url: string): string {
