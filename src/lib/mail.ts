@@ -171,6 +171,10 @@ export async function sendMail(opts: {
         companyHeaders["X-Auto-Response-Suppress"] = "All";
       }
 
+      // envelope.from (Return-Path) uses the authenticated SMTP identity,
+      // not the display From address. This ensures SPF alignment: the
+      // receiving server checks the envelope sender domain against the
+      // sending server's IP authorization (SPF record).
       await transporter.sendMail({
         from,
         to: opts.to,
@@ -179,7 +183,7 @@ export async function sendMail(opts: {
         text: opts.text,
         replyTo: opts.replyTo,
         headers: Object.keys(companyHeaders).length > 0 ? companyHeaders : undefined,
-        envelope: { from: opts.replyTo || opts.to, to: opts.to },
+        envelope: { from: companyConfig.auth.user, to: opts.to },
         attachments: opts.attachments?.map((a) => ({
           filename: a.filename,
           content: a.content,
@@ -298,14 +302,15 @@ function buildPlainText(
 }
 
 /**
- * Reject emails with localhost or Vercel preview URLs.
- * Production emails must use a proper custom domain.
+ * Reject emails with localhost or Vercel preview URLs in production.
+ * Preview deployments and local development continue to function normally.
  */
 function enforceProductionUrlGuard(): void {
+  if (process.env.NODE_ENV !== "production") return;
   const url = APP_URL;
   if (url.includes("localhost") || url.includes("vercel.app")) {
     throw new Error(
-      `Cannot send email with APP_URL="${url}". Set NEXT_PUBLIC_BASE_URL to a production domain.`
+      `Cannot send email with APP_URL="${url}" in production. Set NEXT_PUBLIC_BASE_URL to a production domain.`
     );
   }
 }
