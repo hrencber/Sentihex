@@ -1,6 +1,6 @@
 import { deadlineFormatted } from "@/lib/config";
+import { isSmtpAvailable } from "@/lib/smtp";
 import {
-  isSmtpConfigured,
   renderBrandedEmail,
   sendMail,
   APP_URL,
@@ -37,7 +37,7 @@ export async function sendWelcomeEmail(opts: {
   language: string;
   company: CompanyInfo;
 }): Promise<void> {
-  if (!isSmtpConfigured()) return;
+  if (!(await isSmtpAvailable(opts.company?.id))) return;
 
   const isEN = opts.language === "EN";
   const branding = companyToBranding(opts.company);
@@ -109,7 +109,7 @@ export async function sendDeadlineReminderEmail(opts: {
   daysLeft?: number;
   videoPct?: number;
 }): Promise<void> {
-  if (!isSmtpConfigured()) return;
+  if (!(await isSmtpAvailable(opts.company?.id))) return;
 
   const isEN = opts.language === "EN";
   const branding = companyToBranding(opts.company);
@@ -173,7 +173,7 @@ export async function sendPasswordResetEmail(opts: {
   language: string;
   company: CompanyInfo;
 }): Promise<void> {
-  if (!isSmtpConfigured()) return;
+  if (!(await isSmtpAvailable(opts.company?.id))) return;
 
   const isEN = opts.language === "EN";
   const branding = companyToBranding(opts.company);

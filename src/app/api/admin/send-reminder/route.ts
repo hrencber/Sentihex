@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { isSmtpConfigured } from "@/lib/mail";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
 import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
@@ -9,13 +8,6 @@ export const maxDuration = 60;
 export async function POST() {
   const session = await authorizeApiAdmin();
   if (session instanceof NextResponse) return session;
-
-  if (!isSmtpConfigured()) {
-    return NextResponse.json(
-      { error: "SMTP ayarları eksik. .env dosyasına SMTP_HOST, SMTP_USER, SMTP_PASS ekleyin." },
-      { status: 503 }
-    );
-  }
 
   // Eğitimi tamamlamamış çalışanlar (quiz'i geçmemiş)
   const incomplete = await prisma.user.findMany({

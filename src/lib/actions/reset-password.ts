@@ -7,7 +7,7 @@ import { deleteSession } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sendPasswordResetEmail } from "@/lib/emails";
-import { isSmtpConfigured } from "@/lib/mail";
+import { isSmtpAvailable } from "@/lib/smtp";
 import { redirect } from "next/navigation";
 
 function hashToken(token: string): string {
@@ -49,7 +49,7 @@ export async function adminSendPasswordReset(
     return { error: "Yalnızca kullanıcı hesaplarına şifre sıfırlama gönderebilirsiniz." };
   }
 
-  if (!isSmtpConfigured()) {
+  if (!(await isSmtpAvailable(targetUser.company?.id))) {
     return { error: "SMTP ayarları eksik." };
   }
 

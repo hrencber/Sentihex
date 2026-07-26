@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { daysLeftFrom } from "@/lib/config";
-import { isSmtpConfigured } from "@/lib/mail";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
 
 export const maxDuration = 60;
@@ -31,10 +30,6 @@ async function authorize(req: NextRequest): Promise<boolean> {
 }
 
 async function run() {
-  if (!isSmtpConfigured()) {
-    return NextResponse.json({ error: "SMTP yapılandırması eksik." }, { status: 503 });
-  }
-
   const incomplete = await prisma.user.findMany({
     where: {
       role: "USER",

@@ -5,12 +5,12 @@ import { prisma } from "@/lib/prisma";
 import { isPassed } from "@/lib/quiz";
 import { scenarios } from "@/lib/scenarios-meta";
 import { generateCertificatePdf, certificateFilename } from "@/lib/certificate";
-import { isSmtpConfigured, renderBrandedEmail, sendMail, APP_URL, type Branding } from "@/lib/mail";
+import { isSmtpAvailable } from "@/lib/smtp";
+import { renderBrandedEmail, sendMail, APP_URL, type Branding } from "@/lib/mail";
 
 // Quiz başarıyla geçildiğinde tebrik e-postasını sertifika PDF'i ekiyle gönderir.
 // Yanıttan sonra (after) çalışır; başarısız olursa kullanıcı akışını etkilemez.
 async function sendCompletionEmail(userId: string, correct: number, total: number, completedAt: Date) {
-  if (!isSmtpConfigured()) return;
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -21,6 +21,7 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
     },
   });
   if (!user) return;
+  if (!(await isSmtpAvailable(user.company?.id))) return;
 
   const isEN = user.language === "EN";
   const lang: "TR" | "EN" = isEN ? "EN" : "TR";
