@@ -84,6 +84,7 @@ export async function adminSendPasswordReset(
             primaryColor: targetUser.company.primaryColor,
             emailFrom: targetUser.company.emailFrom,
             deadline: targetUser.company.deadline,
+            id: targetUser.company.id,
           }
         : null,
     });

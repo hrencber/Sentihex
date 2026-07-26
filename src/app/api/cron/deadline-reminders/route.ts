@@ -46,7 +46,7 @@ async function run() {
       language: true,
       videoProgress: { select: { watchedPct: true } },
       company: {
-        select: { name: true, logoUrl: true, primaryColor: true, emailFrom: true, deadline: true },
+        select: { id: true, name: true, logoUrl: true, primaryColor: true, emailFrom: true, deadline: true },
       },
     },
   });

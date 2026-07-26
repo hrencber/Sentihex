@@ -86,6 +86,7 @@ export async function POST(req: NextRequest) {
       primaryColor: company.primaryColor,
       emailFrom: company.emailFrom,
       deadline: company.deadline,
+      id: company.id,
     };
     after(async () => {
       for (const u of welcomeQueue) {

@@ -11,11 +11,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, Plus, Loader2, Pencil, Trash2, Users } from "lucide-react";
+import { Building2, Plus, Loader2, Pencil, Trash2, Users, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/i18n";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { createCompany, updateCompany, deleteCompany } from "@/lib/actions/companies";
+import Link from "next/link";
 
 type Company = {
   id: string;
@@ -120,6 +121,13 @@ export default function CompaniesManager({
                     <div className="flex items-center justify-end gap-1">
                       {isFounder && (
                         <>
+                          <Link
+                            href={`/admin/companies/${c.id}/smtp`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                            title={lang === "EN" ? "SMTP Settings" : "SMTP Ayarları"}
+                          >
+                            <Mail className="h-4 w-4" />
+                          </Link>
                           <button
                             onClick={() => setEditing(c)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600"

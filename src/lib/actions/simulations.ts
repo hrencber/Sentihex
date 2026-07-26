@@ -111,7 +111,7 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
         ? camp.bodyHtml.replaceAll("{{link}}", link)
         : `${camp.bodyHtml}<p><a href="${link}">${link}</a></p>`) + pixel;
 
-    await sendMail({ to: target.user.email, subject: camp.subject, html, branding });
+    await sendMail({ to: target.user.email, subject: camp.subject, html, branding, forceSystemSmtp: true });
     await prisma.simulationTarget.update({
       where: { id: target.id },
       data: { sentAt: new Date() },

@@ -22,6 +22,7 @@ model Company {
   createdAt           DateTime             @default(now())
   users               User[]
   simulationCampaigns SimulationCampaign[]
+  smtp                CompanySmtp?
 }
 
 enum Role {
@@ -134,4 +135,38 @@ model SimulationTarget {
   createdAt   DateTime           @default(now())
 
   @@index([campaignId])
+}
+
+enum SmtpEncryption {
+  TLS
+  SSL
+  STARTTLS
+}
+
+enum SmtpAuthMethod {
+  PASSWORD
+  OAUTH2
+}
+
+model CompanySmtp {
+  id              String   @id @default(cuid())
+  companyId       String   @unique
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  smtpHost        String
+  smtpPort        Int      @default(587)
+  smtpUsername    String
+  smtpPassword    String   // AES-256-GCM encrypted
+  smtpEncryption  SmtpEncryption @default(TLS)
+  smtpAuthMethod  SmtpAuthMethod @default(PASSWORD)
+  smtpFromName    String?  // display name override
+  smtpFromEmail   String   // sender address
+  smtpEnabled     Boolean  @default(false)
+  smtpTestedAt    DateTime?
+  smtpTestResult  String?  // "ok" or error message
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([companyId])
 }

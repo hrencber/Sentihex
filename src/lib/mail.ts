@@ -1,10 +1,22 @@
-import nodemailer from "nodemailer";
+import {
+  type CompanySmtpConfig,
+  type FallbackPolicy,
+  resolveCompanySmtpConfig,
+  createCompanyTransporter,
+  resolveCompanyFrom,
+  getSystemTransporter,
+  isSystemSmtpConfigured,
+  resolveSystemFrom,
+} from "@/lib/smtp";
+
+export type { FallbackPolicy } from "@/lib/smtp";
 
 export type Branding = {
   companyName?: string | null;
   logoUrl?: string | null;
   primaryColor?: string | null;
   emailFrom?: string | null;
+  companyId?: string | null;
 };
 
 export type MailAttachment = {
@@ -13,35 +25,21 @@ export type MailAttachment = {
   contentType?: string;
 };
 
-/** SMTP yapılandırması tam mı? */
+/** Check if the platform-wide (system) SMTP is configured. */
 export function isSmtpConfigured(): boolean {
-  return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-}
-
-let cachedTransporter: nodemailer.Transporter | null = null;
-
-function getTransporter(): nodemailer.Transporter {
-  if (cachedTransporter) return cachedTransporter;
-  cachedTransporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMTP_PORT || "587"),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
-  return cachedTransporter;
+  return isSystemSmtpConfigured();
 }
 
 const BRAND_FALLBACK = "OmniHex";
 
 function resolveColor(branding?: Branding): string {
   const c = branding?.primaryColor?.trim();
-  // Basit hex doğrulaması; geçersizse varsayılan
   return c && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c) ? c : "#2563eb";
 }
 
 /**
- * Şirket markasına göre HTML e-posta gövdesi üretir.
- * Üst bantta logo veya şirket adı, ana içerik, CTA butonu ve alt not yer alır.
+ * Renders a branded HTML email body with company identity in the header
+ * (logo or company name), content, optional CTA button, and footer.
  */
 export function renderBrandedEmail(opts: {
   branding?: Branding;
@@ -98,28 +96,84 @@ export function renderBrandedEmail(opts: {
   </div>`;
 }
 
-/** Tek bir e-posta gönderir. SMTP yoksa hata fırlatır. */
+/**
+ * Send an email.
+ *
+ * Resolution order:
+ *   1. If forceSystemSmtp or no companyId → use system SMTP.
+ *   2. If companyId is set → try company SMTP.
+ *   3. On company SMTP failure → fallback to system SMTP if policy allows.
+ *
+ * @param fallbackPolicy - "fallback" (default) allows silent fallback to system SMTP.
+ *                         "fail" throws the error without fallback (used for simulations).
+ */
 export async function sendMail(opts: {
   to: string;
   subject: string;
   html: string;
   branding?: Branding;
   attachments?: MailAttachment[];
+  fallbackPolicy?: FallbackPolicy;
+  forceSystemSmtp?: boolean;
 }): Promise<void> {
-  if (!isSmtpConfigured()) {
+  const fallbackPolicy = opts.fallbackPolicy ?? "fallback";
+
+  // --- Resolve company SMTP config if applicable ---
+  let companyConfig: CompanySmtpConfig | null = null;
+  if (!opts.forceSystemSmtp && opts.branding?.companyId) {
+    try {
+      companyConfig = await resolveCompanySmtpConfig(opts.branding.companyId);
+    } catch (err) {
+      console.error(`Failed to resolve company SMTP for ${opts.branding.companyId}:`, err);
+      // Treat as no company config — will use system SMTP below
+    }
+  }
+
+  // --- Attempt company SMTP ---
+  if (companyConfig) {
+    try {
+      const transporter = createCompanyTransporter(companyConfig);
+      const from = resolveCompanyFrom(companyConfig);
+
+      await transporter.sendMail({
+        from,
+        to: opts.to,
+        subject: opts.subject,
+        html: opts.html,
+        attachments: opts.attachments?.map((a) => ({
+          filename: a.filename,
+          content: a.content,
+          contentType: a.contentType,
+        })),
+      });
+
+      return; // Success — done
+    } catch (err) {
+      if (fallbackPolicy === "fail") {
+        throw err; // No fallback — bubble up the error
+      }
+
+      // Fallback to system SMTP
+      console.error(
+        `Company SMTP failed for company ${opts.branding?.companyId}, falling back to system SMTP:`,
+        err
+      );
+    }
+  }
+
+  // --- System SMTP (default or fallback) ---
+  if (!isSystemSmtpConfigured()) {
+    if (companyConfig) {
+      // Company SMTP was configured but failed, and system SMTP isn't available
+      throw new Error("Company SMTP failed and system SMTP is not configured");
+    }
     throw new Error("SMTP not configured");
   }
 
-  // Gönderen ADRESİ her zaman kimlik doğrulanmış kutu olmalı. Birçok sağlayıcı
-  // (örn. Namecheap) hem "owned by user" kontrolü yapar (553) hem de From başlığı
-  // ile envelope-from'un eşleşmesini ister (554). Bu yüzden adresi sabitliyoruz;
-  // istenen göndericinin yalnızca GÖRÜNEN İSMİ kullanılır.
+  const from = resolveSystemFrom(opts.branding);
   const authAddress = (process.env.SMTP_USER || "").trim();
-  const requested = (opts.branding?.emailFrom?.trim() || process.env.SMTP_FROM || authAddress).trim();
-  const displayName = parseDisplayName(requested);
-  const from = displayName ? `${displayName} <${authAddress}>` : authAddress;
 
-  await getTransporter().sendMail({
+  await getSystemTransporter().sendMail({
     from,
     to: opts.to,
     subject: opts.subject,
@@ -131,14 +185,6 @@ export async function sendMail(opts: {
       contentType: a.contentType,
     })),
   });
-}
-
-// "İsim <adres>" → "İsim" | "isim" → "isim" | "adres@x.com" → "" (sadece adres)
-function parseDisplayName(input: string): string {
-  const m = input.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
-  if (m) return m[1].trim();
-  if (input.includes("@")) return ""; // çıplak adres → görünen isim yok
-  return input.trim();
 }
 
 function escapeHtml(s: string): string {

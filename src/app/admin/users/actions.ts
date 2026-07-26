@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { sendWelcomeEmail } from "@/lib/emails";
-import { isSmtpConfigured } from "@/lib/mail";
+import { isSmtpAvailable } from "@/lib/smtp";
 import { logAuditAs } from "@/lib/audit";
 import { assertAdmin, assertFounder } from "@/lib/auth/authorization";
 import type { Role } from "@/generated/prisma/client";
@@ -131,9 +131,10 @@ export async function addUser(prevState: unknown, formData: FormData) {
         primaryColor: company.primaryColor,
         emailFrom: company.emailFrom,
         deadline: company.deadline,
+        id: company.id,
       },
     });
-    emailSent = isSmtpConfigured();
+    emailSent = await isSmtpAvailable(company.id);
   } catch (e) {
     console.error("Hoş geldin e-postası gönderilemedi:", e);
   }
@@ -152,16 +153,16 @@ export async function resendWelcomeEmail(userId: string): Promise<{ error?: stri
   const actor = await assertAdmin();
   if (!userId) return { error: "Kullanıcı bulunamadı." };
 
-  if (!isSmtpConfigured()) {
-    return { error: "SMTP ayarları eksik. .env dosyasına SMTP bilgilerini ekleyin." };
-  }
-
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: { company: true },
   });
   if (!user) return { error: "Kullanıcı bulunamadı." };
   if (user.role !== "USER") return { error: "Yalnızca çalışanlara gönderilebilir." };
+
+  if (!(await isSmtpAvailable(user.company?.id))) {
+    return { error: "SMTP ayarları eksik. E-posta gönderilemez." };
+  }
 
   const tempPassword = generateTempPassword();
   await prisma.user.update({
@@ -182,6 +183,7 @@ export async function resendWelcomeEmail(userId: string): Promise<{ error?: stri
             primaryColor: user.company.primaryColor,
             emailFrom: user.company.emailFrom,
             deadline: user.company.deadline,
+            id: user.company.id,
           }
         : null,
     });

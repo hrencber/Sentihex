@@ -17,7 +17,7 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
       name: true,
       email: true,
       language: true,
-      company: { select: { name: true, logoUrl: true, primaryColor: true, emailFrom: true } },
+      company: { select: { id: true, name: true, logoUrl: true, primaryColor: true, emailFrom: true } },
     },
   });
   if (!user) return;
@@ -29,6 +29,7 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
     logoUrl: user.company?.logoUrl ?? null,
     primaryColor: user.company?.primaryColor ?? null,
     emailFrom: user.company?.emailFrom ?? null,
+    companyId: user.company?.id ?? null,
   };
 
   const pdf = generateCertificatePdf({

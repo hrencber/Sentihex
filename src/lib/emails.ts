@@ -8,6 +8,7 @@ import {
 } from "@/lib/mail";
 
 type CompanyInfo = {
+  id?: string;
   name: string;
   logoUrl: string | null;
   primaryColor: string | null;
@@ -21,6 +22,7 @@ function companyToBranding(company: CompanyInfo): Branding {
     logoUrl: company?.logoUrl ?? null,
     primaryColor: company?.primaryColor ?? null,
     emailFrom: company?.emailFrom ?? null,
+    companyId: company?.id ?? null,
   };
 }
 
