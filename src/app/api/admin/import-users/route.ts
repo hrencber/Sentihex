@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import * as XLSX from "xlsx";
 import { sendWelcomeEmail } from "@/lib/emails";
+import { createAccountSetupToken } from "@/lib/setup-token";
 import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export async function POST(req: NextRequest) {
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
   let imported = 0;
   let skipped = 0;
   const errors: string[] = [];
-  const welcomeQueue: { name: string; email: string; password: string; language: string }[] = [];
+  const welcomeQueue: { userId: string; name: string; email: string; language: string }[] = [];
 
   for (const row of rows) {
     if (!row.name || !row.email || !row.password) {
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
       const hashed = await bcrypt.hash(String(row.password), 10);
       const lang = String(row.language ?? "").trim().toUpperCase();
       const normalizedLang = lang === "EN" || lang === "İNGİLİZCE" || lang === "INGILIZCE" ? "EN" : "TR";
-      await prisma.user.create({
+      const created = await prisma.user.create({
         data: {
           name: String(row.name),
           email: String(row.email),
@@ -64,11 +65,12 @@ export async function POST(req: NextRequest) {
           role: "USER",
           companyId,
         },
+        select: { id: true },
       });
       welcomeQueue.push({
+        userId: created.id,
         name: String(row.name),
         email: String(row.email),
-        password: String(row.password),
         language: normalizedLang,
       });
       imported++;
@@ -91,7 +93,14 @@ export async function POST(req: NextRequest) {
     after(async () => {
       for (const u of welcomeQueue) {
         try {
-          await sendWelcomeEmail({ ...u, company: companyInfo });
+          const setupToken = await createAccountSetupToken(u.userId);
+          await sendWelcomeEmail({
+            name: u.name,
+            email: u.email,
+            setupToken,
+            language: u.language,
+            company: companyInfo,
+          });
         } catch (e) {
           console.error(`Hoş geldin e-postası gönderilemedi (${u.email}):`, e);
         }

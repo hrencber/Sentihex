@@ -33,7 +33,8 @@ function companyToBranding(company: CompanyInfo): Branding {
 export async function sendWelcomeEmail(opts: {
   name: string;
   email: string;
-  password: string;
+  /** "Şifre belirle" linki için token (createAccountSetupToken ile üretilir) */
+  setupToken: string;
   language: string;
   company: CompanyInfo;
 }): Promise<void> {
@@ -47,6 +48,9 @@ export async function sendWelcomeEmail(opts: {
 
   const orgName = opts.company?.name?.trim();
 
+  // Şifre belirleme linki — şifre sıfırlama ile aynı sayfa/akış, uzun ömürlü token.
+  const setupUrl = `${APP_URL}/reset-password?token=${opts.setupToken}`;
+
   // Bilgilendirici, aciliyetsiz konu — phishing filtreleri "verify/urgent/click"
   // gibi ifadelerden ve aciliyet tonundan tetiklenir.
   const subject = isEN
@@ -55,46 +59,47 @@ export async function sendWelcomeEmail(opts: {
 
   const heading = isEN ? `Hello ${opts.name},` : `Merhaba ${opts.name},`;
 
-  const credBoxLabel = isEN ? "Account details" : "Hesap bilgileri";
+  const infoBoxLabel = isEN ? "Account details" : "Hesap bilgileri";
   const emailLabel = isEN ? "Username" : "Kullanıcı adı";
-  const passwordLabel = isEN ? "Initial password" : "İlk giriş şifresi";
   const deadlineLabel = isEN ? "Suggested completion" : "Önerilen tamamlama tarihi";
 
   const intro = isEN
     ? `<p style="margin:0 0 12px">${
         orgName ? `${orgName} has` : "Your organization has"
       } set up a short internal security awareness course for you. It takes only a few minutes — a brief video and a short knowledge check.</p>
-       <p style="margin:0 0 12px">An account has been created for you on the internal learning portal. Your details are below.</p>`
+       <p style="margin:0 0 12px">An account has been created for you on the internal learning portal. Choose your own password using the button below to get started.</p>`
     : `<p style="margin:0 0 12px">${
         orgName ? `${orgName}` : "Kurumunuz"
       } sizin için kısa bir kurum içi güvenlik farkındalık kursu hazırladı. Yalnızca birkaç dakika sürer — kısa bir video ve küçük bir bilgi kontrolü.</p>
-       <p style="margin:0 0 12px">Kurum içi öğrenme portalında sizin için bir hesap oluşturuldu. Bilgileriniz aşağıdadır.</p>`;
+       <p style="margin:0 0 12px">Kurum içi öğrenme portalında sizin için bir hesap oluşturuldu. Başlamak için aşağıdaki butonu kullanarak kendi şifrenizi belirleyin.</p>`;
 
-  const credBox = `
+  // Kimlik bilgisi (şifre) İÇERMEZ — yalnızca kullanıcı adı + tarih. Düz metin
+  // şifre + giriş butonu kombinasyonu Microsoft Defender/Google tarafından
+  // güçlü bir phishing sinyali sayılır; bu yüzden kaldırıldı.
+  const infoBox = `
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin:4px 0 14px">
       <tr><td style="padding:14px 16px">
-        <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.4px">${credBoxLabel}</p>
+        <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.4px">${infoBoxLabel}</p>
         <p style="margin:0 0 4px;font-size:14px;color:#334155">${emailLabel}: <strong>${opts.email}</strong></p>
-        <p style="margin:0 0 4px;font-size:14px;color:#334155">${passwordLabel}: <strong>${opts.password}</strong></p>
         <p style="margin:0;font-size:14px;color:#334155">${deadlineLabel}: <strong>${deadlineStr}</strong></p>
       </td></tr>
     </table>`;
 
   const outro = isEN
-    ? `<p style="margin:0;font-size:13px;color:#64748b">You can change this password from your profile after signing in. If you have any questions, please contact your IT department.</p>`
-    : `<p style="margin:0;font-size:13px;color:#64748b">Giriş yaptıktan sonra bu şifreyi profilinizden değiştirebilirsiniz. Sorularınız için BT departmanınıza başvurabilirsiniz.</p>`;
+    ? `<p style="margin:0;font-size:13px;color:#64748b">This link is valid for 7 days. After setting your password you can sign in anytime at the learning portal. If you have any questions, please contact your IT department.</p>`
+    : `<p style="margin:0;font-size:13px;color:#64748b">Bu bağlantı 7 gün geçerlidir. Şifrenizi belirledikten sonra öğrenme portalında istediğiniz zaman giriş yapabilirsiniz. Sorularınız için BT departmanınıza başvurabilirsiniz.</p>`;
 
   const preheader = isEN
-    ? `Your account for the security awareness training portal is ready.`
-    : `Güvenlik farkındalık eğitim portalı hesabınız hazır.`;
+    ? `Set your password to access the security awareness training portal.`
+    : `Güvenlik farkındalık eğitim portalına erişmek için şifrenizi belirleyin.`;
 
   const { html, text } = renderBrandedEmail({
     branding,
     heading,
-    bodyHtml: intro + credBox + outro,
+    bodyHtml: intro + infoBox + outro,
     preheader,
-    ctaLabel: isEN ? "Open the learning portal" : "Öğrenme portalını aç",
-    ctaUrl: `${APP_URL}/login`,
+    ctaLabel: isEN ? "Set your password" : "Şifreni belirle",
+    ctaUrl: setupUrl,
   });
 
   await sendMail({

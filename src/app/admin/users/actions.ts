@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { sendWelcomeEmail } from "@/lib/emails";
 import { isSmtpAvailable } from "@/lib/smtp";
+import { createAccountSetupToken } from "@/lib/setup-token";
 import { logAuditAs } from "@/lib/audit";
 import { assertAdmin, assertFounder } from "@/lib/auth/authorization";
 import type { Role } from "@/generated/prisma/client";
@@ -82,7 +83,9 @@ export async function addUser(prevState: unknown, formData: FormData) {
   const requestedRole: Role = roleRaw === "ADMIN" ? "ADMIN" : "USER";
   // ADMIN can only create USER; FOUNDER can create any role
   const role: Role = actor.role === "FOUNDER" ? requestedRole : "USER";
-  // Şifre admin tarafından girilmez — güvenli rastgele üretilir, hoş geldin mailiyle iletilir
+  // Admin şifre girmez. Hesap, tahmin edilemez rastgele bir hash'le oluşturulur
+  // (kullanıcı henüz giriş yapamaz); kullanıcı hoş geldin mailindeki "şifre belirle"
+  // linkiyle kendi şifresini oluşturur. Düz metin şifre HİÇBİR yerde iletilmez.
   const password = generateTempPassword();
 
   if (!name || !email) {
@@ -104,7 +107,7 @@ export async function addUser(prevState: unknown, formData: FormData) {
   }
 
   const hashed = await bcrypt.hash(password, 10);
-  await prisma.user.create({
+  const created = await prisma.user.create({
     data: {
       name,
       email,
@@ -114,16 +117,18 @@ export async function addUser(prevState: unknown, formData: FormData) {
       role,
       companyId,
     },
+    select: { id: true },
   });
 
-  // Hoş geldin e-postasını HEMEN gönder (giriş bilgileri + eğitim linki).
+  // Hoş geldin e-postasını HEMEN gönder ("şifre belirle" linki + eğitim bilgisi).
   // after() yerine await: tüm ortamlarda güvenilir; hata kullanıcı oluşturmayı bozmaz.
   let emailSent = false;
   try {
+    const setupToken = await createAccountSetupToken(created.id);
     await sendWelcomeEmail({
       name,
       email,
-      password,
+      setupToken,
       language,
       company: {
         name: company.name,
@@ -146,8 +151,9 @@ export async function addUser(prevState: unknown, formData: FormData) {
 }
 
 /**
- * Mevcut bir kullanıcıya hoş geldin mailini yeniden gönderir. Orijinal düz metin
- * şifre geri alınamadığı için YENİ bir geçici şifre üretir, kaydeder ve maile koyar.
+ * Mevcut bir kullanıcıya hoş geldin mailini yeniden gönderir. Yeni bir "şifre
+ * belirle" token'ı üretir ve maile koyar; kullanıcı kendi şifresini oluşturur.
+ * Düz metin şifre iletilmez, mevcut şifre hash'i de değiştirilmez.
  */
 export async function resendWelcomeEmail(userId: string): Promise<{ error?: string; success?: boolean }> {
   const actor = await assertAdmin();
@@ -164,17 +170,13 @@ export async function resendWelcomeEmail(userId: string): Promise<{ error?: stri
     return { error: "SMTP ayarları eksik. E-posta gönderilemez." };
   }
 
-  const tempPassword = generateTempPassword();
-  await prisma.user.update({
-    where: { id: userId },
-    data: { password: await bcrypt.hash(tempPassword, 10) },
-  });
+  const setupToken = await createAccountSetupToken(userId);
 
   try {
     await sendWelcomeEmail({
       name: user.name,
       email: user.email,
-      password: tempPassword,
+      setupToken,
       language: user.language,
       company: user.company
         ? {
