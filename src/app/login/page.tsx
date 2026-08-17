@@ -80,7 +80,7 @@ export default function LoginPage() {
           <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 shadow-lg shadow-blue-500/30">
             <Shield className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">OmniHex</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Sentihex</h1>
           <p className="mt-1 text-sm text-slate-500">{tr.subtitle}</p>
         </div>
 

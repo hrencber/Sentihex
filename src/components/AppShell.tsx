@@ -164,7 +164,7 @@ export default function AppShell({
               <Shield className="h-5 w-5 text-white" />
             </div>
             <span className="flex-1 truncate text-sm font-semibold text-slate-900">
-              OmniHex
+              Sentihex
             </span>
             <button
               onClick={() => setOpen(false)}

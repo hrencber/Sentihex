@@ -1,4 +1,4 @@
-# Technical Debt Report: OmniHex
+# Technical Debt Report: Sentihex
 
 ---
 

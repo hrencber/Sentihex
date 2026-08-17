@@ -1,4 +1,4 @@
-# Security Report: OmniHex
+# Security Report: Sentihex
 
 **Severity ratings:** 🔴 Critical · 🟡 High · 🟠 Medium · 🟢 Low
 **Status:** All items require remediation before production deployment.

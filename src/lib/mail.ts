@@ -30,7 +30,7 @@ export function isSmtpConfigured(): boolean {
   return isSystemSmtpConfigured();
 }
 
-const BRAND_FALLBACK = "OmniHex";
+const BRAND_FALLBACK = "Sentihex";
 
 function resolveColor(branding?: Branding): string {
   const c = branding?.primaryColor?.trim();

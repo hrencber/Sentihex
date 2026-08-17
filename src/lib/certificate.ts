@@ -60,7 +60,7 @@ export function generateCertificatePdf(opts: {
 }): Buffer {
   const ct = certText[opts.lang];
   const company = opts.brandName?.trim();
-  const brand = company ? `${company}  •  OmniHex` : "OmniHex";
+  const brand = company ? `${company}  •  Sentihex` : "Sentihex";
   const accent = hexToRgb(opts.primaryColor);
   const accentLight = tint(accent, 0.75);
 

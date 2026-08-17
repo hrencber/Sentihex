@@ -8,7 +8,7 @@ import { formatDuration, median } from "@/lib/duration";
 
 const txt = {
   TR: {
-    title: "OmniHex — Eğitim Raporu",
+    title: "Sentihex — Eğitim Raporu",
     generated: "Oluşturulma",
     company: "Şirket",
     allCompanies: "Tüm Şirketler",
@@ -31,12 +31,12 @@ const txt = {
       not_started: "Başlamadı",
     },
     noData: "Veri yok",
-    footer: "OmniHex — Security Awareness Training",
+    footer: "Sentihex — Security Awareness Training",
     file: "phishing-awareness-ozet-rapor",
     locale: "tr-TR",
   },
   EN: {
-    title: "OmniHex — Training Report",
+    title: "Sentihex — Training Report",
     generated: "Generated",
     company: "Company",
     allCompanies: "All Companies",
@@ -59,7 +59,7 @@ const txt = {
       not_started: "Not Started",
     },
     noData: "No data",
-    footer: "OmniHex — Security Awareness Training",
+    footer: "Sentihex — Security Awareness Training",
     file: "phishing-awareness-summary-report",
     locale: "en-US",
   },

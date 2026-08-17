@@ -17,13 +17,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OmniHex",
-  description: "OmniHex — Security Awareness Training Platform",
+  title: "Sentihex",
+  description: "Sentihex — Security Awareness Training Platform",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "OmniHex",
+    title: "Sentihex",
   },
   icons: {
     icon: "/icon.svg",

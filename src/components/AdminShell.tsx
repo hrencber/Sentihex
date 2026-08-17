@@ -189,7 +189,7 @@ export default function AdminShell({
               <Shield className="h-5 w-5 text-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">OmniHex</p>
+              <p className="truncate text-sm font-semibold text-slate-900">Sentihex</p>
               <p className="text-xs text-slate-400">{t.adminPanel}</p>
             </div>
             <button

@@ -1,4 +1,4 @@
-# Performance Report: OmniHex
+# Performance Report: Sentihex
 
 ---
 

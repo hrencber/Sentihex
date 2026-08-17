@@ -257,11 +257,11 @@ export async function testCompanySmtpConnection(
       await transporter.sendMail({
         from,
         to: testEmailAddress,
-        subject: "OmniHex — SMTP Connection Test",
+        subject: "Sentihex — SMTP Connection Test",
         html: `
           <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:20px">
             <h2 style="color:#16a34a">SMTP Connection Successful</h2>
-            <p>This is a test email from OmniHex. Your company SMTP configuration is working correctly.</p>
+            <p>This is a test email from Sentihex. Your company SMTP configuration is working correctly.</p>
             <p style="color:#64748b;font-size:13px">Sent at: ${new Date().toISOString()}</p>
           </div>
         `,

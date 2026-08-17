@@ -1,7 +1,7 @@
 {
-  "name": "OmniHex",
-  "short_name": "OmniHex",
-  "description": "OmniHex — Security Awareness Training Platform",
+  "name": "Sentihex",
+  "short_name": "Sentihex",
+  "description": "Sentihex — Security Awareness Training Platform",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

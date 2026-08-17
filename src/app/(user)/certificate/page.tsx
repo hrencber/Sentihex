@@ -13,7 +13,7 @@ const t = {
     dateLabel: "TAMAMLANMA TARİHİ",
     issuedLabel: "DÜZENLEME TARİHİ",
     idLabel: "SERTİFİKA NO",
-    orgName: "OmniHex — Security Awareness Training",
+    orgName: "Sentihex — Security Awareness Training",
     signatureLabel: "Yetkili İmza",
     directorTitle: "Eğitim Koordinatörü",
     btnLabel: "Sertifikayı İndir",
@@ -29,7 +29,7 @@ const t = {
     dateLabel: "COMPLETION DATE",
     issuedLabel: "ISSUE DATE",
     idLabel: "CERTIFICATE NO",
-    orgName: "OmniHex — Security Awareness Training",
+    orgName: "Sentihex — Security Awareness Training",
     signatureLabel: "Authorized Signature",
     directorTitle: "Training Coordinator",
     btnLabel: "Download Certificate",
@@ -300,7 +300,7 @@ export default async function CertificatePage() {
                     letterSpacing: "0.02em",
                     lineHeight: 1,
                   }}>
-                    OmniHex
+                    Sentihex
                   </div>
                   <div style={{ fontSize: "9px", color: "#6b7280", letterSpacing: "0.08em" }}>
                     {text.signatureLabel}

@@ -1,6 +1,6 @@
-# Architecture Review: OmniHex
+# Architecture Review: Sentihex
 
-**Project:** OmniHex — Security Awareness & Phishing Simulation Platform
+**Project:** Sentihex — Security Awareness & Phishing Simulation Platform
 **Stack:** Next.js 16.2.9 (App Router) · React 19 · TypeScript · Prisma 7.8.0 · Neon PostgreSQL · Tailwind CSS v4 · shadcn/ui · Vercel
 **Last reviewed:** 2026-06-29
 

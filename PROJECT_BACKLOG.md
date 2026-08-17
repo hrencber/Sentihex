@@ -1,7 +1,7 @@
-# OmniHex Project Backlog
+# Sentihex Project Backlog
 
 **Last updated:** 2026-07-26
-**Project:** OmniHex — Multi-tenant Phishing Awareness & Employee Security Training Platform
+**Project:** Sentihex — Multi-tenant Phishing Awareness & Employee Security Training Platform
 
 ---
 
