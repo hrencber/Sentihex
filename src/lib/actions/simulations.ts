@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
-import { isSmtpConfigured, sendMail, APP_URL, type Branding } from "@/lib/mail";
+import { sendMail, APP_URL, type Branding } from "@/lib/mail";
+import { resolveCompanySmtpConfig } from "@/lib/smtp";
 import { logAuditAs } from "@/lib/audit";
 
 type ActionResult = { error?: string; success?: boolean; sent?: number };
@@ -79,10 +80,6 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
   const actor = await requireAdmin();
   if (!campaignId) return { error: "Kampanya bulunamadı." };
 
-  if (!isSmtpConfigured()) {
-    return { error: "SMTP ayarları eksik. .env dosyasına SMTP_HOST, SMTP_USER, SMTP_PASS ekleyin." };
-  }
-
   const campaign = await prisma.simulationCampaign.findUnique({
     where: { id: campaignId },
     include: {
@@ -93,8 +90,20 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
   if (!campaign) return { error: "Kampanya bulunamadı." };
   if (campaign.status === "sent") return { error: "Bu kampanya zaten gönderildi." };
 
+  // Simülasyon mailleri SADECE şirkete özel SMTP'den gönderilir — platformun
+  // kendi (noreply@sentihex.com) SMTP'sine asla sessizce düşmemeli, yoksa
+  // simülasyonun gerçekçiliği/izolasyonu bozulur.
+  const companySmtp = await resolveCompanySmtpConfig(campaign.companyId);
+  if (!companySmtp) {
+    return {
+      error:
+        "Bu şirket için SMTP ayarlanmamış veya devre dışı. Simülasyon mailleri yalnızca şirkete özel SMTP üzerinden gönderilir — önce Şirketler bölümünden SMTP ayarlarını yapılandırıp etkinleştirin.",
+    };
+  }
+
   const camp = campaign;
   const branding: Branding = {
+    companyId: camp.companyId,
     emailFrom: camp.fromName || camp.company.emailFrom || null,
   };
 
@@ -111,7 +120,9 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
         ? camp.bodyHtml.replaceAll("{{link}}", link)
         : `${camp.bodyHtml}<p><a href="${link}">${link}</a></p>`) + pixel;
 
-    await sendMail({ to: target.user.email, subject: camp.subject, html, branding, forceSystemSmtp: true });
+    // fallbackPolicy: "fail" — şirket SMTP'si başarısız olursa sistem SMTP'sine
+    // (noreply@sentihex.com) sessizce düşme, hatayı yükselt.
+    await sendMail({ to: target.user.email, subject: camp.subject, html, branding, fallbackPolicy: "fail" });
     await prisma.simulationTarget.update({
       where: { id: target.id },
       data: { sentAt: new Date() },

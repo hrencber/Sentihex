@@ -105,6 +105,9 @@ export async function sendWelcomeEmail(opts: {
     branding,
     replyTo: opts.company?.emailFrom || undefined,
     autoSubmittedHeader: "auto-generated",
+    // Sistem maili: her zaman platform SMTP'sinden (noreply@sentihex.com) gider,
+    // şirketin kendi SMTP'si (varsa) kullanılmaz — o sadece phishing simülasyonu içindir.
+    forceSystemSmtp: true,
   });
 }
 
@@ -185,6 +188,7 @@ export async function sendDeadlineReminderEmail(opts: {
     branding,
     replyTo: opts.company?.emailFrom || undefined,
     autoSubmittedHeader: "auto-generated",
+    forceSystemSmtp: true,
   });
 }
 
@@ -243,5 +247,6 @@ export async function sendPasswordResetEmail(opts: {
     branding,
     replyTo: opts.company?.emailFrom || undefined,
     autoSubmittedHeader: "auto-generated",
+    forceSystemSmtp: true,
   });
 }

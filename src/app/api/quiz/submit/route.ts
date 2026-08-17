@@ -75,6 +75,7 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
     branding,
     replyTo: user.company?.emailFrom || undefined,
     autoSubmittedHeader: "auto-generated",
+    forceSystemSmtp: true,
     attachments: [
       { filename: certificateFilename(lang), content: pdf, contentType: "application/pdf" },
     ],
