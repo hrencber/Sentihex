@@ -98,13 +98,15 @@ export default function EditUserDialog({
     undefined
   );
 
+  // Başarıda toast + kapat; [state] obje kimliğine bağlı (useActionState success
+  // true'da kaldığı için boolean'a bağlamak tekrarlı düzenlemeyi bozar, render
+  // sırasında setOpen çağırmak diyaloğun yeniden açılmasını engeller).
   useEffect(() => {
-    if (state?.success) toast.success(L.saved);
-  }, [state?.success, L]);
-
-  if (state?.success && open) {
-    setOpen(false);
-  }
+    if (state?.success) {
+      toast.success(L.saved);
+      setOpen(false);
+    }
+  }, [state, L]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

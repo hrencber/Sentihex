@@ -30,7 +30,7 @@ const LABELS = {
     quizLang: "Quiz Dili",
     langTR: "Türkçe",
     langEN: "İngilizce",
-    passwordNote: "Güvenli bir geçici şifre otomatik oluşturulur ve hoş geldin e-postasıyla kullanıcıya gönderilir.",
+    passwordNote: "Kullanıcı, hoş geldin e-postasındaki bağlantıyla kendi şifresini belirler. Admin şifre girmez.",
     submit: "Ekle",
     added: "Kullanıcı eklendi.",
   },
@@ -48,7 +48,7 @@ const LABELS = {
     quizLang: "Quiz Language",
     langTR: "Turkish",
     langEN: "English",
-    passwordNote: "A secure temporary password is generated automatically and sent to the user in the welcome email.",
+    passwordNote: "The user sets their own password via a link in the welcome email. The admin does not enter a password.",
     submit: "Add",
     added: "User added.",
   },
@@ -69,13 +69,16 @@ export default function AddUserDialog({
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(addUser, undefined);
 
+  // Başarılı eklemede toast göster + diyaloğu kapat. Bağımlılık [state] (obje
+  // kimliği) çünkü useActionState success değeri true'da kalıyor; boolean'a
+  // bağlanırsak effect ilk başarıdan sonra bir daha tetiklenmez (tekrarlı ekleme
+  // bozulur) ve render sırasında setOpen çağırmak diyaloğun yeniden açılmasını engeller.
   useEffect(() => {
-    if (state?.success) toast.success(L.added);
-  }, [state?.success, L]);
-
-  if (state?.success && open) {
-    setOpen(false);
-  }
+    if (state?.success) {
+      toast.success(L.added);
+      setOpen(false);
+    }
+  }, [state, L]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
