@@ -13,10 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Loader2, Send, Trash2, Eye, MousePointerClick, KeyRound } from "lucide-react";
+import { Plus, Loader2, Send, Trash2, Eye, MousePointerClick, KeyRound, X } from "lucide-react";
 import { toast } from "sonner";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { createSimCampaign, sendSimCampaign, deleteSimCampaign } from "@/lib/actions/simulations";
+import { SIM_TEMPLATES } from "@/lib/sim-templates";
 
 type CompanyOption = { id: string; name: string };
 type Campaign = {
@@ -36,6 +37,9 @@ const L = {
     count: (n: number) => `${n} kampanya`,
     add: "Yeni Kampanya",
     newTitle: "Yeni Simülasyon Kampanyası",
+    template: "Hazır şablon",
+    templatePlaceholder: "Şablon seçin (opsiyonel)…",
+    templateHint: "Bir şablon seçtiğinizde konu, gönderen ve içerik otomatik doldurulur; sonra düzenleyebilirsiniz.",
     name: "Kampanya adı",
     company: "Hedef şirket",
     companyPlaceholder: "Şirket seçin…",
@@ -44,6 +48,14 @@ const L = {
     subject: "E-posta konusu",
     body: "E-posta içeriği (HTML)",
     bodyHint: "{{link}} yer tutucusunu sahte linkin geleceği yere koyun. Koymazsanız sona otomatik eklenir.",
+    preview: "Önizle",
+    previewTitle: "E-posta Önizleme",
+    previewNote: "Alıcının gelen kutusunda görüneceği şekilde",
+    previewEmpty: "Önizlenecek içerik yok.",
+    previewTo: "Kime",
+    previewYou: "siz",
+    previewNow: "şimdi",
+    close: "Kapat",
     save: "Oluştur",
     cancel: "İptal",
     empty: "Henüz kampanya yok. İlk testi oluşturun.",
@@ -62,6 +74,9 @@ const L = {
     count: (n: number) => `${n} campaigns`,
     add: "New Campaign",
     newTitle: "New Simulation Campaign",
+    template: "Ready-made template",
+    templatePlaceholder: "Choose a template (optional)…",
+    templateHint: "Selecting a template auto-fills the subject, sender and body; you can edit them afterward.",
     name: "Campaign name",
     company: "Target company",
     companyPlaceholder: "Select a company…",
@@ -70,6 +85,14 @@ const L = {
     subject: "Email subject",
     body: "Email body (HTML)",
     bodyHint: "Put the {{link}} placeholder where the fake link should go. If omitted, it is appended at the end.",
+    preview: "Preview",
+    previewTitle: "Email Preview",
+    previewNote: "As it will appear in the recipient's inbox",
+    previewEmpty: "Nothing to preview.",
+    previewTo: "To",
+    previewYou: "you",
+    previewNow: "now",
+    close: "Close",
     save: "Create",
     cancel: "Cancel",
     empty: "No campaigns yet. Create your first test.",
@@ -196,16 +219,53 @@ function CampaignForm({
   const t = L[lang];
   const [state, formAction, pending] = useActionState(createSimCampaign, undefined);
 
+  const [templateId, setTemplateId] = useState("");
+  const [name, setName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [fromName, setFromName] = useState("");
+  const [bodyHtml, setBodyHtml] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   useEffect(() => {
     if (state?.success) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  function applyTemplate(id: string) {
+    setTemplateId(id);
+    const tpl = SIM_TEMPLATES.find((x) => x.id === id);
+    if (!tpl) return;
+    setName(tpl.name);
+    setSubject(tpl.subject);
+    setFromName(tpl.fromName);
+    setBodyHtml(tpl.bodyHtml);
+  }
+
   return (
     <form action={formAction} className="mt-2 space-y-4">
       <div className="space-y-2">
+        <Label className="text-slate-700">{t.template}</Label>
+        <select
+          value={templateId}
+          onChange={(e) => applyTemplate(e.target.value)}
+          className="w-full h-9 rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3"
+        >
+          <option value="">{t.templatePlaceholder}</option>
+          {SIM_TEMPLATES.map((tpl) => (
+            <option key={tpl.id} value={tpl.id}>{tpl.label}</option>
+          ))}
+        </select>
+        <p className="text-xs text-slate-400">{t.templateHint}</p>
+      </div>
+      <div className="space-y-2">
         <Label className="text-slate-700">{t.name}</Label>
-        <Input name="name" required className="bg-white border-slate-300 text-slate-900" />
+        <Input
+          name="name"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="bg-white border-slate-300 text-slate-900"
+        />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
@@ -224,24 +284,58 @@ function CampaignForm({
         </div>
         <div className="space-y-2">
           <Label className="text-slate-700">{t.from}</Label>
-          <Input name="fromName" placeholder={t.fromHint} className="bg-white border-slate-300 text-slate-900" />
+          <Input
+            name="fromName"
+            placeholder={t.fromHint}
+            value={fromName}
+            onChange={(e) => setFromName(e.target.value)}
+            className="bg-white border-slate-300 text-slate-900"
+          />
         </div>
       </div>
       <div className="space-y-2">
         <Label className="text-slate-700">{t.subject}</Label>
-        <Input name="subject" required className="bg-white border-slate-300 text-slate-900" />
+        <Input
+          name="subject"
+          required
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          className="bg-white border-slate-300 text-slate-900"
+        />
       </div>
       <div className="space-y-2">
-        <Label className="text-slate-700">{t.body}</Label>
+        <div className="flex items-center justify-between">
+          <Label className="text-slate-700">{t.body}</Label>
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            disabled={!bodyHtml.trim()}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-50 disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            {t.preview}
+          </button>
+        </div>
         <textarea
           name="bodyHtml"
           required
           rows={7}
+          value={bodyHtml}
+          onChange={(e) => setBodyHtml(e.target.value)}
           placeholder={`<p>Merhaba,</p><p>Hesabınızı doğrulayın: <a href="{{link}}">Tıklayın</a></p>`}
           className="w-full rounded-md bg-white border border-slate-300 text-slate-900 text-sm px-3 py-2 font-mono"
         />
         <p className="text-xs text-slate-400">{t.bodyHint}</p>
       </div>
+
+      <EmailPreview
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        lang={lang}
+        subject={subject}
+        fromName={fromName}
+        bodyHtml={bodyHtml}
+      />
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
       <div className="flex justify-end gap-2 pt-1">
         <Button type="button" variant="outline" onClick={onDone}>{t.cancel}</Button>
@@ -251,6 +345,101 @@ function CampaignForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Alıcının gelen kutusunda maili nasıl göreceğini gösteren "yeni Outlook" tarzı
+ * okuma bölmesi önizlemesi. E-posta HTML'i, uygulamanın stillerinden izole olması
+ * için sandbox'lı bir iframe içinde render edilir (script çalışmaz).
+ */
+function EmailPreview({
+  open,
+  onClose,
+  lang,
+  subject,
+  fromName,
+  bodyHtml,
+}: {
+  open: boolean;
+  onClose: () => void;
+  lang: "TR" | "EN";
+  subject: string;
+  fromName: string;
+  bodyHtml: string;
+}) {
+  const t = L[lang];
+  if (!open) return null;
+
+  // "Görünen Ad <email>" biçimini ayrıştır; yoksa yalnızca adı kullan.
+  const m = fromName.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  const senderName = (m ? m[1].trim() : fromName.trim()) || "—";
+  const senderEmail = m ? m[2].trim() : "";
+  const initial = (senderName.charAt(0) || "?").toLocaleUpperCase(lang === "TR" ? "tr-TR" : "en-US");
+
+  // {{link}} önizlemede zararsız "#" ile değişir. Sandbox + srcDoc = güvenli statik render.
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#ffffff">${
+    bodyHtml.includes("{{link}}") ? bodyHtml.replaceAll("{{link}}", "#") : bodyHtml
+  }</body></html>`;
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Başlık çubuğu */}
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">{t.previewTitle}</p>
+            <p className="text-xs text-slate-400">{t.previewNote}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label={t.close}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Outlook tarzı okuma bölmesi */}
+        <div className="overflow-y-auto">
+          <div className="px-6 pt-5 pb-3">
+            <h2 className="break-words text-xl font-semibold text-slate-900">{subject || "—"}</h2>
+          </div>
+          <div className="flex items-start gap-3 border-b border-slate-100 px-6 pb-4">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+              {initial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  {senderName}
+                  {senderEmail ? (
+                    <span className="ml-1 font-normal text-slate-400">&lt;{senderEmail}&gt;</span>
+                  ) : null}
+                </p>
+                <span className="flex-shrink-0 text-xs text-slate-400">{t.previewNow}</span>
+              </div>
+              <p className="text-xs text-slate-500">
+                {t.previewTo}: {t.previewYou}
+              </p>
+            </div>
+          </div>
+          <iframe
+            title="email-preview"
+            srcDoc={doc}
+            sandbox=""
+            className="h-[52vh] w-full border-0 bg-white"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
