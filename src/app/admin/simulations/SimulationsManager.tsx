@@ -35,8 +35,8 @@ type Campaign = {
 const L = {
   TR: {
     count: (n: number) => `${n} kampanya`,
-    add: "Yeni Kampanya",
-    newTitle: "Yeni Simülasyon Kampanyası",
+    add: "Yeni Simülasyon",
+    newTitle: "Yeni Simülasyon Testi",
     template: "Hazır şablon",
     templatePlaceholder: "Şablon seçin (opsiyonel)…",
     templateHint: "Bir şablon seçtiğinizde konu, gönderen ve içerik otomatik doldurulur; sonra düzenleyebilirsiniz.",
@@ -74,8 +74,8 @@ const L = {
   },
   EN: {
     count: (n: number) => `${n} campaigns`,
-    add: "New Campaign",
-    newTitle: "New Simulation Campaign",
+    add: "New Simulation",
+    newTitle: "New Simulation Test",
     template: "Ready-made template",
     templatePlaceholder: "Choose a template (optional)…",
     templateHint: "Selecting a template auto-fills the subject, sender and body; you can edit them afterward.",
