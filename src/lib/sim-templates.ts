@@ -1,4 +1,4 @@
-// Hazır phishing simülasyon şablonları. Admin panelde "Yeni Kampanya" formunda
+// Hazır phishing simülasyon şablonları. Admin panelde "Yeni Simülasyon" formunda
 // açılır menüden seçilir; seçilince konu/gönderen/içerik alanları otomatik dolar.
 // bodyHtml içindeki {{link}} yer tutucusu gönderim sırasında token'lı URL ile değişir.
 

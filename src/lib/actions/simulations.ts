@@ -66,7 +66,7 @@ export async function createSimCampaign(prevState: unknown, formData: FormData):
   await logAuditAs(
     actor,
     "sim.create",
-    `Simülasyon kampanyası: "${name}" (${company.name}, ${employees.length} hedef)`
+    `Simülasyon: "${name}" (${company.name}, ${employees.length} hedef)`
   );
   revalidatePath("/admin/simulations");
   return { success: true };
@@ -79,7 +79,7 @@ export async function createSimCampaign(prevState: unknown, formData: FormData):
  */
 export async function sendSimCampaign(campaignId: string): Promise<ActionResult> {
   const actor = await requireAdmin();
-  if (!campaignId) return { error: "Kampanya bulunamadı." };
+  if (!campaignId) return { error: "Simülasyon bulunamadı." };
 
   const campaign = await prisma.simulationCampaign.findUnique({
     where: { id: campaignId },
@@ -88,8 +88,8 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
       targets: { include: { user: { select: { email: true } } } },
     },
   });
-  if (!campaign) return { error: "Kampanya bulunamadı." };
-  if (campaign.status === "sent") return { error: "Bu kampanya zaten gönderildi." };
+  if (!campaign) return { error: "Simülasyon bulunamadı." };
+  if (campaign.status === "sent") return { error: "Bu simülasyon zaten gönderildi." };
 
   // İki gönderim modu:
   //  - useSystemSmtp=true  → sistem SMTP'sinden (noreply@sentihex.com), bildirim
@@ -101,7 +101,7 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
     if (!companySmtp) {
       return {
         error:
-          "Bu şirket için SMTP ayarlanmamış veya devre dışı. Ya Şirketler bölümünden SMTP ayarlarını yapılandırıp etkinleştirin, ya da kampanyayı 'noreply@sentihex.com üzerinden gönder' seçeneğiyle oluşturun.",
+          "Bu şirket için SMTP ayarlanmamış veya devre dışı. Ya Şirketler bölümünden SMTP ayarlarını yapılandırıp etkinleştirin, ya da simülasyonu 'noreply@sentihex.com üzerinden gönder' seçeneğiyle oluşturun.",
       };
     }
   }
@@ -184,7 +184,7 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
 
 export async function deleteSimCampaign(campaignId: string): Promise<ActionResult> {
   const actor = await requireAdmin();
-  if (!campaignId) return { error: "Kampanya bulunamadı." };
+  if (!campaignId) return { error: "Simülasyon bulunamadı." };
 
   const campaign = await prisma.simulationCampaign.findUnique({
     where: { id: campaignId },
@@ -192,7 +192,7 @@ export async function deleteSimCampaign(campaignId: string): Promise<ActionResul
   });
   await prisma.simulationCampaign.delete({ where: { id: campaignId } });
 
-  await logAuditAs(actor, "sim.delete", `Simülasyon kampanyası silindi: ${campaign?.name ?? campaignId}`);
+  await logAuditAs(actor, "sim.delete", `Simülasyon silindi: ${campaign?.name ?? campaignId}`);
   revalidatePath("/admin/simulations");
   return { success: true };
 }
