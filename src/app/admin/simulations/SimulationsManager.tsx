@@ -45,6 +45,8 @@ const L = {
     companyPlaceholder: "Şirket seçin…",
     from: "Gönderen (opsiyonel)",
     fromHint: "örn. IT Destek <support@sirket-tr.com>",
+    systemSmtp: "noreply@sentihex.com üzerinden gönder",
+    systemSmtpHint: "İşaretlenirse şirketin SMTP'si yerine sistem adresinden (bildirim mailleri gibi) gönderilir.",
     subject: "E-posta konusu",
     body: "E-posta içeriği (HTML)",
     bodyHint: "{{link}} yer tutucusunu sahte linkin geleceği yere koyun. Koymazsanız sona otomatik eklenir.",
@@ -82,6 +84,8 @@ const L = {
     companyPlaceholder: "Select a company…",
     from: "Sender (optional)",
     fromHint: "e.g. IT Support <support@company.com>",
+    systemSmtp: "Send from noreply@sentihex.com",
+    systemSmtpHint: "If checked, the email is sent from the system address (like notification emails) instead of the company's SMTP.",
     subject: "Email subject",
     body: "Email body (HTML)",
     bodyHint: "Put the {{link}} placeholder where the fake link should go. If omitted, it is appended at the end.",
@@ -224,6 +228,7 @@ function CampaignForm({
   const [subject, setSubject] = useState("");
   const [fromName, setFromName] = useState("");
   const [bodyHtml, setBodyHtml] = useState("");
+  const [useSystemSmtp, setUseSystemSmtp] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
@@ -293,6 +298,19 @@ function CampaignForm({
           />
         </div>
       </div>
+      <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 cursor-pointer">
+        <input
+          type="checkbox"
+          name="useSystemSmtp"
+          checked={useSystemSmtp}
+          onChange={(e) => setUseSystemSmtp(e.target.checked)}
+          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
+        />
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-slate-800">{t.systemSmtp}</span>
+          <span className="block text-xs text-slate-500">{t.systemSmtpHint}</span>
+        </span>
+      </label>
       <div className="space-y-2">
         <Label className="text-slate-700">{t.subject}</Label>
         <Input

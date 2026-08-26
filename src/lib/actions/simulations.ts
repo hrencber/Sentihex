@@ -26,6 +26,8 @@ export async function createSimCampaign(prevState: unknown, formData: FormData):
   const bodyHtml = (formData.get("bodyHtml") as string)?.trim();
   const fromName = (formData.get("fromName") as string)?.trim() || null;
   const companyId = (formData.get("companyId") as string) || null;
+  // "on" → sistem SMTP'sinden (noreply@sentihex.com), bildirim mailleri gibi
+  const useSystemSmtp = formData.get("useSystemSmtp") === "on";
 
   if (!name || !subject || !bodyHtml) {
     return { error: "Ad, konu ve içerik zorunludur." };
@@ -52,6 +54,7 @@ export async function createSimCampaign(prevState: unknown, formData: FormData):
       subject,
       bodyHtml,
       fromName,
+      useSystemSmtp,
       status: "draft",
       createdBy: actor.email,
       targets: {
@@ -88,20 +91,25 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
   if (!campaign) return { error: "Kampanya bulunamadı." };
   if (campaign.status === "sent") return { error: "Bu kampanya zaten gönderildi." };
 
-  // Simülasyon mailleri SADECE şirkete özel SMTP'den gönderilir — platformun
-  // kendi (noreply@sentihex.com) SMTP'sine asla sessizce düşmemeli, yoksa
-  // simülasyonun gerçekçiliği/izolasyonu bozulur.
-  const companySmtp = await resolveCompanySmtpConfig(campaign.companyId);
-  if (!companySmtp) {
-    return {
-      error:
-        "Bu şirket için SMTP ayarlanmamış veya devre dışı. Simülasyon mailleri yalnızca şirkete özel SMTP üzerinden gönderilir — önce Şirketler bölümünden SMTP ayarlarını yapılandırıp etkinleştirin.",
-    };
+  // İki gönderim modu:
+  //  - useSystemSmtp=true  → sistem SMTP'sinden (noreply@sentihex.com), bildirim
+  //    mailleri gibi. Şirket SMTP'si aranmaz.
+  //  - useSystemSmtp=false → yalnızca şirkete özel SMTP; kurulu değilse hata ver,
+  //    sessizce sisteme düşme (gerçekçilik/izolasyon korunur).
+  if (!campaign.useSystemSmtp) {
+    const companySmtp = await resolveCompanySmtpConfig(campaign.companyId);
+    if (!companySmtp) {
+      return {
+        error:
+          "Bu şirket için SMTP ayarlanmamış veya devre dışı. Ya Şirketler bölümünden SMTP ayarlarını yapılandırıp etkinleştirin, ya da kampanyayı 'noreply@sentihex.com üzerinden gönder' seçeneğiyle oluşturun.",
+      };
+    }
   }
 
   const camp = campaign;
   const branding: Branding = {
-    companyId: camp.companyId,
+    // Sistem modunda companyId verilmez → sendMail doğrudan sistem SMTP'sini kullanır.
+    companyId: camp.useSystemSmtp ? null : camp.companyId,
     emailFrom: camp.fromName || camp.company.emailFrom || null,
   };
 
@@ -118,9 +126,17 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
         ? camp.bodyHtml.replaceAll("{{link}}", link)
         : `${camp.bodyHtml}<p><a href="${link}">${link}</a></p>`) + pixel;
 
-    // fallbackPolicy: "fail" — şirket SMTP'si başarısız olursa sistem SMTP'sine
-    // (noreply@sentihex.com) sessizce düşme, hatayı yükselt.
-    await sendMail({ to: target.user.email, subject: camp.subject, html, branding, fallbackPolicy: "fail" });
+    // Sistem modunda doğrudan sistem SMTP'si (noreply@sentihex.com). Şirket
+    // modunda fallbackPolicy: "fail" → şirket SMTP'si başarısız olursa sisteme
+    // sessizce düşme, hatayı yükselt.
+    await sendMail({
+      to: target.user.email,
+      subject: camp.subject,
+      html,
+      branding,
+      forceSystemSmtp: camp.useSystemSmtp,
+      fallbackPolicy: "fail",
+    });
     await prisma.simulationTarget.update({
       where: { id: target.id },
       data: { sentAt: new Date() },

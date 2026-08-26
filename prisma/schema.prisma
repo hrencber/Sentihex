@@ -111,6 +111,7 @@ model SimulationCampaign {
   subject   String
   bodyHtml  String // {{link}} yer tutucusu içerir; gönderirken token'lı URL ile değiştirilir
   fromName  String? // gönderen override (yoksa şirketin emailFrom'u / SMTP_FROM)
+  useSystemSmtp Boolean         @default(false) // true → sistem SMTP'sinden (noreply@sentihex.com) gönderilir; false → şirkete özel SMTP
   status    String             @default("draft") // draft | sent
   createdBy String? // oluşturan admin e-postası
   createdAt DateTime           @default(now())
