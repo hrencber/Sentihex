@@ -2,19 +2,17 @@
 
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { sendMail, APP_URL, type Branding } from "@/lib/mail";
 import { resolveCompanySmtpConfig } from "@/lib/smtp";
+import { assertAdmin } from "@/lib/auth/authorization";
 import { logAuditAs } from "@/lib/audit";
 
 type ActionResult = { error?: string; success?: boolean; sent?: number };
 
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") throw new Error("Yetkisiz");
-  return session;
-}
+// FOUNDER ve ADMIN erişebilir (merkezi guard). Eski yerel kontrol yalnızca
+// ADMIN'e izin verip FOUNDER'ı "Yetkisiz" ile reddediyordu.
+const requireAdmin = assertAdmin;
 
 /**
  * Yeni simülasyon kampanyası oluşturur (taslak) ve seçilen şirketin tüm
