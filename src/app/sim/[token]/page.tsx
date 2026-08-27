@@ -198,7 +198,7 @@ export default async function SimLandingPage({
           {/* Logo — gerçek PCM markası */}
           <div className="mb-9 flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pcm-logo.svg" alt="PCM" className="h-16 w-auto" />
+            <img src="/pcm-logo.png" alt="PCM" className="h-16 w-auto" />
           </div>
 
           {/* GÜVENLİK: action sunucuda hiçbir alanı okumaz/saklamaz; yalnızca olayı işaretler */}
