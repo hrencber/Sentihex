@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { ShieldAlert, Lock, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { ShieldAlert, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +9,14 @@ const T = {
     formTitle: "Oturum Açın",
     formSub: "Devam etmek için kurumsal hesabınızla giriş yapın",
     email: "E-posta",
+    username: "Kullanıcı Adı",
     password: "Şifre",
     signIn: "Giriş Yap",
-    forgot: "Şifremi unuttum",
+    forgot: "Şifremi Unuttum",
+    unlock: "Hesap Kilidini Kaldır",
+    rights: "Tüm Hakları Saklıdır.",
+    browsers:
+      "En İyi, Chrome 11+, Firefox 3+, Opera 9.6.3+ ve Internet Explorer 9 ile 1024x768px çözünürlükte görüntülenir.",
     // awareness
     caught: "Bu bir phishing testiydi 🎣",
     caughtSub: "Endişelenmeyin — bu güvenli bir farkındalık testiydi. Hiçbir bilginiz kaydedilmedi.",
@@ -31,9 +36,14 @@ const T = {
     formTitle: "Sign In",
     formSub: "Sign in with your corporate account to continue",
     email: "Email",
+    username: "Username",
     password: "Password",
     signIn: "Sign In",
-    forgot: "Forgot password",
+    forgot: "Forgot Password",
+    unlock: "Unlock Account",
+    rights: "All Rights Reserved.",
+    browsers:
+      "Best viewed at 1024x768px with Chrome 11+, Firefox 3+, Opera 9.6.3+ and Internet Explorer 9.",
     caught: "This was a phishing test 🎣",
     caughtSub: "Don't worry — this was a safe awareness test. None of your information was stored.",
     whatHappened: "What happened?",
@@ -140,51 +150,107 @@ export default async function SimLandingPage({
     );
   }
 
-  // ── Sahte giriş formu ──
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-md">
-        <div className="mb-6 flex flex-col items-center">
-          <div
-            className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl text-white"
-            style={{ backgroundColor: color }}
-          >
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="text-xl font-bold text-slate-900">{t.formTitle}</h1>
-          <p className="mt-1 text-center text-xs text-slate-500">{t.formSub}</p>
-        </div>
+  // ── Sahte giriş formu (kurumsal portal görünümü) ──
+  const companyName = target.campaign.company.name;
+  const year = new Date().getFullYear();
 
-        {/* GÜVENLİK: action sunucuda hiçbir alanı okumaz/saklamaz; yalnızca olayı işaretler */}
-        <form action={`/api/sim/s/${token}`} method="POST" className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">{t.email}</label>
-            <input
-              type="email"
-              name="email"
-              autoComplete="off"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
-            />
+  // Dekoratif kabarcıklar — konum/boyut sabit (SSR'de deterministik).
+  const bubbles = [
+    { s: 140, t: "6%", l: "82%" },
+    { s: 90, t: "20%", l: "70%" },
+    { s: 60, t: "38%", l: "88%" },
+    { s: 110, t: "58%", l: "78%" },
+    { s: 70, t: "76%", l: "90%" },
+    { s: 100, t: "84%", l: "66%" },
+    { s: 50, t: "12%", l: "60%" },
+    { s: 44, t: "50%", l: "64%" },
+    { s: 120, t: "30%", l: "6%" },
+    { s: 64, t: "70%", l: "10%" },
+    { s: 40, t: "14%", l: "18%" },
+    { s: 80, t: "88%", l: "22%" },
+  ];
+
+  return (
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-[#fdf6ef]">
+      {/* Dekoratif kabarcıklar */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        {bubbles.map((b, i) => (
+          <span
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width: b.s,
+              height: b.s,
+              top: b.t,
+              left: b.l,
+              backgroundColor: color,
+              opacity: 0.14,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative flex flex-1 items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-[28px] bg-white px-8 py-12 shadow-xl shadow-sky-900/10">
+          {/* Logo — nokta kümesi + PCM */}
+          <div className="mb-9 flex items-center justify-center gap-3">
+            <svg width="58" height="50" viewBox="0 0 60 52" fill="none" aria-hidden>
+              {[
+                [14, 10, 5], [23, 7, 4], [31, 9, 6], [39, 8, 4], [46, 13, 5],
+                [10, 19, 4], [18, 17, 6], [27, 16, 5], [35, 17, 6], [43, 19, 5], [50, 22, 4],
+                [12, 27, 5], [21, 26, 6], [29, 26, 5], [37, 27, 6], [45, 28, 5],
+                [16, 35, 5], [25, 35, 6], [33, 35, 5], [41, 35, 5],
+                [21, 43, 4], [29, 43, 5], [37, 42, 4],
+              ].map(([cx, cy, r], i) => (
+                <circle key={i} cx={cx} cy={cy} r={r} fill={color} opacity={0.55 + (i % 4) * 0.15} />
+              ))}
+            </svg>
+            <span className="text-4xl font-extrabold tracking-tight" style={{ color }}>
+              PCM
+            </span>
           </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">{t.password}</label>
+
+          {/* GÜVENLİK: action sunucuda hiçbir alanı okumaz/saklamaz; yalnızca olayı işaretler */}
+          <form action={`/api/sim/s/${token}`} method="POST" className="space-y-4">
+            <input
+              type="text"
+              name="username"
+              autoComplete="off"
+              placeholder={t.username}
+              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+            />
             <input
               type="password"
               name="password"
               autoComplete="off"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              placeholder={t.password}
+              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
             />
-          </div>
-          <button
-            type="submit"
-            className="w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: color }}
-          >
-            {t.signIn}
-          </button>
-          <p className="text-center text-xs text-slate-400">{t.forgot}</p>
-        </form>
+
+            <div className="flex flex-col items-center gap-1 pt-1 text-sm">
+              <a href="#" className="hover:underline" style={{ color }}>{t.unlock}</a>
+              <a href="#" className="hover:underline" style={{ color }}>{t.forgot}</a>
+            </div>
+
+            <div className="flex justify-center pt-3">
+              <button
+                type="submit"
+                className="rounded-full px-12 py-3 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90"
+                style={{ backgroundColor: color }}
+              >
+                {t.signIn}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
+
+      <footer className="relative px-6 pb-6 text-center text-[11px] leading-relaxed text-slate-400">
+        <p>
+          Copyright © {year} {companyName} | {companyName} IT - {t.rights}
+        </p>
+        <p className="mt-0.5">{t.browsers}</p>
+      </footer>
     </main>
   );
 }
