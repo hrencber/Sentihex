@@ -150,9 +150,12 @@ export default async function SimLandingPage({
     );
   }
 
-  // ── Sahte giriş formu (kurumsal portal görünümü) ──
+  // ── Sahte giriş formu (kurumsal PCM portal görünümü) ──
   const companyName = target.campaign.company.name;
   const year = new Date().getFullYear();
+  // PCM portalının kendi kurumsal cyan'ı (şirket primaryColor'ından bağımsız,
+  // çünkü taklit edilen dış portalın markası sabittir).
+  const cyan = "#17a8dc";
 
   // Dekoratif kabarcıklar — konum/boyut sabit (SSR'de deterministik).
   const bubbles = [
@@ -183,7 +186,7 @@ export default async function SimLandingPage({
               height: b.s,
               top: b.t,
               left: b.l,
-              backgroundColor: color,
+              backgroundColor: cyan,
               opacity: 0.14,
             }}
           />
@@ -192,22 +195,10 @@ export default async function SimLandingPage({
 
       <div className="relative flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md rounded-[28px] bg-white px-8 py-12 shadow-xl shadow-sky-900/10">
-          {/* Logo — nokta kümesi + PCM */}
-          <div className="mb-9 flex items-center justify-center gap-3">
-            <svg width="58" height="50" viewBox="0 0 60 52" fill="none" aria-hidden>
-              {[
-                [14, 10, 5], [23, 7, 4], [31, 9, 6], [39, 8, 4], [46, 13, 5],
-                [10, 19, 4], [18, 17, 6], [27, 16, 5], [35, 17, 6], [43, 19, 5], [50, 22, 4],
-                [12, 27, 5], [21, 26, 6], [29, 26, 5], [37, 27, 6], [45, 28, 5],
-                [16, 35, 5], [25, 35, 6], [33, 35, 5], [41, 35, 5],
-                [21, 43, 4], [29, 43, 5], [37, 42, 4],
-              ].map(([cx, cy, r], i) => (
-                <circle key={i} cx={cx} cy={cy} r={r} fill={color} opacity={0.55 + (i % 4) * 0.15} />
-              ))}
-            </svg>
-            <span className="text-4xl font-extrabold tracking-tight" style={{ color }}>
-              PCM
-            </span>
+          {/* Logo — gerçek PCM markası */}
+          <div className="mb-9 flex items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/pcm-logo.svg" alt="PCM" className="h-16 w-auto" />
           </div>
 
           {/* GÜVENLİK: action sunucuda hiçbir alanı okumaz/saklamaz; yalnızca olayı işaretler */}
@@ -228,15 +219,15 @@ export default async function SimLandingPage({
             />
 
             <div className="flex flex-col items-center gap-1 pt-1 text-sm">
-              <a href="#" className="hover:underline" style={{ color }}>{t.unlock}</a>
-              <a href="#" className="hover:underline" style={{ color }}>{t.forgot}</a>
+              <a href="#" className="hover:underline" style={{ color: cyan }}>{t.unlock}</a>
+              <a href="#" className="hover:underline" style={{ color: cyan }}>{t.forgot}</a>
             </div>
 
             <div className="flex justify-center pt-3">
               <button
                 type="submit"
                 className="rounded-full px-12 py-3 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90"
-                style={{ backgroundColor: color }}
+                style={{ backgroundColor: cyan }}
               >
                 {t.signIn}
               </button>
