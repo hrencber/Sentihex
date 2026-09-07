@@ -10,6 +10,15 @@ import { scenarioComponents } from "@/components/scenarios";
 type Answer = "PHISHING" | "LEGITIMATE";
 type Phase = "question" | "answer" | "tricks";
 
+const QUIZ_DURATION_SEC = 10 * 60; // Quiz için ayrılan toplam süre (10 dk)
+
+function formatClock(sec: number): string {
+  const s = Math.max(0, sec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
 export default function PhishingQuiz({
   scenarios,
   language,
@@ -30,6 +39,7 @@ export default function PhishingQuiz({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [tabWarn, setTabWarn] = useState(false);
+  const [remaining, setRemaining] = useState(QUIZ_DURATION_SEC);
 
   // Raporlama metrikleri: başlangıç anı, sekme değiştirme sayısı
   const startedAtRef = useRef<Date | null>(null);
@@ -71,6 +81,21 @@ export default function PhishingQuiz({
     startedAtRef.current = new Date();
     setStarted(true);
   }, []);
+
+  // Geri sayım sayacı — quiz başlangıcından itibaren geçen süreye göre hesaplanır
+  // (sekme arka plandayken de doğru kalır). 0'a inince durur; otomatik gönderim yok.
+  useEffect(() => {
+    if (!started) return;
+    const tick = () => {
+      const start = startedAtRef.current;
+      if (!start) return;
+      const elapsed = Math.floor((Date.now() - start.getTime()) / 1000);
+      setRemaining(Math.max(0, QUIZ_DURATION_SEC - elapsed));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [started]);
 
   const scenario = scenarios[current];
   const isLast = current === scenarios.length - 1;
@@ -187,8 +212,21 @@ export default function PhishingQuiz({
       {/* Üst ilerleme çubuğu */}
       <div className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-1.5 flex justify-between text-xs text-slate-500">
+          <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500">
             <span>{t.questionOf(current + 1, scenarios.length)}</span>
+            <span
+              className={`inline-flex items-center gap-1 font-medium tabular-nums ${
+                remaining === 0
+                  ? "text-red-600"
+                  : remaining <= 60
+                  ? "text-amber-600"
+                  : "text-slate-600"
+              }`}
+              aria-label="quiz timer"
+            >
+              <Clock className="h-3.5 w-3.5" />
+              {formatClock(remaining)}
+            </span>
             {selected && (
               <span className={answeredCorrectly ? "font-medium text-green-600" : "font-medium text-red-600"}>
                 {answeredCorrectly ? t.correct : t.incorrect}
