@@ -17,37 +17,24 @@ export interface RiskResult {
 }
 
 /**
- * Kullanıcının güvenlik risk skorunu hesaplar. Yüksek skor = yüksek risk.
- * Mevcut quiz/video verisinden türetilir, ekstra tablo gerekmez.
+ * Bir skoru risk seviyesine çevirir. YÜKSEK skor = DÜŞÜK risk (güvenli).
+ * Ortalama skoru renklendirmek için de kullanılır.
+ */
+export function riskLevelFromScore(score: number): RiskLevel {
+  if (score >= 70) return "low";
+  if (score >= 40) return "medium";
+  return "high";
+}
+
+/**
+ * Kullanıcının güvenlik skorunu hesaplar. YÜKSEK skor = DÜŞÜK risk.
+ * Eğitimi TAMAMLAYAN kişi 100, henüz tamamlamamış/başlamamış herkes 0 alır.
+ * Şirket ortalaması böylece "tamamlama/güvenlik" oranına eşittir:
+ * 100 = düşük risk (herkes tamamladı), 0 = yüksek risk.
  */
 export function computeRiskScore(input: RiskInput): RiskResult {
-  const acc = input.total && input.total > 0 ? (input.correct ?? 0) / input.total : 0;
-
-  let score: number;
-  switch (input.status) {
-    case "not_started":
-      score = 100;
-      break;
-    case "in_progress":
-      score = 80;
-      break;
-    case "video_done":
-      score = 65;
-      break;
-    case "failed":
-      // Düşük doğruluk → daha yüksek risk (55–85 arası)
-      score = Math.round(85 - acc * 30);
-      break;
-    case "completed":
-    default:
-      // Tamamlayanlar: düşük doğruluk ve çok deneme riski artırır
-      score = Math.round((1 - acc) * 40 + Math.max(0, input.attemptCount - 1) * 10);
-      break;
-  }
-
-  score = Math.max(0, Math.min(100, score));
-  const level: RiskLevel = score < 30 ? "low" : score <= 60 ? "medium" : "high";
-  return { score, level };
+  const score = input.status === "completed" ? 100 : 0;
+  return { score, level: riskLevelFromScore(score) };
 }
 
 export const RISK_LABELS: Record<RiskLevel, { TR: string; EN: string }> = {

@@ -85,6 +85,9 @@ model PhishingAttempt {
   passed      Boolean
   answers     String   // JSON: {scenarioId: "PHISHING"|"LEGITIMATE"}
   attemptNo   Int      @default(1)
+  startedAt   DateTime? // quiz'e başlama anı (raporlama için)
+  durationSec Int?      // quiz'i bitirme süresi (saniye)
+  tabSwitches Int      @default(0) // quiz sırasında sekme/pencere değiştirme sayısı
   completedAt DateTime @default(now())
 
   @@index([userId])

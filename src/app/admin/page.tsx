@@ -65,8 +65,9 @@ export default async function AdminOverviewPage({
   }
 
   const avgRisk = totalUsers > 0 ? Math.round(riskSum / totalUsers) : 0;
+  // Yüksek skor = güvenli (yeşil), düşük skor = riskli (kırmızı)
   const avgRiskColor =
-    avgRisk < 30 ? "text-green-600" : avgRisk <= 60 ? "text-amber-600" : "text-red-600";
+    avgRisk >= 70 ? "text-green-600" : avgRisk >= 40 ? "text-amber-600" : "text-red-600";
 
   const deadlineDate = deadline?.deadline ? new Date(deadline.deadline) : null;
   const deadlineCompanyName = deadline?.name ?? null;

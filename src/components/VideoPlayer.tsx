@@ -24,14 +24,10 @@ export default function VideoPlayer({
   const [completed, setCompleted] = useState(alreadyCompleted);
   const [saving, setSaving] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [resetNotice, setResetNotice] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const lastSavedRef = useRef(-1);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Pencere kaybında hemen sıfırlamak yerine 3 sn bekle (kısa alt-tab toleransı)
-  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // İzlenen en uzak nokta (saniye) — ileri sarmayı bunun ötesine kapatır
   const maxTimeRef = useRef(0);
   const completedRef = useRef(alreadyCompleted);
@@ -117,68 +113,30 @@ export default function VideoPlayer({
     }
   }, []);
 
-  // Pencere arkaplana alınırsa / odak kaybolursa videoyu başa sar
-  const resetToStart = useCallback(() => {
+  // Pencere arkaplana alınırsa / odak kaybolursa videoyu DURAKLAT (başa sarma yok —
+  // kullanıcı geri döndüğünde kaldığı yerden devam eder). İlerleme korunur.
+  const pauseVideo = useCallback(() => {
     const video = videoRef.current;
     if (!video || completedRef.current) return;
-    if (maxTimeRef.current === 0 && video.currentTime === 0) return; // zaten başta
-    video.pause();
-    try {
-      video.currentTime = 0;
-    } catch {}
-    maxTimeRef.current = 0;
-    setWatchedPct(0);
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    lastSavedRef.current = 0;
-    fetch("/api/video-progress", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ watchedPct: 0 }),
-    }).catch(() => {});
-    setResetNotice(true);
-    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-    resetTimerRef.current = setTimeout(() => setResetNotice(false), 4000);
+    if (!video.paused) video.pause();
   }, []);
 
   useEffect(() => {
-    const GRACE_MS = 3000; // 3 sn tolerans — kısa alt-tab / bildirim odak kayıpları affedilir
-
-    function scheduleReset() {
-      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
-      blurTimerRef.current = setTimeout(() => resetToStart(), GRACE_MS);
-    }
-
-    function cancelReset() {
-      if (blurTimerRef.current) {
-        clearTimeout(blurTimerRef.current);
-        blurTimerRef.current = null;
-      }
-    }
-
     const onVisibility = () => {
-      if (document.hidden) {
-        scheduleReset();
-      } else {
-        cancelReset();
-      }
+      if (document.hidden) pauseVideo();
     };
-    const onBlur = () => scheduleReset();
-    const onFocus = () => cancelReset();
+    const onBlur = () => pauseVideo();
 
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
-    window.addEventListener("focus", onFocus);
 
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onBlur);
-      window.removeEventListener("focus", onFocus);
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
       if (blockTimerRef.current) clearTimeout(blockTimerRef.current);
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
     };
-  }, [resetToStart]);
+  }, [pauseVideo]);
 
   return (
     <div className="space-y-4">
@@ -217,13 +175,6 @@ export default function VideoPlayer({
           </div>
         )}
 
-        {/* Başa sarıldı uyarısı */}
-        {resetNotice && (
-          <div className="absolute inset-x-0 top-3 mx-auto flex w-fit items-center gap-2 rounded-full bg-red-600/95 px-4 py-2 text-sm text-white shadow-lg">
-            <RotateCcw className="h-4 w-4" />
-            {t.videoReset}
-          </div>
-        )}
       </div>
 
       {/* İlerleme + bilgi notu */}

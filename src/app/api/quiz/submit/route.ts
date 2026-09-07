@@ -99,8 +99,22 @@ export async function POST(req: NextRequest) {
 
   const body = (await req.json()) as {
     answers?: Record<string, "PHISHING" | "LEGITIMATE">;
+    startedAt?: string | null;
+    durationSec?: number | null;
+    tabSwitches?: number | null;
   };
   const answers = body.answers ?? {};
+  // Raporlama metrikleri — istemciden gelir, güvenli aralıklara sıkıştırılır.
+  const startedAt =
+    body.startedAt && !Number.isNaN(Date.parse(body.startedAt)) ? new Date(body.startedAt) : null;
+  const durationSec =
+    typeof body.durationSec === "number" && body.durationSec >= 0
+      ? Math.min(Math.round(body.durationSec), 24 * 60 * 60)
+      : null;
+  const tabSwitches =
+    typeof body.tabSwitches === "number" && body.tabSwitches >= 0
+      ? Math.min(Math.round(body.tabSwitches), 10000)
+      : 0;
 
   // Doğrulama: tüm senaryolar geçerli bir cevapla yanıtlanmış olmalı
   for (const s of scenarios) {
@@ -136,6 +150,9 @@ export async function POST(req: NextRequest) {
       passed,
       answers: JSON.stringify(answers),
       attemptNo,
+      startedAt,
+      durationSec,
+      tabSwitches,
     },
   });
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getStatusLabels, STATUS_STYLES, getUserStatus } from "@/lib/user-status";
 import { requireAdmin } from "@/lib/auth/authorization";
+import { formatDuration } from "@/lib/duration";
 import ResendWelcomeButton from "./ResendWelcomeButton";
 import SendResetDialog from "../SendResetDialog";
 import EditUserDialog from "@/components/EditUserDialog";
@@ -36,6 +37,10 @@ const PAGE_LABELS = {
     completed: "Tamamlandı",
     completedAt: "Tamamlanma:",
     videoNone: "Video henüz izlenmemiş.",
+    videoDuration: "Video tamamlama süresi",
+    totalDuration: "Toplam tamamlama süresi",
+    quizDuration: "Süre",
+    tabSwitchesLabel: "Sekme değişimi",
     quizTitle: "Quiz Denemeleri",
     attempt: (n: number) => `${n} deneme`,
     quizNone: "Quiz henüz denenmemiş.",
@@ -61,6 +66,10 @@ const PAGE_LABELS = {
     completed: "Completed",
     completedAt: "Completed at:",
     videoNone: "Video not watched yet.",
+    videoDuration: "Video completion time",
+    totalDuration: "Total completion time",
+    quizDuration: "Duration",
+    tabSwitchesLabel: "Tab switches",
     quizTitle: "Quiz Attempts",
     attempt: (n: number) => `${n} attempt${n !== 1 ? "s" : ""}`,
     quizNone: "Quiz not attempted yet.",
@@ -102,6 +111,25 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   const status = getUserStatus(statusInput);
 
   const roleLabel = user.role === "ADMIN" ? (lang === "EN" ? "Admin" : "Yönetici") : (lang === "EN" ? "User" : "Kullanıcı");
+
+  // Raporlama süreleri
+  const vp = user.videoProgress;
+  const videoDurationMs =
+    vp?.startedAt && vp?.completedAt
+      ? new Date(vp.completedAt).getTime() - new Date(vp.startedAt).getTime()
+      : null;
+  const passedAttempt = user.phishingAttempts.find((a) => a.passed);
+  const totalDurationMs =
+    vp?.startedAt && passedAttempt
+      ? new Date(passedAttempt.completedAt).getTime() - new Date(vp.startedAt).getTime()
+      : null;
+  // Saniyeyi "d dk s sn" biçimine çevirir (kısa süreler için)
+  const fmtSecs = (secs: number): string => {
+    if (secs < 60) return lang === "EN" ? `${secs}s` : `${secs} sn`;
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return lang === "EN" ? `${m}m ${s}s` : `${m} dk ${s} sn`;
+  };
 
   const infoRows = [
     { icon: User, label: L.name, value: user.name },
@@ -204,6 +232,22 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                     })}
                   </p>
                 )}
+                {(videoDurationMs !== null || totalDurationMs !== null) && (
+                  <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 border-t border-slate-100 pt-2 text-xs">
+                    {videoDurationMs !== null && (
+                      <span className="text-slate-500">
+                        {L.videoDuration}:{" "}
+                        <strong className="text-slate-700">{formatDuration(videoDurationMs, lang)}</strong>
+                      </span>
+                    )}
+                    {totalDurationMs !== null && (
+                      <span className="text-slate-500">
+                        {L.totalDuration}:{" "}
+                        <strong className="text-slate-700">{formatDuration(totalDurationMs, lang)}</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <p className="text-sm text-slate-500">{L.videoNone}</p>
@@ -253,6 +297,18 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                         minute: "2-digit",
                       })}
                     </p>
+                    {(a.durationSec != null || a.tabSwitches > 0) && (
+                      <p className="mt-0.5 flex flex-wrap gap-x-4 text-xs text-slate-400">
+                        {a.durationSec != null && (
+                          <span>
+                            {L.quizDuration}: <strong className="text-slate-600">{fmtSecs(a.durationSec)}</strong>
+                          </span>
+                        )}
+                        <span className={a.tabSwitches > 0 ? "text-amber-600" : ""}>
+                          {L.tabSwitchesLabel}: <strong>{a.tabSwitches}</strong>
+                        </span>
+                      </p>
+                    )}
                   </div>
                   <span className={`text-xs font-medium ${a.passed ? "text-green-600" : "text-red-500"}`}>
                     {a.passed ? L.passed : L.failed}

@@ -38,7 +38,7 @@ function Scenario1({ lang, activeTrick }: ScenarioProps) {
         name={sender}
         email="luke.json8000@gmail.com"
         time={lang === "EN" ? "9:13 AM" : "09:40"}
-        toLabel={lang === "EN" ? "to me" : "bana"}
+        toLabel={lang === "EN" ? "Me" : "Ben"}
       />
       <div className="mx-4 mt-4 rounded-lg border border-slate-200 p-4">
         <h3 className="text-lg text-slate-800">
@@ -113,7 +113,7 @@ function Scenario2({ lang, activeTrick }: ScenarioProps) {
           name="Coca-Cola"
           email="email_Gep2pQ76g78@opmajvpqjcg.georgs-faescht.com"
           time={lang === "EN" ? "9:16 AM" : "09:42"}
-          toLabel={lang === "EN" ? "to me" : "bana"}
+          toLabel={lang === "EN" ? "Me" : "Ben"}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -196,7 +196,7 @@ function Scenario3({ lang, activeTrick }: ScenarioProps) {
         name={pick(lang, "Billing Department", "Faturalandırma Departmanı")}
         email="service@paypal.com"
         time={lang === "EN" ? "9:20 AM" : "09:45"}
-        toLabel={lang === "EN" ? "to me" : "bana"}
+        toLabel={lang === "EN" ? "Me" : "Ben"}
       />
       <div className="mx-4 mt-4 rounded-lg bg-slate-50 p-4">
         <PayPalLogo className="h-8" />
@@ -276,7 +276,7 @@ function Scenario4({ lang, activeTrick }: ScenarioProps) {
           name="Dropbox"
           email="no-reply@dropboxmail.com"
           time={lang === "EN" ? "9:22 AM" : "09:47"}
-          toLabel={lang === "EN" ? "to me" : "bana"}
+          toLabel={lang === "EN" ? "Me" : "Ben"}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -403,7 +403,7 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           name="Google"
           email="no-reply@google.support"
           time={lang === "EN" ? "9:25 AM" : "09:50"}
-          toLabel={lang === "EN" ? "to me" : "bana"}
+          toLabel={lang === "EN" ? "Me" : "Ben"}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -476,7 +476,7 @@ function Scenario7({ lang, activeTrick }: ScenarioProps) {
           name="Google"
           email="no-reply@google.support"
           time={lang === "EN" ? "9:26 AM" : "09:51"}
-          toLabel={lang === "EN" ? "to me" : "bana"}
+          toLabel={lang === "EN" ? "Me" : "Ben"}
         />
         <Tooltip
           show={activeTrick === 0}
@@ -589,9 +589,9 @@ function Scenario9({ lang, activeTrick }: ScenarioProps) {
           initial={lang === "EN" ? "J" : "C"}
           avatarColor="#a142f4"
           name={sender}
-          email="pixel-giveaway@google.com"
+          email="pixel-giveaway@google.support"
           time={lang === "EN" ? "9:30 AM" : "09:55"}
-          toLabel={lang === "EN" ? "to me" : "bana"}
+          toLabel={lang === "EN" ? "Me" : "Ben"}
         />
       </div>
       <div className="mx-4 mt-4 rounded-lg border border-slate-200 p-4">
