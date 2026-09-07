@@ -18,6 +18,9 @@ export default function VideoPlayer({
   lang: Lang;
 }) {
   const t = getT(lang);
+  // Türkçe kullanıcılara Türkçe video, diğerlerine (EN) varsayılan video.
+  const videoSrc =
+    lang === "EN" ? "/video/phishing-awareness.mp4" : "/video/phishing-awareness_tr.mp4";
   const videoRef = useRef<HTMLVideoElement>(null);
   const router = useRouter();
   const [watchedPct, setWatchedPct] = useState(alreadyCompleted ? 100 : 0);
@@ -156,7 +159,7 @@ export default function VideoPlayer({
           controlsList="nodownload noplaybackrate"
           disablePictureInPicture
         >
-          <source src="/video/phishing-awareness.mp4" type="video/mp4" />
+          <source src={videoSrc} type="video/mp4" />
           {t.videoUnsupported}
         </video>
 
