@@ -103,6 +103,76 @@ export async function adminSendPasswordReset(
   return { success: true };
 }
 
+/**
+ * Self-servis "şifremi unuttum": login ekranından girilen e-postaya sıfırlama
+ * bağlantısı gönderir. E-posta sızıntısını (enumeration) önlemek için, adres
+ * kayıtlı olsun olmasın HER ZAMAN başarı döner. Rate-limit uygulanır.
+ */
+export async function requestPasswordReset(
+  email: string,
+  lang: "TR" | "EN"
+): Promise<{ success: boolean }> {
+  const normalized = (email || "").trim().toLowerCase();
+  // Basit format kontrolü — geçersizse sessizce başarı dön
+  if (!normalized || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) {
+    return { success: true };
+  }
+
+  // IP yerine e-posta bazlı: aynı adrese saatte en fazla 3 istek
+  if (!checkRateLimit(`reset_public:${normalized}`, 3, 60 * 60 * 1000)) {
+    return { success: true };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: normalized },
+      include: { company: true },
+    });
+
+    if (user && user.isActive && (await isSmtpAvailable(user.company?.id))) {
+      // Önceki kullanılmamış token'ları geçersiz kıl
+      await prisma.passwordResetToken.updateMany({
+        where: { userId: user.id, usedAt: null, expiresAt: { gt: new Date() } },
+        data: { usedAt: new Date(0) },
+      });
+
+      const token = randomBytes(32).toString("hex");
+      const tokenHash = hashToken(token);
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      await prisma.passwordResetToken.create({ data: { userId: user.id, tokenHash, expiresAt } });
+
+      await sendPasswordResetEmail({
+        name: user.name,
+        email: user.email,
+        token,
+        language: user.language,
+        company: user.company
+          ? {
+              name: user.company.name,
+              logoUrl: user.company.logoUrl,
+              primaryColor: user.company.primaryColor,
+              emailFrom: user.company.emailFrom,
+              deadline: user.company.deadline,
+              id: user.company.id,
+            }
+          : null,
+      });
+
+      await logAudit({
+        action: "password.reset_requested",
+        actorEmail: user.email,
+        actorName: user.name,
+        detail: `Self-servis şifre sıfırlama talebi (login ekranı)`,
+      });
+    }
+  } catch (e) {
+    console.error("Self-servis şifre sıfırlama gönderilemedi:", e);
+  }
+
+  // Her durumda başarı — enumeration önlenir
+  return { success: true };
+}
+
 export async function resetPassword(
   prevState: unknown,
   formData: FormData

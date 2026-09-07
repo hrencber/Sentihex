@@ -1,14 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { login } from "@/lib/actions/auth";
+import { requestPasswordReset } from "@/lib/actions/reset-password";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Shield, AlertCircle, Loader2, Globe } from "lucide-react";
+import { Shield, AlertCircle, Loader2, Globe, KeyRound, CheckCircle2 } from "lucide-react";
 
 type Lang = "TR" | "EN";
+
+// login action'ının "geçersiz kimlik" mesajları (auth.ts ile aynı olmalı).
+// "Şifremi unuttum" butonu yalnızca bu mesaj göründüğünde çıkar.
+const INVALID_MESSAGES = ["Geçersiz e-posta veya şifre.", "Invalid email or password."];
 
 const text = {
   TR: {
@@ -19,6 +24,9 @@ const text = {
     submit: "Giriş Yap",
     submitting: "Giriş yapılıyor...",
     forgot: "Şifrenizi unuttuysanız IT departmanıyla iletişime geçin.",
+    forgotBtn: "Şifremi unuttum",
+    forgotSending: "Gönderiliyor...",
+    forgotSent: "Eğer bu e-posta kayıtlıysa, şifre sıfırlama bağlantısı gönderildi.",
   },
   EN: {
     subtitle: "Security Awareness Training",
@@ -28,12 +36,18 @@ const text = {
     submit: "Sign In",
     submitting: "Signing in...",
     forgot: "If you forgot your password, contact the IT department.",
+    forgotBtn: "Forgot password",
+    forgotSending: "Sending...",
+    forgotSent: "If this email is registered, a password reset link has been sent.",
   },
 } satisfies Record<Lang, Record<string, string>>;
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState(login, undefined);
   const [lang, setLang] = useState<Lang>("TR");
+  const [email, setEmail] = useState("");
+  const [resetPending, startReset] = useTransition();
+  const [resetSent, setResetSent] = useState(false);
 
   useEffect(() => {
     // Kayıtlı dil tercihini bir kez geri yükle (giriş öncesi oturum yok)
@@ -48,6 +62,14 @@ export default function LoginPage() {
   }
 
   const tr = text[lang];
+  const showForgot = !!state?.error && INVALID_MESSAGES.includes(state.error);
+
+  function handleForgot() {
+    startReset(async () => {
+      await requestPasswordReset(email, lang);
+      setResetSent(true);
+    });
+  }
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-slate-50 to-blue-100">
@@ -95,6 +117,32 @@ export default function LoginPage() {
             </Alert>
           )}
 
+          {/* "Şifremi unuttum" — yalnızca geçersiz kimlik hatasında görünür */}
+          {showForgot && (
+            <div className="mb-4">
+              {resetSent ? (
+                <p className="flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">
+                  <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                  {tr.forgotSent}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleForgot}
+                  disabled={resetPending}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 transition-colors hover:text-blue-700 disabled:opacity-60"
+                >
+                  {resetPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <KeyRound className="h-4 w-4" />
+                  )}
+                  {resetPending ? tr.forgotSending : tr.forgotBtn}
+                </button>
+              )}
+            </div>
+          )}
+
           <form action={action} className="space-y-4">
             <input type="hidden" name="lang" value={lang} />
             <div className="space-y-2">
@@ -107,6 +155,8 @@ export default function LoginPage() {
                 type="email"
                 placeholder="ad@sirket.com"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
               />
             </div>
