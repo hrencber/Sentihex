@@ -2,7 +2,9 @@
 
 import { useActionState, useRef, useState } from "react";
 import { cancelTwoFactor, verifyTwoFactor } from "@/lib/actions/two-factor";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertCircle,
@@ -78,13 +80,12 @@ export default function TwoFactorForm(props: Props) {
     if (state?.error) setCode("");
   }
 
-  function onCodeChange(raw: string) {
-    const digits = raw.replace(/\D/g, "").slice(0, 6);
-    setCode(digits);
-    // 6 hane tamamlanınca otomatik gönder
-    if (digits.length === 6 && !pending) {
-      requestAnimationFrame(() => formRef.current?.requestSubmit());
-    }
+  // Hatalı denemeden sonra kullanıcı yazmaya başlayana kadar kutular kırmızı kalır
+  const showInvalid = !!state?.error && code.length === 0;
+
+  // 6 hane tamamlanınca (yazarak, yapıştırarak ya da otomatik doldurmayla) gönder
+  function submitWhenComplete() {
+    if (!pending) requestAnimationFrame(() => formRef.current?.requestSubmit());
   }
 
   async function copyKey() {
@@ -108,7 +109,7 @@ export default function TwoFactorForm(props: Props) {
           <h1 className="text-2xl font-bold text-slate-900">Sentihex</h1>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
           <h2 className="text-lg font-semibold text-slate-900">
             {mode === "setup" ? t.setupTitle : t.verifyTitle}
           </h2>
@@ -180,26 +181,32 @@ export default function TwoFactorForm(props: Props) {
 
           <form ref={formRef} action={action} className="mt-5 space-y-4">
             <input type="hidden" name="lang" value={lang} />
-            <div>
-              <label htmlFor="code" className="sr-only">
-                {t.codeLabel}
-              </label>
-              <input
+            <div className="flex justify-center">
+              <InputOTP
                 id="code"
                 name="code"
-                type="text"
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="\d{6}"
-                maxLength={6}
-                placeholder="000000"
                 autoFocus
-                required
                 value={code}
-                onChange={(e) => onCodeChange(e.target.value)}
+                onChange={setCode}
+                onComplete={submitWhenComplete}
                 aria-label={t.codeLabel}
-                className="h-14 w-full rounded-xl border border-slate-300 bg-white text-center font-mono text-2xl tracking-[0.5em] text-slate-900 placeholder:text-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-              />
+              >
+                <InputOTPGroup>
+                  {[0, 1, 2].map((i) => (
+                    <InputOTPSlot key={i} index={i} invalid={showInvalid} />
+                  ))}
+                </InputOTPGroup>
+                <InputOTPSeparator />
+                <InputOTPGroup>
+                  {[3, 4, 5].map((i) => (
+                    <InputOTPSlot key={i} index={i} invalid={showInvalid} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
             </div>
             <Button
               type="submit"
