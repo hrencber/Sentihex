@@ -5,6 +5,7 @@ import { getStatusLabels, STATUS_STYLES, getUserStatus } from "@/lib/user-status
 import { requireAdmin } from "@/lib/auth/authorization";
 import { formatDuration } from "@/lib/duration";
 import ResendWelcomeButton from "./ResendWelcomeButton";
+import ResetTwoFactorButton from "./ResetTwoFactorButton";
 import SendResetDialog from "../SendResetDialog";
 import EditUserDialog from "@/components/EditUserDialog";
 import {
@@ -19,6 +20,7 @@ import {
   XCircle,
   ClipboardList,
   BadgeCheck,
+  Smartphone,
 } from "lucide-react";
 
 const PAGE_LABELS = {
@@ -32,6 +34,9 @@ const PAGE_LABELS = {
     langLabel: "Dil",
     langTR: "Türkçe",
     langEN: "İngilizce",
+    twoFactor: "2FA",
+    twoFactorOn: "Aktif",
+    twoFactorOff: "Henüz kurulmadı (ilk girişte kurulacak)",
     videoTitle: "Video İlerlemesi",
     watchedPct: "İzlenme oranı",
     completed: "Tamamlandı",
@@ -61,6 +66,9 @@ const PAGE_LABELS = {
     langLabel: "Language",
     langTR: "Turkish",
     langEN: "English",
+    twoFactor: "2FA",
+    twoFactorOn: "Active",
+    twoFactorOff: "Not set up yet (will be set up on first sign-in)",
     videoTitle: "Video Progress",
     watchedPct: "Watch percentage",
     completed: "Completed",
@@ -138,6 +146,13 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     { icon: Building2, label: L.company, value: user.company?.name ?? "—" },
     { icon: Briefcase, label: L.department, value: user.department ?? "—" },
     { icon: Globe, label: L.langLabel, value: user.language === "EN" ? L.langEN : L.langTR },
+    {
+      icon: Smartphone,
+      label: L.twoFactor,
+      value: user.totpEnabled
+        ? `${L.twoFactorOn}${user.totpEnabledAt ? ` (${new Date(user.totpEnabledAt).toLocaleDateString(L.locale)})` : ""}`
+        : L.twoFactorOff,
+    },
   ];
 
   return (
@@ -179,6 +194,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             />
             <SendResetDialog userId={user.id} lang={lang} userName={user.name} />
             <ResendWelcomeButton userId={user.id} lang={lang} />
+            {/* ADMIN hesaplarının 2FA'sını yalnızca FOUNDER sıfırlayabilir (sunucuda da kontrol edilir) */}
+            {(user.totpEnabled || user.totpSecret) && (user.role === "USER" || session.role === "FOUNDER") && (
+              <ResetTwoFactorButton userId={user.id} lang={lang} />
+            )}
           </div>
         </div>
 

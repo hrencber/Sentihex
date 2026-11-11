@@ -3,8 +3,7 @@
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { createSession, deleteSession, getSession } from "@/lib/session";
-import { logAudit } from "@/lib/audit";
+import { createPending2fa, deleteSession, getSession } from "@/lib/session";
 
 const loginErrors = {
   TR: {
@@ -28,10 +27,7 @@ export async function login(prevState: unknown, formData: FormData) {
     return { error: err.required };
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email },
-    include: { company: { select: { name: true } } },
-  });
+  const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
     return { error: err.invalid };
   }
@@ -41,23 +37,12 @@ export async function login(prevState: unknown, formData: FormData) {
     return { error: err.invalid };
   }
 
-  await createSession({
-    userId: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    language: user.language === "EN" ? "EN" : "TR",
-    companyId: user.companyId ?? null,
-    companyName: user.company?.name ?? null,
-  });
-
-  // Güvenlik açısından yönetici girişlerini denetim kaydına al
-  if (user.role === "FOUNDER" || user.role === "ADMIN") {
-    await logAudit({ action: "auth.login", actorEmail: user.email, actorName: user.name, detail: "Yönetici girişi" });
-    redirect("/admin");
-  } else {
-    redirect("/dashboard");
-  }
+  // Şifre doğru — oturum henüz AÇILMAZ. 2FA (authenticator) herkes için zorunlu:
+  // kurulu değilse /login/2fa QR kurulumunu, kuruluysa kod girişini gösterir.
+  // Tam oturum verifyTwoFactor() içinde açılır (lib/actions/two-factor.ts).
+  await deleteSession();
+  await createPending2fa(user.id, lang);
+  redirect("/login/2fa");
 }
 
 export async function logout() {

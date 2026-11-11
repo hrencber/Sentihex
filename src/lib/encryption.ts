@@ -4,16 +4,18 @@ const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 16;
 const TAG_LENGTH = 16;
 
-function getKey(): Buffer {
-  const hex = process.env.SMTP_ENCRYPTION_KEY;
+// Hangi env değişkeninin anahtar olarak kullanılacağı. SMTP şifreleri ve
+// 2FA (TOTP) secret'ları ayrı anahtarlarla şifrelenir.
+export type EncryptionKeyName = "SMTP_ENCRYPTION_KEY" | "TOTP_ENCRYPTION_KEY";
+
+function getKey(keyName: EncryptionKeyName): Buffer {
+  const hex = process.env[keyName];
   if (!hex) {
-    throw new Error(
-      "SMTP_ENCRYPTION_KEY is not set. Generate one with: openssl rand -hex 32"
-    );
+    throw new Error(`${keyName} is not set. Generate one with: openssl rand -hex 32`);
   }
   const key = Buffer.from(hex, "hex");
   if (key.length !== 32) {
-    throw new Error("SMTP_ENCRYPTION_KEY must be a 64-character hex string (32 bytes)");
+    throw new Error(`${keyName} must be a 64-character hex string (32 bytes)`);
   }
   return key;
 }
@@ -22,8 +24,11 @@ function getKey(): Buffer {
  * Encrypt plaintext using AES-256-GCM.
  * Returns a colon-separated string: iv:authTag:ciphertext (all hex-encoded).
  */
-export function encrypt(plaintext: string): string {
-  const key = getKey();
+export function encrypt(
+  plaintext: string,
+  keyName: EncryptionKeyName = "SMTP_ENCRYPTION_KEY"
+): string {
+  const key = getKey(keyName);
   const iv = randomBytes(IV_LENGTH);
   const cipher = createCipheriv(ALGORITHM, key, iv);
 
@@ -40,8 +45,11 @@ export function encrypt(plaintext: string): string {
  * Decrypt an AES-256-GCM payload produced by `encrypt()`.
  * Format: iv:authTag:ciphertext (all hex-encoded, colon-separated).
  */
-export function decrypt(payload: string): string {
-  const key = getKey();
+export function decrypt(
+  payload: string,
+  keyName: EncryptionKeyName = "SMTP_ENCRYPTION_KEY"
+): string {
+  const key = getKey(keyName);
   const parts = payload.split(":");
 
   if (parts.length !== 3) {

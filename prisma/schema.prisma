@@ -45,6 +45,11 @@ model User {
   company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
   createdAt         DateTime           @default(now())
   passwordChangedAt DateTime?
+  // İki adımlı doğrulama (TOTP — Google/Microsoft Authenticator). Herkes için zorunlu.
+  totpSecret        String?   // AES-256-GCM ile şifreli base32 secret (kurulum sırasında da burada tutulur)
+  totpEnabled       Boolean   @default(false) // kullanıcı QR'ı okutup ilk kodu doğruladı mı
+  totpEnabledAt     DateTime?
+  totpLastCounter   Int?      // son kabul edilen TOTP sayacı — aynı kodun tekrar kullanılmasını engeller
   videoProgress     VideoProgress?
   phishingAttempts  PhishingAttempt[]
   simulationTargets SimulationTarget[]

@@ -25,6 +25,10 @@ export default async function proxy(req: NextRequest) {
 
   try {
     const { payload } = await jwtVerify(token, SECRET);
+    // 2FA zorunluluğundan önce açılmış (mfa iddiası olmayan) oturumlar geçersiz
+    if (payload.mfa !== true) {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
     const role = payload.role as Role;
 
     if (adminPaths.some((p) => pathname.startsWith(p)) && role === "USER") {
