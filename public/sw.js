@@ -1,63 +1,23 @@
-// Minimal service worker — enables PWA install + basic offline resilience.
-// Network-first for navigations (always prefer fresh content), with a cached
-// fallback when offline. Static assets use a lightweight runtime cache.
-const CACHE = "pa-cache-v1";
+// Minimal service worker — yalnızca PWA kurulabilirliği için.
+//
+// Bilinçli olarak `fetch` olayını DİNLEMEZ: tüm istekler doğrudan tarayıcıdan
+// ağa gider. Eski sürüm sayfa gezinmelerini araya girip önbelleğe alıyordu;
+// geçici bir ağ/çerez/yönlendirme sorununda kullanıcıya "This site can't be
+// reached (ERR_FAILED)" gösterebiliyor ve kişisel veri içeren sayfaları
+// (admin paneli vb.) cihazda saklıyordu. Chrome/Edge artık kurulabilirlik
+// için fetch handler istemiyor.
 
-self.addEventListener("install", (event) => {
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // Eski sürümün önbelleğe aldığı tüm sayfaları/varlıkları temizle
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      await Promise.all(keys.map((k) => caches.delete(k)));
       await self.clients.claim();
-    })()
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // API istekleri her zaman ağdan (önbelleğe alınmaz)
-  if (url.pathname.startsWith("/api/")) return;
-
-  // Sayfa gezinmeleri: network-first, çevrimdışıysa önbellekten
-  if (request.mode === "navigate") {
-    event.respondWith(
-      (async () => {
-        try {
-          const fresh = await fetch(request);
-          const cache = await caches.open(CACHE);
-          cache.put(request, fresh.clone());
-          return fresh;
-        } catch {
-          const cached = await caches.match(request);
-          return cached || (await caches.match("/"));
-        }
-      })()
-    );
-    return;
-  }
-
-  // Statik varlıklar: stale-while-revalidate
-  event.respondWith(
-    (async () => {
-      const cached = await caches.match(request);
-      const network = fetch(request)
-        .then((resp) => {
-          if (resp.ok) {
-            caches.open(CACHE).then((c) => c.put(request, resp.clone()));
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || network;
     })()
   );
 });
