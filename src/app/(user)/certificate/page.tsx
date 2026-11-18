@@ -1,21 +1,27 @@
 import { redirect } from "next/navigation";
+import { Poppins } from "next/font/google";
 import { getFreshSession } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
+import { BRAND_GRADIENT, CERT_BRANDS, PALETTE } from "@/lib/certificate-brand";
 import CertificateDownloadButton from "./CertificateDownloadButton";
+
+// Kurumsal yazı tipi (palet görselindeki font) — Türkçe karakterler için latin-ext
+const poppins = Poppins({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
 
 const t = {
   TR: {
     heading: "TAMAMLAMA SERTİFİKASI",
-    certifies: "Bu belge aşağıdaki kişinin",
-    completed: "Phishing Awareness (Kimlik Avı Farkındalık) Eğitimi'ni",
-    completedSub: "başarıyla tamamladığını resmi olarak onaylar.",
-    scoreLabel: "QUIZ PUANI",
-    dateLabel: "TAMAMLANMA TARİHİ",
-    issuedLabel: "DÜZENLEME TARİHİ",
-    idLabel: "SERTİFİKA NO",
-    orgName: "Sentihex — Security Awareness Training",
-    signatureLabel: "Yetkili İmza",
-    directorTitle: "Eğitim Koordinatörü",
+    certifies: "Bu belge,",
+    before: "",
+    completed: "Phishing Farkındalık (Kimlik Avı) Eğitimi",
+    after: "programını başarıyla tamamladığını onaylar.",
+    scoreLabel: "Quiz Puanı",
+    dateLabel: "Tamamlanma Tarihi",
+    issuedLabel: "Düzenlenme Tarihi",
+    idLabel: "Sertifika No",
+    signatureLabel: "Eğitim Koordinatörü",
+    verified: "DOĞRULANDI",
+    powered: "Sentihex Güvenlik Farkındalık Platformu ile düzenlenmiştir",
     btnLabel: "Sertifikayı İndir",
     locale: "tr-TR" as const,
     pct: (n: number) => `%${n}`,
@@ -23,26 +29,44 @@ const t = {
   EN: {
     heading: "CERTIFICATE OF COMPLETION",
     certifies: "This is to certify that",
-    completed: "has successfully completed the",
-    completedSub: "Phishing Awareness Training Program.",
-    scoreLabel: "QUIZ SCORE",
-    dateLabel: "COMPLETION DATE",
-    issuedLabel: "ISSUE DATE",
-    idLabel: "CERTIFICATE NO",
-    orgName: "Sentihex — Security Awareness Training",
-    signatureLabel: "Authorized Signature",
-    directorTitle: "Training Coordinator",
+    before: "has successfully completed the",
+    completed: "Phishing Awareness Training",
+    after: "",
+    scoreLabel: "Quiz Score",
+    dateLabel: "Completion Date",
+    issuedLabel: "Issue Date",
+    idLabel: "Certificate No",
+    signatureLabel: "Training Coordinator",
+    verified: "VERIFIED",
+    powered: "Issued via the Sentihex Security Awareness Platform",
     btnLabel: "Download Certificate",
-    locale: "en-US" as const,
+    locale: "en-GB" as const,
     pct: (n: number) => `${n}%`,
   },
 };
 
-const NAVY = "#0c1f3f";
-const NAVY_LIGHT = "#1a3560";
-const GOLD = "#b8932a";
-const GOLD_LIGHT = "#f5e9c8";
-const GOLD_MID = "#d4a93a";
+/** Logodaki damla deseninden esinlenen nokta halkası (dekor). */
+function DotRing({ size, color, opacity }: { size: number; color: string; opacity: number }) {
+  const dots: { x: number; y: number; r: number }[] = [];
+  const rings = [
+    { radius: 46, count: 18, r: 3.6 },
+    { radius: 34, count: 14, r: 2.6 },
+    { radius: 23, count: 10, r: 1.7 },
+  ];
+  for (const ring of rings) {
+    for (let i = 0; i < ring.count; i++) {
+      const a = (i / ring.count) * Math.PI * 2 + (ring.radius % 7);
+      dots.push({ x: 50 + Math.cos(a) * ring.radius, y: 50 + Math.sin(a) * ring.radius, r: ring.r });
+    }
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" style={{ opacity }} aria-hidden>
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r={d.r} fill={color} />
+      ))}
+    </svg>
+  );
+}
 
 export default async function CertificatePage() {
   const session = await getFreshSession();
@@ -56,312 +80,209 @@ export default async function CertificatePage() {
 
   const lang: "TR" | "EN" = session.language === "EN" ? "EN" : "TR";
   const text = t[lang];
+  const brand = CERT_BRANDS[lang];
 
-  const completionDate = new Date(attempt.completedAt).toLocaleDateString(text.locale, {
-    day: "numeric", month: "long", year: "numeric",
-  });
-  const issueDate = new Date().toLocaleDateString(text.locale, {
-    day: "numeric", month: "long", year: "numeric",
-  });
+  const fmt = (d: Date) => d.toLocaleDateString(text.locale, { day: "numeric", month: "long", year: "numeric" });
+  const completionDate = fmt(new Date(attempt.completedAt));
+  const issueDate = fmt(new Date());
   const scorePct = Math.round((attempt.correct / attempt.total) * 100);
   const certNo = attempt.id.slice(0, 16).toUpperCase();
 
+  // Yatay (Waternet) ve dikey (Purunity) logo için farklı yükseklik
+  const logoHeight = brand.orientation === "horizontal" ? 52 : 84;
+  const logoWidth = Math.round(logoHeight * brand.logoAspect);
+
   return (
     <>
-      {/* İndir butonu — sağ alt köşe, baskıda gizli */}
-      <div className="no-print" style={{
-        position: "fixed", bottom: "28px", right: "28px", zIndex: 50,
-      }}>
+      <div className="no-print" style={{ position: "fixed", bottom: "28px", right: "28px", zIndex: 50 }}>
         <CertificateDownloadButton label={text.btnLabel} lang={lang} />
       </div>
 
-      {/* Sayfa arka planı */}
-      <div style={{
-        minHeight: "100vh",
-        background: `linear-gradient(160deg, ${NAVY} 0%, #172d5c 50%, #0e2040 100%)`,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "48px 24px",
-        fontFamily: "'Segoe UI', Georgia, system-ui, serif",
-      }}>
-
+      <div
+        className={poppins.className}
+        style={{
+          minHeight: "100vh",
+          background: `linear-gradient(160deg, ${PALETTE.white} 0%, #eef8fb 55%, #dff1f6 100%)`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "48px 24px",
+        }}
+      >
         {/* ===== SERTİFİKA KARTI ===== */}
         <div
           id="cert-card"
           style={{
-            width: "860px",
+            width: "880px",
             maxWidth: "100%",
-            background: "#ffffff",
+            background: PALETTE.fullWhite,
             position: "relative",
-            /* Dış lacivert çerçeve */
-            border: `3px solid ${NAVY}`,
-            borderRadius: "4px",
-            /* Gölge */
-            boxShadow: "0 24px 80px rgba(0,0,0,0.55), 0 4px 16px rgba(0,0,0,0.3)",
+            overflow: "hidden",
+            borderRadius: "18px",
+            border: `1px solid ${PALETTE.lightBlue2}`,
+            boxShadow: "0 30px 80px rgba(25,165,211,0.18), 0 6px 18px rgba(30,25,20,0.08)",
+            color: PALETTE.black,
           }}
         >
-          {/* ─── İç altın çerçeve ─── */}
-          <div style={{
-            position: "absolute",
-            inset: "10px",
-            border: `1.5px solid ${GOLD}`,
-            borderRadius: "2px",
-            pointerEvents: "none",
-            zIndex: 1,
-          }} />
+          {/* Üst marka şeridi */}
+          <div style={{ height: "10px", background: BRAND_GRADIENT }} />
 
-          {/* ─── Köşe süslemeleri ─── */}
-          {[
-            { top: 6, left: 6 },
-            { top: 6, right: 6 },
-            { bottom: 6, left: 6 },
-            { bottom: 6, right: 6 },
-          ].map((pos, i) => (
-            <div key={i} style={{
-              position: "absolute",
-              ...pos,
-              width: "22px", height: "22px",
-              border: `2px solid ${GOLD_MID}`,
-              borderRadius: "1px",
-              zIndex: 2,
-            }} />
-          ))}
-
-          {/* ─── Lacivert üst şerit ─── */}
-          <div style={{
-            background: NAVY,
-            padding: "18px 48px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}>
-            {/* Logo + kurum adı */}
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div style={{
-                width: "38px", height: "38px",
-                background: GOLD,
-                borderRadius: "50%",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                flexShrink: 0,
-              }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L12 2z" fill={NAVY} />
-                </svg>
-              </div>
-              <div>
-                <div style={{ color: "#ffffff", fontSize: "13px", fontWeight: 700, letterSpacing: "0.05em" }}>
-                  PHISHING AWARENESS
-                </div>
-                <div style={{ color: GOLD_MID, fontSize: "10px", letterSpacing: "0.08em", marginTop: "2px" }}>
-                  TRAINING PLATFORM
-                </div>
-              </div>
-            </div>
-
-            {/* Sertifika no */}
-            <div style={{ textAlign: "right" }}>
-              <div style={{ color: GOLD_LIGHT, fontSize: "9px", letterSpacing: "0.12em", marginBottom: "3px" }}>
-                {text.idLabel}
-              </div>
-              <div style={{ color: GOLD_MID, fontSize: "11px", fontFamily: "monospace", letterSpacing: "0.06em" }}>
-                {certNo}
-              </div>
-            </div>
+          {/* Dekor: damla noktaları */}
+          <div style={{ position: "absolute", top: "150px", right: "-80px", pointerEvents: "none" }}>
+            <DotRing size={240} color={PALETTE.lightBlue2} opacity={0.5} />
+          </div>
+          <div style={{ position: "absolute", bottom: "-90px", left: "-90px", pointerEvents: "none" }}>
+            <DotRing size={260} color={PALETTE.lightBlue2} opacity={0.4} />
           </div>
 
-          {/* ─── Altın çizgi ayırıcı ─── */}
-          <div style={{ height: "3px", background: `linear-gradient(90deg, ${NAVY}, ${GOLD}, ${GOLD_MID}, ${GOLD}, ${NAVY})` }} />
-
-          {/* ─── Ana içerik ─── */}
-          <div style={{ padding: "44px 60px 36px", position: "relative" }}>
-
-            {/* Başlık */}
-            <div style={{ textAlign: "center", marginBottom: "32px" }}>
-              <div style={{
-                fontSize: "11px", fontWeight: 700,
-                letterSpacing: "0.22em", color: GOLD,
-                marginBottom: "14px",
-              }}>
-                ✦ {text.heading} ✦
-              </div>
-
-              {/* Dekoratif çizgi */}
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", justifyContent: "center", marginBottom: "28px" }}>
-                <div style={{ flex: 1, height: "1px", background: `linear-gradient(90deg, transparent, ${GOLD_MID})` }} />
-                <div style={{ width: "6px", height: "6px", background: GOLD, transform: "rotate(45deg)" }} />
-                <div style={{ flex: 1, height: "1px", background: `linear-gradient(90deg, ${GOLD_MID}, transparent)` }} />
-              </div>
-
-              {/* Certifies text */}
-              <div style={{ fontSize: "13px", color: "#6b7280", fontStyle: "italic", marginBottom: "12px" }}>
-                {text.certifies}
-              </div>
-
-              {/* İSİM */}
-              <div style={{
-                fontSize: "48px",
-                fontWeight: 700,
-                color: NAVY,
-                letterSpacing: "-0.01em",
-                lineHeight: 1.1,
-                marginBottom: "14px",
-                fontFamily: "Georgia, 'Times New Roman', serif",
-              }}>
-                {session.name}
-              </div>
-
-              {/* Completed text */}
-              {lang === "EN" ? (
-                <div style={{ fontSize: "14px", color: "#374151", lineHeight: 1.7 }}>
-                  {text.completed}
-                  <br />
-                  <strong style={{ color: NAVY_LIGHT }}>{text.completedSub}</strong>
+          <div style={{ position: "relative", padding: "34px 56px 30px" }}>
+            {/* Logo + sertifika no */}
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "24px" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- html-to-image ile PDF'e aktarılıyor */}
+              <img src={brand.logo} alt={brand.name} width={logoWidth} height={logoHeight} style={{ height: `${logoHeight}px`, width: "auto" }} />
+              <div style={{ textAlign: "right", paddingTop: "4px" }}>
+                <div style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.12em", color: PALETTE.gray, textTransform: "uppercase" }}>
+                  {text.idLabel}
                 </div>
-              ) : (
-                <div style={{ fontSize: "14px", color: "#374151", lineHeight: 1.7 }}>
-                  <strong style={{ color: NAVY_LIGHT }}>{text.completed}</strong>
-                  <br />
-                  {text.completedSub}
-                </div>
-              )}
-            </div>
-
-            {/* ─── İkinci altın çizgi ─── */}
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "28px" }}>
-              <div style={{ flex: 1, height: "1px", background: `linear-gradient(90deg, transparent, ${GOLD_MID})` }} />
-              <div style={{ width: "6px", height: "6px", background: GOLD, transform: "rotate(45deg)" }} />
-              <div style={{ flex: 1, height: "1px", background: `linear-gradient(90deg, ${GOLD_MID}, transparent)` }} />
-            </div>
-
-            {/* ─── İstatistikler ─── */}
-            <div style={{ display: "flex", gap: "0", marginBottom: "36px" }}>
-              {/* Quiz Puanı */}
-              <div style={{ flex: 1, textAlign: "center", padding: "16px 12px", borderRight: `1px solid #e5e7eb` }}>
-                <div style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.14em", color: GOLD, marginBottom: "8px" }}>
-                  {text.scoreLabel}
-                </div>
-                <div style={{ fontSize: "28px", fontWeight: 700, color: NAVY, lineHeight: 1 }}>
-                  {attempt.correct}/{attempt.total}
-                </div>
-                <div style={{ fontSize: "12px", color: "#9ca3af", marginTop: "4px" }}>
-                  {text.pct(scorePct)}
-                </div>
-              </div>
-
-              {/* Tamamlanma tarihi */}
-              <div style={{ flex: 1, textAlign: "center", padding: "16px 12px", borderRight: `1px solid #e5e7eb` }}>
-                <div style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.14em", color: GOLD, marginBottom: "8px" }}>
-                  {text.dateLabel}
-                </div>
-                <div style={{ fontSize: "15px", fontWeight: 600, color: NAVY, lineHeight: 1.3 }}>
-                  {completionDate}
-                </div>
-              </div>
-
-              {/* Düzenleme tarihi */}
-              <div style={{ flex: 1, textAlign: "center", padding: "16px 12px" }}>
-                <div style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.14em", color: GOLD, marginBottom: "8px" }}>
-                  {text.issuedLabel}
-                </div>
-                <div style={{ fontSize: "15px", fontWeight: 600, color: NAVY, lineHeight: 1.3 }}>
-                  {issueDate}
-                </div>
-              </div>
-            </div>
-
-            {/* ─── İmza ve mühür bölümü ─── */}
-            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
-              {/* Kurum adı solda */}
-              <div>
-                <div style={{ fontSize: "11px", color: "#9ca3af", marginBottom: "2px" }}>
-                  {text.orgName}
-                </div>
-                <div style={{ fontSize: "10px", color: "#d1d5db", fontFamily: "monospace" }}>
+                <div style={{ fontSize: "12px", fontWeight: 500, color: PALETTE.black, fontFamily: "ui-monospace, monospace", marginTop: "2px" }}>
                   {certNo}
                 </div>
               </div>
+            </div>
 
-              {/* İmza + mühür sağda */}
-              <div style={{ display: "flex", alignItems: "flex-end", gap: "24px" }}>
-                {/* İmza alanı */}
+            {/* Başlık ve isim */}
+            <div style={{ textAlign: "center", marginTop: brand.orientation === "horizontal" ? "40px" : "26px" }}>
+              <div
+                style={{
+                  display: "inline-block",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  letterSpacing: "0.28em",
+                  color: PALETTE.blue,
+                  marginBottom: "18px",
+                }}
+              >
+                {text.heading}
+              </div>
+              <div style={{ fontSize: "14px", color: PALETTE.gray, marginBottom: "8px" }}>{text.certifies}</div>
+              <div style={{ fontSize: "44px", fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.01em" }}>
+                {session.name}
+              </div>
+              <div
+                style={{
+                  width: "120px",
+                  height: "4px",
+                  borderRadius: "4px",
+                  background: BRAND_GRADIENT,
+                  margin: "16px auto 18px",
+                }}
+              />
+              {text.before && <div style={{ fontSize: "14px", color: "#4b4743", marginBottom: "10px" }}>{text.before}</div>}
+              <div
+                style={{
+                  display: "inline-block",
+                  padding: "6px 16px",
+                  borderRadius: "999px",
+                  background: "#e9f6fa",
+                  color: "#0f7fa6",
+                  fontWeight: 600,
+                  fontSize: "15px",
+                }}
+              >
+                {text.completed}
+              </div>
+              {text.after && <div style={{ fontSize: "14px", color: "#4b4743", marginTop: "10px" }}>{text.after}</div>}
+            </div>
+
+            {/* İstatistikler */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", marginTop: "30px" }}>
+              {[
+                { label: text.scoreLabel, value: `${attempt.correct}/${attempt.total}`, sub: text.pct(scorePct), big: true },
+                { label: text.dateLabel, value: completionDate },
+                { label: text.issuedLabel, value: issueDate },
+              ].map((s) => (
+                <div
+                  key={s.label}
+                  style={{
+                    flex: "1 1 160px",
+                    background: PALETTE.white,
+                    border: `1px solid #f3e9e1`,
+                    borderRadius: "14px",
+                    padding: "14px 16px",
+                    textAlign: "center",
+                  }}
+                >
+                  <div style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.12em", color: PALETTE.gray, textTransform: "uppercase" }}>
+                    {s.label}
+                  </div>
+                  <div style={{ fontSize: s.big ? "26px" : "15px", fontWeight: 600, marginTop: "6px", lineHeight: 1.2 }}>
+                    {s.value}
+                  </div>
+                  {s.sub && <div style={{ fontSize: "12px", color: PALETTE.green, fontWeight: 600, marginTop: "2px" }}>{s.sub}</div>}
+                </div>
+              ))}
+            </div>
+
+            {/* İmza + mühür */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "flex-end", justifyContent: "space-between", marginTop: "30px" }}>
+              <div style={{ fontSize: "10px", color: PALETTE.gray, maxWidth: "300px", lineHeight: 1.5 }}>{text.powered}</div>
+
+              <div style={{ display: "flex", alignItems: "flex-end", gap: "26px" }}>
                 <div style={{ textAlign: "center" }}>
-                  {/* İmza satırı */}
-                  <div style={{
-                    width: "140px",
-                    borderBottom: `1.5px solid ${NAVY}`,
-                    marginBottom: "6px",
-                    paddingBottom: "4px",
-                    /* Kursif imza efekti */
-                    fontSize: "20px",
-                    fontFamily: "Georgia, serif",
-                    fontStyle: "italic",
-                    color: NAVY_LIGHT,
-                    letterSpacing: "0.02em",
-                    lineHeight: 1,
-                  }}>
-                    Sentihex
+                  <div
+                    style={{
+                      width: "170px",
+                      borderBottom: `1.5px solid ${PALETTE.black}`,
+                      paddingBottom: "4px",
+                      marginBottom: "6px",
+                      fontSize: "20px",
+                      fontWeight: 500,
+                      fontStyle: "italic",
+                      color: PALETTE.blue,
+                    }}
+                  >
+                    {brand.name}
                   </div>
-                  <div style={{ fontSize: "9px", color: "#6b7280", letterSpacing: "0.08em" }}>
-                    {text.signatureLabel}
-                  </div>
-                  <div style={{ fontSize: "9px", color: "#9ca3af", marginTop: "2px" }}>
-                    {text.directorTitle}
-                  </div>
+                  <div style={{ fontSize: "10px", color: PALETTE.gray, letterSpacing: "0.06em" }}>{text.signatureLabel}</div>
                 </div>
 
-                {/* Resmi mühür */}
-                <div style={{
-                  width: "72px", height: "72px",
-                  borderRadius: "50%",
-                  border: `2px solid ${GOLD}`,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  position: "relative",
-                  background: GOLD_LIGHT,
-                  flexShrink: 0,
-                }}>
-                  {/* İç daire */}
-                  <div style={{
-                    position: "absolute",
-                    inset: "4px",
+                {/* Doğrulama mührü */}
+                <div
+                  style={{
+                    width: "82px",
+                    height: "82px",
                     borderRadius: "50%",
-                    border: `1px solid ${GOLD_MID}`,
-                  }} />
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style={{ position: "relative", zIndex: 1 }}>
-                    <path
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                      stroke={NAVY}
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+                    background: BRAND_GRADIENT,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    position: "relative",
+                    flexShrink: 0,
+                    boxShadow: "0 6px 16px rgba(25,165,211,0.35)",
+                  }}
+                >
+                  <div style={{ position: "absolute", inset: "5px", borderRadius: "50%", border: "1.5px dashed rgba(255,255,255,0.7)" }} />
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style={{ position: "relative" }}>
+                    <path d="M5 12.5l4.2 4.2L19 7" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <div style={{ fontSize: "6px", fontWeight: 700, color: NAVY, letterSpacing: "0.06em", marginTop: "2px", position: "relative", zIndex: 1, textAlign: "center", lineHeight: 1.2 }}>
-                    VERIFIED
+                  <div style={{ fontSize: "7px", fontWeight: 700, color: "#ffffff", letterSpacing: "0.1em", marginTop: "1px", position: "relative" }}>
+                    {text.verified}
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ─── Altın alt şerit ─── */}
-          <div style={{ height: "3px", background: `linear-gradient(90deg, ${NAVY}, ${GOLD}, ${GOLD_MID}, ${GOLD}, ${NAVY})` }} />
-
-          {/* ─── Lacivert alt şerit ─── */}
-          <div style={{
-            background: NAVY,
-            height: "8px",
-          }} />
+          {/* Alt marka şeridi */}
+          <div style={{ height: "10px", background: BRAND_GRADIENT }} />
         </div>
       </div>
 
       <style>{`
         @media print {
           .no-print { display: none !important; }
-          body { margin: 0; background: #0c1f3f; }
+          body { margin: 0; background: ${PALETTE.white}; }
         }
       `}</style>
     </>

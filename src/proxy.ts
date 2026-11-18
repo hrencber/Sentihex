@@ -32,7 +32,7 @@ export default async function proxy(req: NextRequest) {
     const role = payload.role as Role;
 
     if (adminPaths.some((p) => pathname.startsWith(p)) && role === "USER") {
-      return NextResponse.redirect(new URL("/trainings", req.url));
+      return NextResponse.redirect(new URL("/dashboard", req.url));
     }
 
     return NextResponse.next();

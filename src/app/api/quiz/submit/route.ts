@@ -10,7 +10,13 @@ import { renderBrandedEmail, sendMail, APP_URL, type Branding } from "@/lib/mail
 
 // Quiz başarıyla geçildiğinde tebrik e-postasını sertifika PDF'i ekiyle gönderir.
 // Yanıttan sonra (after) çalışır; başarısız olursa kullanıcı akışını etkilemez.
-async function sendCompletionEmail(userId: string, correct: number, total: number, completedAt: Date) {
+async function sendCompletionEmail(
+  userId: string,
+  correct: number,
+  total: number,
+  completedAt: Date,
+  certNo: string
+) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -41,6 +47,7 @@ async function sendCompletionEmail(userId: string, correct: number, total: numbe
     lang,
     brandName: user.company?.name ?? null,
     primaryColor: user.company?.primaryColor ?? null,
+    certNo,
   });
 
   const subject = isEN
@@ -168,9 +175,10 @@ export async function POST(req: NextRequest) {
   if (passed) {
     const userId = session.userId;
     const completedAt = new Date(attempt.completedAt);
+    const certNo = attempt.id.slice(0, 16).toUpperCase();
     after(async () => {
       try {
-        await sendCompletionEmail(userId, correct, total, completedAt);
+        await sendCompletionEmail(userId, correct, total, completedAt, certNo);
       } catch (e) {
         console.error("Tamamlama e-postası gönderilemedi:", e);
       }

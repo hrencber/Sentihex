@@ -30,6 +30,7 @@ export async function GET() {
     lang,
     brandName: user?.company?.name ?? null,
     primaryColor: user?.company?.primaryColor ?? null,
+    certNo: attempt.id.slice(0, 16).toUpperCase(),
   });
 
   return new NextResponse(new Uint8Array(pdf), {

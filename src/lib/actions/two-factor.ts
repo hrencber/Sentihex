@@ -116,7 +116,7 @@ export async function verifyTwoFactor(
     await logAudit({ action: "auth.login", actorEmail: user.email, actorName: user.name, detail: "Yönetici girişi (2FA)" });
   }
 
-  redirect(isAdmin ? "/admin" : "/trainings");
+  redirect(isAdmin ? "/admin" : "/dashboard");
 }
 
 /** 2FA ekranından vazgeçip giriş ekranına dön. */

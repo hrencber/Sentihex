@@ -1,23 +1,46 @@
+import fs from "node:fs";
+import path from "node:path";
 import { jsPDF } from "jspdf";
+import { CERT_BRANDS, PALETTE } from "@/lib/certificate-brand";
+
+// Sunucu tarafı sertifika PDF'i (indirme route'u + tamamlama e-postası eki).
+// Tasarım, ekrandaki /certificate sayfasıyla aynı Waternet/Purunity kimliğini izler:
+// TR → Waternet logosu, EN → Purunity logosu; kurumsal mavi gradyan, sıcak beyaz kartlar.
 
 export type CertLang = "TR" | "EN";
 
 const certText = {
   TR: {
-    heading: "Sertifika",
-    sub: "Bu belge, aşağıdaki kişinin",
-    desc: "Phishing Awareness eğitimini başarıyla tamamladığını onaylar.",
-    score: (c: number, t: number, d: string) => `Quiz Puanı: ${c}/${t}   •   Tamamlanma Tarihi: ${d}`,
+    heading: "TAMAMLAMA SERTİFİKASI",
+    certifies: "Bu belge,",
+    before: "",
+    program: "Phishing Farkındalık (Kimlik Avı) Eğitimi",
+    after: "programını başarıyla tamamladığını onaylar.",
+    scoreLabel: "QUIZ PUANI",
+    dateLabel: "TAMAMLANMA TARİHİ",
+    idLabel: "SERTİFİKA NO",
+    signatureLabel: "Eğitim Koordinatörü",
+    verified: "DOĞRULANDI",
+    powered: "Sentihex Güvenlik Farkındalık Platformu ile düzenlenmiştir",
     filename: "phishing-awareness-sertifika.pdf",
     locale: "tr-TR",
+    pct: (n: number) => `%${n}`,
   },
   EN: {
-    heading: "Certificate",
-    sub: "This document certifies that",
-    desc: "has successfully completed the Phishing Awareness Training.",
-    score: (c: number, t: number, d: string) => `Quiz Score: ${c}/${t}   •   Completion Date: ${d}`,
+    heading: "CERTIFICATE OF COMPLETION",
+    certifies: "This is to certify that",
+    before: "has successfully completed the",
+    program: "Phishing Awareness Training",
+    after: "",
+    scoreLabel: "QUIZ SCORE",
+    dateLabel: "COMPLETION DATE",
+    idLabel: "CERTIFICATE NO",
+    signatureLabel: "Training Coordinator",
+    verified: "VERIFIED",
+    powered: "Issued via the Sentihex Security Awareness Platform",
     filename: "phishing-awareness-certificate.pdf",
-    locale: "en-US",
+    locale: "en-GB",
+    pct: (n: number) => `${n}%`,
   },
 } as const;
 
@@ -27,125 +50,271 @@ export function certificateFilename(lang: CertLang): string {
 
 type RGB = [number, number, number];
 
-function hexToRgb(hex?: string | null): RGB {
-  const fallback: RGB = [37, 99, 235]; // #2563eb
-  if (!hex) return fallback;
-  let h = hex.trim().replace("#", "");
-  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-  if (!/^[0-9a-fA-F]{6}$/.test(h)) return fallback;
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+function hex(h: string): RGB {
+  const v = h.replace("#", "");
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
 }
 
-// Bir rengi belirtilen oranda açar (0..1) — iç çerçeve ve süslemeler için
-function tint([r, g, b]: RGB, amount: number): RGB {
-  return [
-    Math.round(r + (255 - r) * amount),
-    Math.round(g + (255 - g) * amount),
-    Math.round(b + (255 - b) * amount),
-  ];
+function mix(a: RGB, b: RGB, t: number): RGB {
+  return [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as RGB;
+}
+
+const BLUE = hex(PALETTE.blue);
+const LIGHT_BLUE = hex(PALETTE.lightBlue);
+const LIGHT_BLUE_2 = hex(PALETTE.lightBlue2);
+const WARM_WHITE = hex(PALETTE.white);
+const BLACK = hex(PALETTE.black);
+const GRAY = hex(PALETTE.gray);
+const GREEN = hex(PALETTE.green);
+
+// ── Varlıklar (logolar + font) ───────────────────────────────────────────────
+// public/certificate/* ve src/assets/fonts/* sunucu fonksiyonuna next.config
+// (outputFileTracingIncludes) ile dahil edilir.
+
+const assetCache = new Map<string, string | null>();
+
+function readBase64(rel: string): string | null {
+  if (assetCache.has(rel)) return assetCache.get(rel)!;
+  let data: string | null = null;
+  try {
+    data = fs.readFileSync(path.join(process.cwd(), rel)).toString("base64");
+  } catch {
+    data = null;
+  }
+  assetCache.set(rel, data);
+  return data;
 }
 
 /**
- * Sunucu tarafında sertifika PDF'i üretir. Hem indirme route'u hem de
- * tamamlama e-postası eki bu fonksiyonu kullanır.
+ * Türkçe karakterler (ğ, ş, ı, İ...) için Poppins TTF gömülür. Font dosyası yoksa
+ * jsPDF'in yerleşik Helvetica'sına düşer (o durumda Türkçe karakterler bozulabilir).
  */
+function setupFonts(doc: jsPDF): { regular: string; bold: string } {
+  const regular = readBase64("src/assets/fonts/Poppins-Regular.ttf");
+  const semibold = readBase64("src/assets/fonts/Poppins-SemiBold.ttf");
+  if (!regular || !semibold) return { regular: "helvetica", bold: "helvetica" };
+  doc.addFileToVFS("Poppins-Regular.ttf", regular);
+  doc.addFont("Poppins-Regular.ttf", "Poppins", "normal");
+  doc.addFileToVFS("Poppins-SemiBold.ttf", semibold);
+  doc.addFont("Poppins-SemiBold.ttf", "Poppins", "bold");
+  return { regular: "Poppins", bold: "Poppins" };
+}
+
+/** Yatay gradyan şerit (Blue → Light Blue) — ince dikdörtgenlerle. */
+function gradientBar(doc: jsPDF, x: number, y: number, w: number, h: number) {
+  const steps = 60;
+  const sw = w / steps;
+  for (let i = 0; i < steps; i++) {
+    doc.setFillColor(...mix(BLUE, LIGHT_BLUE, i / (steps - 1)));
+    doc.rect(x + i * sw, y, sw + 0.2, h, "F");
+  }
+}
+
+/** Logodaki damla deseninden esinlenen nokta halkası. */
+function dotRing(doc: jsPDF, cx: number, cy: number, scale: number, color: RGB) {
+  doc.setFillColor(...color);
+  const rings = [
+    { radius: 46, count: 18, r: 3.6 },
+    { radius: 34, count: 14, r: 2.6 },
+    { radius: 23, count: 10, r: 1.7 },
+  ];
+  for (const ring of rings) {
+    for (let i = 0; i < ring.count; i++) {
+      const a = (i / ring.count) * Math.PI * 2 + (ring.radius % 7);
+      doc.circle(cx + Math.cos(a) * ring.radius * scale, cy + Math.sin(a) * ring.radius * scale, ring.r * scale, "F");
+    }
+  }
+}
+
 export function generateCertificatePdf(opts: {
   name: string;
   correct: number;
   total: number;
   completedAt: Date;
   lang: CertLang;
+  /** @deprecated Sertifika artık dil bazlı kurumsal marka kullanır */
   brandName?: string | null;
+  /** @deprecated */
   primaryColor?: string | null;
+  certNo?: string | null;
 }): Buffer {
   const ct = certText[opts.lang];
-  const company = opts.brandName?.trim();
-  const brand = company ? `${company}  •  Sentihex` : "Sentihex";
-  const accent = hexToRgb(opts.primaryColor);
-  const accentLight = tint(accent, 0.75);
+  const brand = CERT_BRANDS[opts.lang];
 
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
   doc.setProperties({
-    title: "Phishing Awareness Certificate",
-    author: brand,
+    title: opts.lang === "TR" ? "Phishing Farkındalık Sertifikası" : "Phishing Awareness Certificate",
+    author: brand.name,
     subject: "Security Awareness Training Completion",
   });
+  const font = setupFonts(doc);
   const W = 297;
   const H = 210;
 
-  // Arka plan
-  doc.setFillColor(248, 250, 252);
+  // Arka plan + kart
+  doc.setFillColor(...WARM_WHITE);
   doc.rect(0, 0, W, H, "F");
-
-  // Dış çerçeve (marka rengi)
-  doc.setDrawColor(...accent);
-  doc.setLineWidth(4);
-  doc.roundedRect(8, 8, W - 16, H - 16, 6, 6);
-
-  // İç çerçeve (açık ton)
-  doc.setDrawColor(...accentLight);
-  doc.setLineWidth(1);
-  doc.roundedRect(13, 13, W - 26, H - 26, 4, 4);
-
-  // Üst süsleme çizgisi
-  doc.setDrawColor(...accentLight);
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(...LIGHT_BLUE_2);
   doc.setLineWidth(0.3);
-  doc.line(30, 35, W - 30, 35);
+  doc.roundedRect(8, 8, W - 16, H - 16, 5, 5, "FD");
 
-  // Üst başlık
-  doc.setFont("helvetica", "bold");
+  // Dekor: damla noktaları (kart köşelerinde, açık mavi)
+  dotRing(doc, W - 24, 82, 0.34, mix(LIGHT_BLUE_2, [255, 255, 255], 0.45));
+  dotRing(doc, 26, H - 52, 0.3, mix(LIGHT_BLUE_2, [255, 255, 255], 0.55));
+
+  // Üst/alt marka şeritleri
+  gradientBar(doc, 8, 8, W - 16, 3);
+  gradientBar(doc, 8, H - 11, W - 16, 3);
+
+  // Logo
+  const logo = readBase64(`public${brand.logo}`);
+  const logoH = brand.orientation === "horizontal" ? 15 : 28;
+  const logoW = logoH * brand.logoAspect;
+  if (logo) doc.addImage(`data:image/png;base64,${logo}`, "PNG", 24, 20, logoW, logoH, undefined, "FAST");
+  else {
+    doc.setFont(font.bold, "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(...BLUE);
+    doc.text(brand.name, 24, 30);
+  }
+
+  // Sertifika no (sağ üst)
+  if (opts.certNo) {
+    doc.setFont(font.bold, "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.text(ct.idLabel, W - 24, 23, { align: "right" });
+    doc.setFont("courier", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...BLACK);
+    doc.text(opts.certNo, W - 24, 28, { align: "right" });
+  }
+
+  // Başlık
+  let y = 66;
+  doc.setFont(font.bold, "bold");
+  doc.setFontSize(12);
+  doc.setTextColor(...BLUE);
+  doc.text(ct.heading, W / 2, y, { align: "center" });
+
+  y += 11;
+  doc.setFont(font.regular, "normal");
   doc.setFontSize(11);
-  doc.setTextColor(148, 163, 184);
-  doc.text("PHISHING AWARENESS TRAINING", W / 2, 28, { align: "center" });
-
-  doc.setFontSize(38);
-  doc.setTextColor(15, 23, 42);
-  doc.text(ct.heading, W / 2, 58, { align: "center" });
-
-  doc.setDrawColor(...accentLight);
-  doc.line(30, 63, W - 30, 63);
-
-  // Ara metin
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(13);
-  doc.setTextColor(100, 116, 139);
-  doc.text(ct.sub, W / 2, 80, { align: "center" });
+  doc.setTextColor(...GRAY);
+  doc.text(ct.certifies, W / 2, y, { align: "center" });
 
   // İsim
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(30);
-  doc.setTextColor(...accent);
-  doc.text(opts.name, W / 2, 100, { align: "center" });
+  y += 15;
+  doc.setFont(font.bold, "bold");
+  doc.setFontSize(32);
+  doc.setTextColor(...BLACK);
+  doc.text(opts.name, W / 2, y, { align: "center" });
 
-  doc.setDrawColor(...accentLight);
-  doc.setLineWidth(0.5);
-  doc.line(80, 105, W - 80, 105);
+  // Gradyan alt çizgi
+  y += 6;
+  gradientBar(doc, W / 2 - 18, y, 36, 1.2);
 
-  // Açıklama
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(13);
-  doc.setTextColor(30, 41, 59);
-  doc.text(ct.desc, W / 2, 120, { align: "center" });
+  // Program adı (açık mavi hap) + çevresindeki cümle
+  y += 11;
+  doc.setFont(font.regular, "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(75, 71, 67);
+  if (ct.before) {
+    doc.text(ct.before, W / 2, y, { align: "center" });
+    y += 9;
+  }
+  doc.setFont(font.bold, "bold");
+  doc.setFontSize(12);
+  const pw = doc.getTextWidth(ct.program) + 12;
+  doc.setFillColor(233, 246, 250);
+  doc.roundedRect(W / 2 - pw / 2, y - 6, pw, 9, 4.5, 4.5, "F");
+  doc.setTextColor(15, 127, 166);
+  doc.text(ct.program, W / 2, y, { align: "center" });
+  if (ct.after) {
+    y += 9;
+    doc.setFont(font.regular, "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(75, 71, 67);
+    doc.text(ct.after, W / 2, y, { align: "center" });
+  }
 
-  // Puan + Tarih
+  // İstatistik kartları
   const dateStr = new Date(opts.completedAt).toLocaleDateString(ct.locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
-  doc.setFontSize(11);
-  doc.setTextColor(100, 116, 139);
-  doc.text(ct.score(opts.correct, opts.total, dateStr), W / 2, 135, { align: "center" });
+  const pct = Math.round((opts.correct / Math.max(opts.total, 1)) * 100);
+  const boxY = y + 14;
+  const boxW = 70;
+  const gap = 8;
+  const startX = W / 2 - boxW - gap / 2;
+  const boxes = [
+    { label: ct.scoreLabel, value: `${opts.correct}/${opts.total}  (${ct.pct(pct)})` },
+    { label: ct.dateLabel, value: dateStr },
+  ];
+  boxes.forEach((b, i) => {
+    const x = startX + i * (boxW + gap);
+    doc.setFillColor(...WARM_WHITE);
+    doc.setDrawColor(243, 233, 225);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(x, boxY, boxW, 20, 3.5, 3.5, "FD");
+    doc.setFont(font.bold, "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.text(b.label, x + boxW / 2, boxY + 7, { align: "center" });
+    doc.setFontSize(11.5);
+    doc.setTextColor(...(i === 0 ? GREEN : BLACK));
+    doc.text(b.value, x + boxW / 2, boxY + 15, { align: "center" });
+  });
 
-  // Alt süsleme çizgisi
-  doc.setDrawColor(...accentLight);
+  // Alt bilgi (sol) + imza ve mühür (sağ)
+  doc.setFont(font.regular, "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...GRAY);
+  doc.text(ct.powered, 24, H - 17);
+
+  const sigX = W - 104;
+  doc.setFont(font.bold, "bold");
+  doc.setFontSize(14);
+  doc.setTextColor(...BLUE);
+  doc.text(brand.name, sigX + 25, H - 29, { align: "center" });
+  doc.setDrawColor(...BLACK);
+  doc.setLineWidth(0.4);
+  doc.line(sigX, H - 27, sigX + 50, H - 27);
+  doc.setFont(font.regular, "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...GRAY);
+  doc.text(ct.signatureLabel, sigX + 25, H - 22.5, { align: "center" });
+
+  // Mühür
+  const sx = W - 33;
+  const sy = H - 32;
+  for (let r = 12; r > 0; r -= 0.6) {
+    doc.setFillColor(...mix(LIGHT_BLUE, BLUE, r / 12));
+    doc.circle(sx, sy, r, "F");
+  }
+  doc.setDrawColor(255, 255, 255);
   doc.setLineWidth(0.3);
-  doc.line(30, 160, W - 30, 160);
-
-  // Footer
-  doc.setFontSize(9);
-  doc.setTextColor(148, 163, 184);
-  doc.text(brand, W / 2, 170, { align: "center" });
+  doc.setLineDashPattern([0.8, 0.8], 0);
+  doc.circle(sx, sy, 10.5, "S");
+  doc.setLineDashPattern([], 0);
+  doc.setLineWidth(1.1);
+  doc.lines(
+    [
+      [2.8, 2.8],
+      [6, -6.2],
+    ],
+    sx - 4.6,
+    sy - 1.4,
+    [1, 1],
+    "S"
+  );
+  doc.setFont(font.bold, "bold");
+  doc.setFontSize(4.8);
+  doc.setTextColor(255, 255, 255);
+  doc.text(ct.verified, sx, sy + 6.5, { align: "center" });
 
   return Buffer.from(doc.output("arraybuffer"));
 }

@@ -15,6 +15,10 @@ import {
   ChevronRight,
   ChevronLeft,
   Mail,
+  ChevronDown,
+  CheckCircle2,
+  Circle,
+  PlayCircle,
 } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
 import { getT } from "@/lib/i18n";
@@ -22,14 +26,20 @@ import type { SessionPayload } from "@/lib/session";
 
 type MenuSection = "main" | "profile";
 
+/** Sol panelde "Eğitimlerim" altında listelenen eğitim. */
+export type NavTraining = { id: string; title: string; href: string; status: "not_started" | "in_progress" | "completed" };
+
 export default function AppShell({
   session,
+  trainings = [],
   children,
 }: {
   session: SessionPayload;
+  trainings?: NavTraining[];
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(true);
+  const [trainingsOpen, setTrainingsOpen] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
   const [section, setSection] = useState<MenuSection>("main");
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
@@ -190,18 +200,60 @@ export default function AppShell({
 
         {/* Nav */}
         <nav className="flex-1 space-y-1 px-3 py-2">
-          <Link
-            href="/trainings"
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-              ["/trainings", "/dashboard", "/video", "/quiz", "/certificate"].some((p) => pathname.startsWith(p))
-                ? "bg-blue-50 font-medium text-blue-700"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            } ${open ? "" : "justify-center"}`}
-            title={session.language === "EN" ? "My Trainings" : "Eğitimlerim"}
-          >
-            <GraduationCap className="h-5 w-5 flex-shrink-0" />
-            {open && (session.language === "EN" ? "My Trainings" : "Eğitimlerim")}
-          </Link>
+          {/* Eğitimlerim — tıklayınca altındaki eğitimler açılır/kapanır */}
+          {open ? (
+            <button
+              type="button"
+              onClick={() => setTrainingsOpen((v) => !v)}
+              aria-expanded={trainingsOpen}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                ["/trainings", "/dashboard", "/video", "/quiz", "/certificate"].some((p) => pathname.startsWith(p))
+                  ? "font-medium text-blue-700"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              <GraduationCap className="h-5 w-5 flex-shrink-0" />
+              <span className="flex-1 text-left">{session.language === "EN" ? "My Trainings" : "Eğitimlerim"}</span>
+              <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${trainingsOpen ? "" : "-rotate-90"}`} />
+            </button>
+          ) : (
+            <Link
+              href="/dashboard"
+              title={session.language === "EN" ? "My Trainings" : "Eğitimlerim"}
+              className="flex items-center justify-center rounded-xl px-3 py-2.5 text-slate-600 hover:bg-slate-100"
+            >
+              <GraduationCap className="h-5 w-5 flex-shrink-0" />
+            </Link>
+          )}
+          {open && trainingsOpen && (
+            <div className="ml-4 space-y-0.5 border-l border-slate-200 pl-2">
+              {trainings.map((tr) => {
+                const active =
+                  tr.href === "/dashboard"
+                    ? ["/dashboard", "/video", "/quiz", "/certificate"].some((p) => pathname.startsWith(p))
+                    : pathname === tr.href;
+                return (
+                  <Link
+                    key={tr.id}
+                    href={tr.href}
+                    title={tr.title}
+                    className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] transition-colors ${
+                      active ? "bg-blue-50 font-medium text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    }`}
+                  >
+                    {tr.status === "completed" ? (
+                      <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-green-500" />
+                    ) : tr.status === "in_progress" ? (
+                      <PlayCircle className="h-4 w-4 flex-shrink-0 text-blue-500" />
+                    ) : (
+                      <Circle className="h-4 w-4 flex-shrink-0 text-slate-300" />
+                    )}
+                    <span className="truncate">{tr.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
           <Link
             href="/settings"
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${

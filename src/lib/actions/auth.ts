@@ -61,7 +61,7 @@ export async function login(prevState: unknown, formData: FormData) {
     companyId: user.companyId ?? null,
     companyName: company?.name ?? null,
   });
-  redirect("/trainings");
+  redirect("/dashboard");
 }
 
 export async function logout() {

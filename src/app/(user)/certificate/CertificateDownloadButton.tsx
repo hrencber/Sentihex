@@ -78,7 +78,7 @@ export default function CertificateDownloadButton({
         gap: "8px",
         background: loading
           ? "linear-gradient(135deg, #6b7280, #9ca3af)"
-          : "linear-gradient(135deg, #2563eb, #7c3aed)",
+          : "linear-gradient(135deg, #19a5d3, #6ecbdc)",
         color: "#fff",
         border: "none",
         borderRadius: "14px",
@@ -86,7 +86,7 @@ export default function CertificateDownloadButton({
         fontSize: "14px",
         fontWeight: 600,
         cursor: loading ? "not-allowed" : "pointer",
-        boxShadow: loading ? "none" : "0 4px 18px rgba(124,58,237,0.45)",
+        boxShadow: loading ? "none" : "0 4px 18px rgba(25,165,211,0.45)",
         transition: "all 0.2s",
         fontFamily: "'Segoe UI', system-ui, sans-serif",
       }}
