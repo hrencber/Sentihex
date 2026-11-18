@@ -18,7 +18,8 @@ model Company {
   logoUrl             String? // e-posta ve sertifika markası için logo URL'si
   primaryColor        String               @default("#2563eb") // marka rengi (hex) — e-posta şablonlarında kullanılır
   emailFrom           String? // özel gönderen adı/adresi (örn. "Acme Güvenlik <noreply@acme.com>")
-  deadline            DateTime // şirkete özel eğitim son tarihi
+  deadline            DateTime? // ESKİ: şirket geneli son tarih — artık kullanılmıyor (son tarih eğitim bazlı: Training.dueDate)
+  language            String               @default("TR") // eğitim içerik dili: TR → Türkçe eğitimler, EN → İngilizce eğitimler
   createdAt           DateTime             @default(now())
   users               User[]
   simulationCampaigns SimulationCampaign[]
@@ -32,28 +33,33 @@ enum Role {
 }
 
 model User {
-  id               String              @id @default(cuid())
-  name             String
-  email            String              @unique
-  password         String
-  role             Role                @default(USER)
-  department       String?
-  position         String?
-  isActive         Boolean             @default(true)
-  language         String              @default("TR")
-  companyId        String?
-  company          Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  createdAt         DateTime           @default(now())
-  passwordChangedAt DateTime?
-  // İki adımlı doğrulama (TOTP — Google/Microsoft Authenticator). Herkes için zorunlu.
-  totpSecret        String?   // AES-256-GCM ile şifreli base32 secret (kurulum sırasında da burada tutulur)
-  totpEnabled       Boolean   @default(false) // kullanıcı QR'ı okutup ilk kodu doğruladı mı
-  totpEnabledAt     DateTime?
-  totpLastCounter   Int?      // son kabul edilen TOTP sayacı — aynı kodun tekrar kullanılmasını engeller
-  videoProgress     VideoProgress?
-  phishingAttempts  PhishingAttempt[]
-  simulationTargets SimulationTarget[]
-  passwordResetTokens PasswordResetToken[]
+  id                    String                  @id @default(cuid())
+  name                  String
+  email                 String                  @unique
+  password              String
+  role                  Role                    @default(USER)
+  department            String? // ESKİ serbest metin — artık departmentId'den ayna olarak yazılır (raporlar/exportlar için)
+  departmentId          String?
+  departmentRef         Department?             @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  position              String?
+  isActive              Boolean                 @default(true)
+  language              String                  @default("TR")
+  companyId             String?
+  company               Company?                @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  createdAt             DateTime                @default(now())
+  passwordChangedAt     DateTime?
+  // İki adımlı doğrulama (TOTP — Google/Microsoft Authenticator).
+  // FOUNDER/ADMIN için girişte zorunlu; USER için isteğe bağlı (Ayarlar'dan eklenir/yenilenir/kaldırılır).
+  totpSecret            String? // AES-256-GCM ile şifreli base32 secret (login'deki zorunlu kurulum sırasında da burada tutulur)
+  totpPendingSecret     String? // Ayarlar'dan ekleme/yenileme sırasında, yeni kod doğrulanana kadar bekleyen secret (şifreli)
+  totpEnabled           Boolean                 @default(false) // kullanıcı QR'ı okutup ilk kodu doğruladı mı
+  totpEnabledAt         DateTime?
+  totpLastCounter       Int? // son kabul edilen TOTP sayacı — aynı kodun tekrar kullanılmasını engeller
+  videoProgress         VideoProgress?
+  phishingAttempts      PhishingAttempt[]
+  simulationTargets     SimulationTarget[]
+  passwordResetTokens   PasswordResetToken[]
+  trainingVideoProgress TrainingVideoProgress[]
 
   @@index([companyId])
 }
@@ -82,18 +88,18 @@ model VideoProgress {
 }
 
 model PhishingAttempt {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   correct     Int
   total       Int
   passed      Boolean
-  answers     String   // JSON: {scenarioId: "PHISHING"|"LEGITIMATE"}
-  attemptNo   Int      @default(1)
+  answers     String // JSON: {scenarioId: "PHISHING"|"LEGITIMATE"}
+  attemptNo   Int       @default(1)
   startedAt   DateTime? // quiz'e başlama anı (raporlama için)
-  durationSec Int?      // quiz'i bitirme süresi (saniye)
-  tabSwitches Int      @default(0) // quiz sırasında sekme/pencere değiştirme sayısı
-  completedAt DateTime @default(now())
+  durationSec Int? // quiz'i bitirme süresi (saniye)
+  tabSwitches Int       @default(0) // quiz sırasında sekme/pencere değiştirme sayısı
+  completedAt DateTime  @default(now())
 
   @@index([userId])
   @@index([userId, completedAt])
@@ -112,19 +118,19 @@ model AuditLog {
 
 // Phishing simülasyon kampanyası (Gophish mantığı, gömülü)
 model SimulationCampaign {
-  id        String             @id @default(cuid())
-  companyId String
-  company   Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name      String
-  subject   String
-  bodyHtml  String // {{link}} yer tutucusu içerir; gönderirken token'lı URL ile değiştirilir
-  fromName  String? // gönderen override (yoksa şirketin emailFrom'u / SMTP_FROM)
-  useSystemSmtp Boolean         @default(false) // true → sistem SMTP'sinden (noreply@sentihex.com) gönderilir; false → şirkete özel SMTP
-  status    String             @default("draft") // draft | sent
-  createdBy String? // oluşturan admin e-postası
-  createdAt DateTime           @default(now())
-  sentAt    DateTime?
-  targets   SimulationTarget[]
+  id            String             @id @default(cuid())
+  companyId     String
+  company       Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  subject       String
+  bodyHtml      String // {{link}} yer tutucusu içerir; gönderirken token'lı URL ile değiştirilir
+  fromName      String? // gönderen override (yoksa şirketin emailFrom'u / SMTP_FROM)
+  useSystemSmtp Boolean            @default(false) // true → sistem SMTP'sinden (noreply@sentihex.com) gönderilir; false → şirkete özel SMTP
+  status        String             @default("draft") // draft | sent
+  createdBy     String? // oluşturan admin e-postası
+  createdAt     DateTime           @default(now())
+  sentAt        DateTime?
+  targets       SimulationTarget[]
 
   @@index([companyId])
 }
@@ -158,24 +164,100 @@ enum SmtpAuthMethod {
 }
 
 model CompanySmtp {
-  id              String   @id @default(cuid())
-  companyId       String   @unique
-  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id        String  @id @default(cuid())
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
-  smtpHost        String
-  smtpPort        Int      @default(587)
-  smtpUsername    String
-  smtpPassword    String   // AES-256-GCM encrypted
-  smtpEncryption  SmtpEncryption @default(TLS)
-  smtpAuthMethod  SmtpAuthMethod @default(PASSWORD)
-  smtpFromName    String?  // display name override
-  smtpFromEmail   String   // sender address
-  smtpEnabled     Boolean  @default(false)
-  smtpTestedAt    DateTime?
-  smtpTestResult  String?  // "ok" or error message
+  smtpHost       String
+  smtpPort       Int            @default(587)
+  smtpUsername   String
+  smtpPassword   String // AES-256-GCM encrypted
+  smtpEncryption SmtpEncryption @default(TLS)
+  smtpAuthMethod SmtpAuthMethod @default(PASSWORD)
+  smtpFromName   String? // display name override
+  smtpFromEmail  String // sender address
+  smtpEnabled    Boolean        @default(false)
+  smtpTestedAt   DateTime?
+  smtpTestResult String? // "ok" or error message
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([companyId])
+}
+
+// ── Eğitim portalı (departman bazlı video eğitimleri) ─────────────────────────
+
+// Sabit departman listesi (seed'lenir). Her departmanın TR ve EN adı vardır.
+// "general" (Genel) departmanındaki eğitimler TÜM çalışanlara görünür.
+model Department {
+  id        String               @id @default(cuid())
+  key       String               @unique // general, finance, collections, ...
+  nameTr    String
+  nameEn    String
+  isGeneral Boolean              @default(false)
+  sortOrder Int                  @default(0)
+  users     User[]
+  trainings TrainingDepartment[]
+}
+
+model Training {
+  id          String               @id @default(cuid())
+  title       String
+  description String?
+  language    String // TR | EN — şirketin diliyle eşleşen çalışanlara görünür
+  mandatory   Boolean              @default(true)
+  dueDate     DateTime?
+  published   Boolean              @default(false) // taslak eğitimler çalışanlara görünmez
+  createdBy   String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  departments TrainingDepartment[]
+  videos      TrainingVideo[]
+
+  @@index([language, published])
+}
+
+model TrainingDepartment {
+  trainingId   String
+  training     Training   @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@id([trainingId, departmentId])
+  @@index([departmentId])
+}
+
+model TrainingVideo {
+  id           String                  @id @default(cuid())
+  trainingId   String
+  training     Training                @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  title        String
+  blobPathname String // Vercel Blob (private) yolu
+  contentType  String
+  sizeBytes    Int
+  durationSec  Int?
+  sortOrder    Int                     @default(0)
+  createdAt    DateTime                @default(now())
+  progress     TrainingVideoProgress[]
+
+  @@index([trainingId])
+}
+
+model TrainingVideoProgress {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId     String
+  video       TrainingVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  positionSec Float         @default(0) // kaldığı yer (devam et)
+  maxSec      Float         @default(0) // izlediği en ileri nokta (ileri sarma engeli)
+  watchedPct  Float         @default(0)
+  completed   Boolean       @default(false)
+  startedAt   DateTime      @default(now())
+  completedAt DateTime?
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([userId, videoId])
+  @@index([videoId])
 }

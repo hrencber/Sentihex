@@ -7,11 +7,6 @@ import { assertFounder } from "@/lib/auth/authorization";
 
 type ActionResult = { error?: string; success?: boolean };
 
-function parseDeadline(value: string): Date {
-  // Seçilen günün sonuna ayarla (23:59:59) — son gün erkenden "geçti" görünmesin
-  return new Date(`${value}T23:59:59`);
-}
-
 export async function createCompany(prevState: unknown, formData: FormData): Promise<ActionResult> {
   const actor = await assertFounder();
 
@@ -19,16 +14,13 @@ export async function createCompany(prevState: unknown, formData: FormData): Pro
   const logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
   const primaryColor = (formData.get("primaryColor") as string)?.trim() || "#2563eb";
   const emailFrom = (formData.get("emailFrom") as string)?.trim() || null;
-  const deadlineRaw = (formData.get("deadline") as string)?.trim();
+  // Eğitim içerik dili (TR → Türkçe eğitimler, EN → İngilizce eğitimler)
+  const language = formData.get("language") === "EN" ? "EN" : "TR";
 
   if (!name) {
     return { error: "Şirket adı zorunludur." };
   }
-  if (!deadlineRaw) {
-    return { error: "Eğitim son tarihi zorunludur." };
-  }
-
-  const deadline = parseDeadline(deadlineRaw);
+  // Son tarih artık eğitim bazlı (Training.dueDate) — şirket genelinde son tarih yok
 
   const existing = await prisma.company.findUnique({ where: { name } });
   if (existing) {
@@ -36,7 +28,7 @@ export async function createCompany(prevState: unknown, formData: FormData): Pro
   }
 
   await prisma.company.create({
-    data: { name, logoUrl, primaryColor, emailFrom, deadline },
+    data: { name, logoUrl, primaryColor, emailFrom, language },
   });
 
   await logAuditAs(actor, "company.create", `Şirket oluşturuldu: ${name}`);
@@ -52,13 +44,11 @@ export async function updateCompany(prevState: unknown, formData: FormData): Pro
   const logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
   const primaryColor = (formData.get("primaryColor") as string)?.trim() || "#2563eb";
   const emailFrom = (formData.get("emailFrom") as string)?.trim() || null;
-  const deadlineRaw = (formData.get("deadline") as string)?.trim();
+  // Eğitim içerik dili (TR → Türkçe eğitimler, EN → İngilizce eğitimler)
+  const language = formData.get("language") === "EN" ? "EN" : "TR";
 
   if (!id) return { error: "Şirket bulunamadı." };
   if (!name) return { error: "Şirket adı zorunludur." };
-  if (!deadlineRaw) return { error: "Eğitim son tarihi zorunludur." };
-
-  const deadline = parseDeadline(deadlineRaw);
 
   // Aynı isimde başka bir şirket var mı?
   const clash = await prisma.company.findFirst({ where: { name, NOT: { id } } });
@@ -68,7 +58,7 @@ export async function updateCompany(prevState: unknown, formData: FormData): Pro
 
   await prisma.company.update({
     where: { id },
-    data: { name, logoUrl, primaryColor, emailFrom, deadline },
+    data: { name, logoUrl, primaryColor, emailFrom, language },
   });
 
   await logAuditAs(actor, "company.update", `Şirket güncellendi: ${name}`);

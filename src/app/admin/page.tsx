@@ -37,7 +37,7 @@ export default async function AdminOverviewPage({
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     companyId
       ? prisma.company.findUnique({ where: { id: companyId }, select: { name: true, deadline: true } })
-      : prisma.company.findFirst({ orderBy: { deadline: "asc" }, select: { name: true, deadline: true } }),
+      : prisma.company.findFirst({ where: { deadline: { not: null } }, orderBy: { deadline: "asc" }, select: { name: true, deadline: true } }),
   ]);
 
   const counts = { completed: 0, video_done: 0, failed: 0, in_progress: 0, not_started: 0 };

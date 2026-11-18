@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { resolveDepartmentFields } from "@/lib/departments";
 import bcrypt from "bcryptjs";
 import * as XLSX from "xlsx";
 import { sendWelcomeEmail } from "@/lib/emails";
@@ -60,7 +61,8 @@ export async function POST(req: NextRequest) {
           name: String(row.name),
           email: String(row.email),
           password: hashed,
-          department: row.department ? String(row.department) : null,
+          // Departman TR/EN adı veya anahtarıyla eşlenir (eşleşmezse metin olarak kalır)
+          ...(await resolveDepartmentFields(row.department ? String(row.department) : null)),
           language: normalizedLang,
           role: "USER",
           companyId,

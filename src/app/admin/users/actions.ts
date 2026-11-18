@@ -8,6 +8,7 @@ import { sendWelcomeEmail } from "@/lib/emails";
 import { isSmtpAvailable } from "@/lib/smtp";
 import { createAccountSetupToken } from "@/lib/setup-token";
 import { logAuditAs } from "@/lib/audit";
+import { resolveDepartmentFields } from "@/lib/departments";
 import { assertAdmin, assertFounder } from "@/lib/auth/authorization";
 import type { Role } from "@/generated/prisma/client";
 
@@ -107,12 +108,13 @@ export async function addUser(prevState: unknown, formData: FormData) {
   }
 
   const hashed = await bcrypt.hash(password, 10);
+  const deptFields = await resolveDepartmentFields(department);
   const created = await prisma.user.create({
     data: {
       name,
       email,
       password: hashed,
-      department: department || null,
+      ...deptFields,
       language,
       role,
       companyId,
@@ -274,7 +276,7 @@ export async function editUser(
   const updateData: Record<string, unknown> = {
     name,
     email,
-    department: department || null,
+    ...(await resolveDepartmentFields(department)),
     position: position || null,
     language,
     companyId,

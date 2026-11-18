@@ -191,16 +191,16 @@ export default function AppShell({
         {/* Nav */}
         <nav className="flex-1 space-y-1 px-3 py-2">
           <Link
-            href="/dashboard"
+            href="/trainings"
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-              pathname === "/dashboard"
+              ["/trainings", "/dashboard", "/video", "/quiz", "/certificate"].some((p) => pathname.startsWith(p))
                 ? "bg-blue-50 font-medium text-blue-700"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             } ${open ? "" : "justify-center"}`}
-            title={t.navTraining}
+            title={session.language === "EN" ? "My Trainings" : "Eğitimlerim"}
           >
             <GraduationCap className="h-5 w-5 flex-shrink-0" />
-            {open && t.navTraining}
+            {open && (session.language === "EN" ? "My Trainings" : "Eğitimlerim")}
           </Link>
           <Link
             href="/settings"

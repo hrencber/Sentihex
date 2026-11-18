@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getFreshSession } from "@/lib/current-user";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
+import TwoFactorSettings from "@/components/TwoFactorSettings";
+import { prisma } from "@/lib/prisma";
 import { setLanguage } from "@/lib/actions/language";
 import { getT, toLang } from "@/lib/i18n";
 import { Globe, KeyRound } from "lucide-react";
@@ -11,6 +13,11 @@ export default async function SettingsPage() {
 
   const t = getT(session.language);
   const lang = toLang(session.language);
+
+  const twoFactor = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { role: true, totpEnabled: true, totpEnabledAt: true },
+  });
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-10">
@@ -61,6 +68,16 @@ export default async function SettingsPage() {
           </div>
         </div>
       </div>
+
+      {/* İki adımlı doğrulama — çalışanlar için isteğe bağlı */}
+      {twoFactor && (
+        <TwoFactorSettings
+          enabled={twoFactor.totpEnabled}
+          enabledAt={twoFactor.totpEnabledAt?.toISOString() ?? null}
+          mandatory={twoFactor.role !== "USER"}
+          lang={lang}
+        />
+      )}
 
       {/* Şifre */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">

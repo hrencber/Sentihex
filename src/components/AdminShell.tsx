@@ -21,6 +21,8 @@ import {
   Mail,
   ChevronRight,
   ChevronLeft,
+  FolderOpen,
+  Layers,
 } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
 import { getT } from "@/lib/i18n";
@@ -45,11 +47,16 @@ function getVisibleNavItems(role: Role, t: ReturnType<typeof getT>) {
   return all.slice(0, 1).concat(all.slice(2, 3));
 }
 
+export type ShellDepartment = { key: string; nameTr: string; nameEn: string };
+
 export default function AdminShell({
   session,
+  departments = [],
   children,
 }: {
   session: SessionPayload;
+  /** Sol paneldeki "Departmanlar" modülleri (yalnızca FOUNDER için dolu gelir) */
+  departments?: ShellDepartment[];
   children: React.ReactNode;
 }) {
   const t = getT(session.language);
@@ -215,7 +222,7 @@ export default function AdminShell({
         )}
 
         {/* Nav */}
-        <nav className="flex-1 space-y-1 px-3 py-2">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {navItems.map((item) => {
             const active = isActive(item);
             return (
@@ -234,6 +241,45 @@ export default function AdminShell({
               </Link>
             );
           })}
+
+          {/* Departmanlar — her departman ayrı bir modül */}
+          {departments.length > 0 && (
+            <div className="pt-3">
+              {open ? (
+                <Link
+                  href="/admin/departments"
+                  className={`flex items-center gap-2 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                    pathname === "/admin/departments" ? "text-blue-700" : "text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  {session.language === "EN" ? "Departments" : "Departmanlar"}
+                </Link>
+              ) : (
+                <div className="mx-3 mb-1 border-t border-slate-200" />
+              )}
+              {departments.map((d) => {
+                const href = `/admin/departments/${d.key}`;
+                const active = pathname === href;
+                const label = session.language === "EN" ? d.nameEn : d.nameTr;
+                return (
+                  <Link
+                    key={d.key}
+                    href={href}
+                    title={label}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
+                      active
+                        ? "bg-blue-50 font-medium text-blue-700"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    } ${open ? "" : "justify-center"}`}
+                  >
+                    <FolderOpen className="h-4 w-4 flex-shrink-0" />
+                    {open && <span className="truncate">{label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         {/* Bottom: profile trigger */}

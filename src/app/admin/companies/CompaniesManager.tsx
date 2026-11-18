@@ -24,9 +24,8 @@ type Company = {
   logoUrl: string | null;
   primaryColor: string;
   emailFrom: string | null;
+  language: "TR" | "EN";
   userCount: number;
-  deadlineInput: string;
-  deadlineFormatted: string;
 };
 
 export default function CompaniesManager({
@@ -99,6 +98,12 @@ export default function CompaniesManager({
                         )}
                       </div>
                       <span className="text-sm font-medium text-slate-900">{c.name}</span>
+                      <span
+                        className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                        title={lang === "EN" ? "Training content language" : "Eğitim içerik dili"}
+                      >
+                        {c.language}
+                      </span>
                     </div>
                   </td>
                   <td className="px-5 py-3">
@@ -106,9 +111,6 @@ export default function CompaniesManager({
                       <Users className="h-3.5 w-3.5 text-slate-400" />
                       {c.userCount}
                     </span>
-                  </td>
-                  <td className="px-5 py-3 text-sm text-slate-600">
-                    {c.deadlineFormatted}
                   </td>
                   <td className="px-5 py-3">
                     <span
@@ -202,26 +204,34 @@ function CompanyForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2">
-          <Label className="text-slate-700">{t.adminCompanyColor}</Label>
-          <input
-            name="primaryColor"
-            type="color"
-            defaultValue={company?.primaryColor ?? "#2563eb"}
-            className="h-9 w-full cursor-pointer rounded-md border border-slate-300 bg-white p-1"
-          />
+      <div className="space-y-2">
+        <Label className="text-slate-700">{lang === "EN" ? "Training content language" : "Eğitim içerik dili"}</Label>
+        <div className="flex gap-2">
+          {(["TR", "EN"] as const).map((l) => (
+            <label
+              key={l}
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm has-checked:border-blue-600 has-checked:bg-blue-50 has-checked:text-blue-700"
+            >
+              <input type="radio" name="language" value={l} defaultChecked={(company?.language ?? "TR") === l} className="accent-blue-600" />
+              {l === "TR" ? "Türkçe (TR)" : "English (EN)"}
+            </label>
+          ))}
         </div>
-        <div className="space-y-2">
-          <Label className="text-slate-700">{t.adminCompanyDeadline}</Label>
-          <Input
-            name="deadline"
-            type="date"
-            defaultValue={company?.deadlineInput ?? ""}
-            className="bg-white border-slate-300 text-slate-900"
-            required
-          />
-        </div>
+        <p className="text-xs text-slate-400">
+          {lang === "EN"
+            ? "Employees of this company see the trainings in this language."
+            : "Bu şirketin çalışanları eğitimleri bu dilde görür."}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <Label className="text-slate-700">{t.adminCompanyColor}</Label>
+        <input
+          name="primaryColor"
+          type="color"
+          defaultValue={company?.primaryColor ?? "#2563eb"}
+          className="h-9 w-full cursor-pointer rounded-md border border-slate-300 bg-white p-1"
+        />
       </div>
 
       <div className="space-y-2">

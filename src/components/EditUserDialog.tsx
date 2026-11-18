@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import DepartmentSelect from "@/components/DepartmentSelect";
 import { Pencil, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { editUser } from "@/app/admin/users/actions";
@@ -153,11 +154,7 @@ export default function EditUserDialog({
           </div>
           <div className="space-y-2">
             <Label className="text-slate-700">{L.department}</Label>
-            <Input
-              name="department"
-              defaultValue={user.department || ""}
-              className="bg-white border-slate-300 text-slate-900"
-            />
+            <DepartmentSelect lang={lang} current={user.department} />
           </div>
           <div className="space-y-2">
             <Label className="text-slate-700">{L.position}</Label>

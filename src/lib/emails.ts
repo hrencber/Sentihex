@@ -13,7 +13,7 @@ type CompanyInfo = {
   logoUrl: string | null;
   primaryColor: string | null;
   emailFrom: string | null;
-  deadline: Date;
+  deadline: Date | null; // ESKİ şirket geneli son tarih — artık genelde null
 } | null;
 
 function companyToBranding(company: CompanyInfo): Branding {
@@ -43,7 +43,7 @@ export async function sendWelcomeEmail(opts: {
   const isEN = opts.language === "EN";
   const branding = companyToBranding(opts.company);
 
-  const deadline = opts.company ? new Date(opts.company.deadline) : null;
+  const deadline = opts.company?.deadline ? new Date(opts.company.deadline) : null;
   const deadlineStr = deadline ? deadlineFormatted(deadline, isEN ? "en" : "tr") : "—";
 
   const orgName = opts.company?.name?.trim();
@@ -81,7 +81,7 @@ export async function sendWelcomeEmail(opts: {
       <tr><td style="padding:14px 16px">
         <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.4px">${infoBoxLabel}</p>
         <p style="margin:0 0 4px;font-size:14px;color:#334155">${emailLabel}: <strong>${opts.email}</strong></p>
-        <p style="margin:0;font-size:14px;color:#334155">${deadlineLabel}: <strong>${deadlineStr}</strong></p>
+        ${deadline ? `<p style="margin:0;font-size:14px;color:#334155">${deadlineLabel}: <strong>${deadlineStr}</strong></p>` : ""}
       </td></tr>
     </table>`;
 

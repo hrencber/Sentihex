@@ -37,6 +37,7 @@ const PAGE_LABELS = {
     twoFactor: "2FA",
     twoFactorOn: "Aktif",
     twoFactorOff: "Henüz kurulmadı (ilk girişte kurulacak)",
+    twoFactorOffOptional: "Kapalı (çalışanlar için isteğe bağlı)",
     videoTitle: "Video İlerlemesi",
     watchedPct: "İzlenme oranı",
     completed: "Tamamlandı",
@@ -69,6 +70,7 @@ const PAGE_LABELS = {
     twoFactor: "2FA",
     twoFactorOn: "Active",
     twoFactorOff: "Not set up yet (will be set up on first sign-in)",
+    twoFactorOffOptional: "Off (optional for employees)",
     videoTitle: "Video Progress",
     watchedPct: "Watch percentage",
     completed: "Completed",
@@ -151,7 +153,9 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
       label: L.twoFactor,
       value: user.totpEnabled
         ? `${L.twoFactorOn}${user.totpEnabledAt ? ` (${new Date(user.totpEnabledAt).toLocaleDateString(L.locale)})` : ""}`
-        : L.twoFactorOff,
+        : user.role === "USER"
+          ? L.twoFactorOffOptional
+          : L.twoFactorOff,
     },
   ];
 

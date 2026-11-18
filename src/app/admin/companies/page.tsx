@@ -1,14 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getFreshSession } from "@/lib/current-user";
 import { getT } from "@/lib/i18n";
-import { deadlineFormatted, deadlineToInputValue } from "@/lib/config";
 import CompaniesManager from "./CompaniesManager";
 
 export default async function AdminCompaniesPage() {
   const session = await getFreshSession();
   const lang = session?.language === "EN" ? "EN" : "TR";
   const t = getT(lang);
-  const locale = lang === "EN" ? "en" : "tr";
 
   const companies = await prisma.company.findMany({
     orderBy: { createdAt: "desc" },
@@ -21,9 +19,8 @@ export default async function AdminCompaniesPage() {
     logoUrl: c.logoUrl,
     primaryColor: c.primaryColor,
     emailFrom: c.emailFrom,
+    language: (c.language === "EN" ? "EN" : "TR") as "TR" | "EN",
     userCount: c._count.users,
-    deadlineInput: deadlineToInputValue(new Date(c.deadline)),
-    deadlineFormatted: deadlineFormatted(new Date(c.deadline), locale),
   }));
 
   return (

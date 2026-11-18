@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { createPending2fa, deleteSession, getSession } from "@/lib/session";
+import { createPending2fa, createSession, deleteSession, getSession } from "@/lib/session";
 
 const loginErrors = {
   TR: {
@@ -37,12 +37,31 @@ export async function login(prevState: unknown, formData: FormData) {
     return { error: err.invalid };
   }
 
-  // Şifre doğru — oturum henüz AÇILMAZ. 2FA (authenticator) herkes için zorunlu:
-  // kurulu değilse /login/2fa QR kurulumunu, kuruluysa kod girişini gösterir.
-  // Tam oturum verifyTwoFactor() içinde açılır (lib/actions/two-factor.ts).
   await deleteSession();
-  await createPending2fa(user.id, lang);
-  redirect("/login/2fa");
+
+  // 2FA politikası:
+  // - FOUNDER/ADMIN: her zaman zorunlu (kurulu değilse /login/2fa'da QR kurulumu).
+  // - USER: isteğe bağlı — yalnızca Ayarlar'dan açtıysa kod istenir.
+  // 2FA gerekiyorsa oturum burada AÇILMAZ; verifyTwoFactor() açar (lib/actions/two-factor.ts).
+  const isAdmin = user.role === "FOUNDER" || user.role === "ADMIN";
+  if (isAdmin || user.totpEnabled) {
+    await createPending2fa(user.id, lang);
+    redirect("/login/2fa");
+  }
+
+  const company = user.companyId
+    ? await prisma.company.findUnique({ where: { id: user.companyId }, select: { name: true } })
+    : null;
+  await createSession({
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    language: user.language === "EN" ? "EN" : "TR",
+    companyId: user.companyId ?? null,
+    companyName: company?.name ?? null,
+  });
+  redirect("/trainings");
 }
 
 export async function logout() {
