@@ -9,6 +9,7 @@ import { getT, motivationalQuotes, toLang } from "@/lib/i18n";
 import { daysLeftFrom, deadlineFormatted } from "@/lib/config";
 import TrainingPlayer from "@/components/TrainingPlayer";
 import ConfettiEffect from "@/components/ConfettiEffect";
+import CertificateButton from "@/components/CertificateButton";
 
 /** Son 2 dakika içinde mi tamamlandı? (konfeti için) */
 function finishedRecently(d: Date | undefined): boolean {
@@ -102,7 +103,11 @@ export default async function TrainingDetailPage({
           <p className="text-sm italic text-blue-700">&quot;{quote}&quot;</p>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <CertificateButton
+            label={ui === "EN" ? "Download Certificate" : "Sertifikayı İndir"}
+            href={`/trainings/${training.id}/certificate`}
+          />
           <Link
             href={`/trainings/${training.id}?watch=1`}
             className="inline-flex items-center gap-2 rounded-full border border-blue-300 bg-white px-6 py-2.5 text-sm font-medium text-blue-700 transition-all hover:bg-blue-50 hover:shadow-md"

@@ -5,18 +5,13 @@ import { prisma } from "@/lib/prisma";
 import { isPassed } from "@/lib/quiz";
 import { scenarios } from "@/lib/scenarios-meta";
 import { generateCertificatePdf, certificateFilename } from "@/lib/certificate";
+import { getPhishingCertificate } from "@/lib/certificate-data";
 import { isSmtpAvailable } from "@/lib/smtp";
 import { renderBrandedEmail, sendMail, APP_URL, type Branding } from "@/lib/mail";
 
 // Quiz başarıyla geçildiğinde tebrik e-postasını sertifika PDF'i ekiyle gönderir.
 // Yanıttan sonra (after) çalışır; başarısız olursa kullanıcı akışını etkilemez.
-async function sendCompletionEmail(
-  userId: string,
-  correct: number,
-  total: number,
-  completedAt: Date,
-  certNo: string
-) {
+async function sendCompletionEmail(userId: string, correct: number, total: number) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -30,7 +25,6 @@ async function sendCompletionEmail(
   if (!(await isSmtpAvailable(user.company?.id))) return;
 
   const isEN = user.language === "EN";
-  const lang: "TR" | "EN" = isEN ? "EN" : "TR";
   const branding: Branding = {
     companyName: user.company?.name ?? null,
     logoUrl: user.company?.logoUrl ?? null,
@@ -39,16 +33,10 @@ async function sendCompletionEmail(
     companyId: user.company?.id ?? null,
   };
 
-  const pdf = generateCertificatePdf({
-    name: user.name,
-    correct,
-    total,
-    completedAt,
-    lang,
-    brandName: user.company?.name ?? null,
-    primaryColor: user.company?.primaryColor ?? null,
-    certNo,
-  });
+  // Sertifika dili/markası şirkete göre (Waternet → TR, Purunity → EN)
+  const cert = await getPhishingCertificate(userId);
+  if (!cert) return;
+  const pdf = generateCertificatePdf(cert);
 
   const subject = isEN
     ? "Congratulations — Phishing Awareness Training completed"
@@ -84,7 +72,7 @@ async function sendCompletionEmail(
     autoSubmittedHeader: "auto-generated",
     forceSystemSmtp: true,
     attachments: [
-      { filename: certificateFilename(lang), content: pdf, contentType: "application/pdf" },
+      { filename: certificateFilename(cert), content: pdf, contentType: "application/pdf" },
     ],
   });
 }
@@ -149,7 +137,7 @@ export async function POST(req: NextRequest) {
   });
   const attemptNo = (lastAttempt?.attemptNo ?? 0) + 1;
 
-  const attempt = await prisma.phishingAttempt.create({
+  await prisma.phishingAttempt.create({
     data: {
       userId: session.userId,
       correct,
@@ -174,11 +162,9 @@ export async function POST(req: NextRequest) {
   // Geçtiyse tebrik e-postasını sertifika ekiyle yanıttan sonra gönder
   if (passed) {
     const userId = session.userId;
-    const completedAt = new Date(attempt.completedAt);
-    const certNo = attempt.id.slice(0, 16).toUpperCase();
     after(async () => {
       try {
-        await sendCompletionEmail(userId, correct, total, completedAt, certNo);
+        await sendCompletionEmail(userId, correct, total);
       } catch (e) {
         console.error("Tamamlama e-postası gönderilemedi:", e);
       }

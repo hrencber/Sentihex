@@ -2,50 +2,42 @@ import fs from "node:fs";
 import path from "node:path";
 import { jsPDF } from "jspdf";
 import { CERT_BRANDS, PALETTE } from "@/lib/certificate-brand";
+import type { CertificateData } from "@/lib/certificate-data";
 
 // Sunucu tarafı sertifika PDF'i (indirme route'u + tamamlama e-postası eki).
 // Tasarım, ekrandaki /certificate sayfasıyla aynı Waternet/Purunity kimliğini izler:
 // TR → Waternet logosu, EN → Purunity logosu; kurumsal mavi gradyan, sıcak beyaz kartlar.
-
-export type CertLang = "TR" | "EN";
+// Dil ve içerik lib/certificate-data.ts'te şirkete ve eğitime göre belirlenir.
 
 const certText = {
   TR: {
     heading: "TAMAMLAMA SERTİFİKASI",
     certifies: "Bu belge,",
     before: "",
-    program: "Phishing Farkındalık (Kimlik Avı) Eğitimi",
     after: "programını başarıyla tamamladığını onaylar.",
-    scoreLabel: "QUIZ PUANI",
     dateLabel: "TAMAMLANMA TARİHİ",
     idLabel: "SERTİFİKA NO",
     signatureLabel: "Eğitim Koordinatörü",
     verified: "DOĞRULANDI",
     powered: "Sentihex Güvenlik Farkındalık Platformu ile düzenlenmiştir",
-    filename: "phishing-awareness-sertifika.pdf",
     locale: "tr-TR",
-    pct: (n: number) => `%${n}`,
   },
   EN: {
     heading: "CERTIFICATE OF COMPLETION",
     certifies: "This is to certify that",
-    before: "has successfully completed the",
-    program: "Phishing Awareness Training",
+    before: "has successfully completed",
     after: "",
-    scoreLabel: "QUIZ SCORE",
     dateLabel: "COMPLETION DATE",
     idLabel: "CERTIFICATE NO",
     signatureLabel: "Training Coordinator",
     verified: "VERIFIED",
     powered: "Issued via the Sentihex Security Awareness Platform",
-    filename: "phishing-awareness-certificate.pdf",
     locale: "en-GB",
-    pct: (n: number) => `${n}%`,
   },
 } as const;
 
-export function certificateFilename(lang: CertLang): string {
-  return certText[lang].filename;
+export function certificateFilename(data: Pick<CertificateData, "fileBase">): string {
+  return `${data.fileBase}.pdf`;
 }
 
 type RGB = [number, number, number];
@@ -126,24 +118,13 @@ function dotRing(doc: jsPDF, cx: number, cy: number, scale: number, color: RGB) 
   }
 }
 
-export function generateCertificatePdf(opts: {
-  name: string;
-  correct: number;
-  total: number;
-  completedAt: Date;
-  lang: CertLang;
-  /** @deprecated Sertifika artık dil bazlı kurumsal marka kullanır */
-  brandName?: string | null;
-  /** @deprecated */
-  primaryColor?: string | null;
-  certNo?: string | null;
-}): Buffer {
+export function generateCertificatePdf(opts: CertificateData): Buffer {
   const ct = certText[opts.lang];
   const brand = CERT_BRANDS[opts.lang];
 
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
   doc.setProperties({
-    title: opts.lang === "TR" ? "Phishing Farkındalık Sertifikası" : "Phishing Awareness Certificate",
+    title: `${opts.programTitle} — ${opts.lang === "TR" ? "Sertifika" : "Certificate"}`,
     author: brand.name,
     subject: "Security Awareness Training Completion",
   });
@@ -224,13 +205,20 @@ export function generateCertificatePdf(opts: {
     doc.text(ct.before, W / 2, y, { align: "center" });
     y += 9;
   }
+  // Eğitim adı — uzun başlıklar küçültülür / en fazla iki satıra bölünür
   doc.setFont(font.bold, "bold");
-  doc.setFontSize(12);
-  const pw = doc.getTextWidth(ct.program) + 12;
+  let titleSize = 13;
+  doc.setFontSize(titleSize);
+  while (doc.getTextWidth(opts.programTitle) > 200 && titleSize > 10) doc.setFontSize(--titleSize);
+  const lines: string[] = doc.splitTextToSize(opts.programTitle, 200).slice(0, 2);
+  const lineH = titleSize * 0.45;
+  const pw = Math.max(...lines.map((l) => doc.getTextWidth(l))) + 14;
+  const ph = lines.length * lineH + 4;
   doc.setFillColor(233, 246, 250);
-  doc.roundedRect(W / 2 - pw / 2, y - 6, pw, 9, 4.5, 4.5, "F");
+  doc.roundedRect(W / 2 - pw / 2, y - lineH - 0.5, pw, ph, 4.5, 4.5, "F");
   doc.setTextColor(15, 127, 166);
-  doc.text(ct.program, W / 2, y, { align: "center" });
+  lines.forEach((l, i) => doc.text(l, W / 2, y + i * lineH, { align: "center" }));
+  y += (lines.length - 1) * lineH;
   if (ct.after) {
     y += 9;
     doc.setFont(font.regular, "normal");
@@ -245,13 +233,15 @@ export function generateCertificatePdf(opts: {
     month: "long",
     year: "numeric",
   });
-  const pct = Math.round((opts.correct / Math.max(opts.total, 1)) * 100);
   const boxY = y + 14;
   const boxW = 70;
   const gap = 8;
   const startX = W / 2 - boxW - gap / 2;
   const boxes = [
-    { label: ct.scoreLabel, value: `${opts.correct}/${opts.total}  (${ct.pct(pct)})` },
+    {
+      label: opts.highlight.label.toLocaleUpperCase(ct.locale),
+      value: opts.highlight.sub ? `${opts.highlight.value}  (${opts.highlight.sub})` : opts.highlight.value,
+    },
     { label: ct.dateLabel, value: dateStr },
   ];
   boxes.forEach((b, i) => {
