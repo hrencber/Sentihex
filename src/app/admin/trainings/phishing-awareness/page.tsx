@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BarChart3, ShieldAlert } from "lucide-react";
 import { requireFounder } from "@/lib/auth/authorization";
 import { getPhishingSettings, phishingVideoSrc } from "@/lib/builtin-training";
-import { EDITABLE_FIELDS, getQuizSettings } from "@/lib/phishing-quiz";
-import { scenarios as BASE } from "@/lib/scenarios-meta";
+import { buildScenarioEditItems, getQuizSettings } from "@/lib/phishing-quiz";
 import { PhishingSettingsForm, PhishingVideoSlot, QuizScenarioEditor, type ScenarioEditData } from "./PhishingEditors";
 
 // Admin > Eğitimler > Phishing Awareness (yerleşik eğitim): video, son tarih,
@@ -18,22 +17,7 @@ export default async function PhishingTrainingAdminPage() {
     phishingVideoSrc("TR"),
     phishingVideoSrc("EN"),
   ]);
-  const disabled = new Set(quiz.config.disabled ?? []);
-
-  const items: ScenarioEditData[] = quiz.all.map((s) => {
-    const base = BASE.find((b) => b.id === s.id)!;
-    const pick = (x: typeof s) =>
-      Object.fromEntries(EDITABLE_FIELDS.map((f) => [f, { TR: x[f].TR, EN: x[f].EN }])) as ScenarioEditData["current"];
-    return {
-      id: s.id,
-      kind: s.kind,
-      correctAnswer: s.correctAnswer,
-      enabled: !disabled.has(s.id),
-      customized: !!quiz.config.overrides?.[s.id],
-      current: pick(s),
-      base: pick(base),
-    };
-  });
+  const items: ScenarioEditData[] = buildScenarioEditItems(quiz);
 
   const L =
     ui === "EN"

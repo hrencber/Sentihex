@@ -6,7 +6,7 @@ import { ArrowLeft, Send, Eye, MousePointerClick, KeyRound, Users } from "lucide
 
 const T = {
   TR: {
-    back: "Simülasyonlara Dön",
+    back: "Phishing Simülasyonuna Dön",
     targets: "Hedef",
     sent: "Gönderildi",
     opened: "Açıldı",
@@ -18,7 +18,7 @@ const T = {
     dash: "—",
   },
   EN: {
-    back: "Back to Simulations",
+    back: "Back to Phishing Simulation",
     targets: "Targets",
     sent: "Sent",
     opened: "Opened",
@@ -74,7 +74,7 @@ export default async function SimDetailPage({ params }: { params: Promise<{ id: 
   return (
     <div className="p-8">
       <Link
-        href="/admin/simulations"
+        href="/admin/simulations/phishing"
         className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800"
       >
         <ArrowLeft className="h-4 w-4" />

@@ -1,5 +1,6 @@
 import { type Answer } from "@/lib/scenarios-meta";
-import { getQuizSettings } from "@/lib/phishing-quiz";
+import { buildScenarioEditItems, getQuizSettings } from "@/lib/phishing-quiz";
+import { QuizScenarioEditor } from "@/app/admin/trainings/phishing-awareness/PhishingEditors";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
@@ -73,6 +74,19 @@ export default async function AdminPhishingQuizPage() {
       </div>
 
       <AiScenarioGenerator lang={isEN ? "EN" : "TR"} />
+
+      {/* Senaryo düzenleme — Eğitimler > Phishing Awareness ile aynı ayarlar (yalnızca kurucu) */}
+      {session.role === "FOUNDER" && (
+        <section className="mb-8">
+          <h2 className="text-sm font-semibold text-slate-900">{isEN ? "Edit scenarios" : "Senaryoları düzenle"}</h2>
+          <p className="mb-3 text-xs text-slate-500">
+            {isEN
+              ? `${quiz.active.length} of ${quiz.all.length} scenarios are asked. Open a scenario to edit its texts or turn it off.`
+              : `${quiz.all.length} senaryodan ${quiz.active.length} tanesi soruluyor. Metinlerini düzenlemek ya da kapatmak için bir senaryoyu açın.`}
+          </p>
+          <QuizScenarioEditor ui={isEN ? "EN" : "TR"} items={buildScenarioEditItems(quiz)} />
+        </section>
+      )}
 
       <div className="grid gap-3 lg:grid-cols-2">
         {scenarios.map((s, idx) => {

@@ -2,16 +2,17 @@ import { prisma } from "@/lib/prisma";
 
 // Admin tarafı eğitim istatistikleri: bir eğitimi kimlerin görmesi gerektiği ve
 // kaçının tamamladığı. Görme kuralı kullanıcı tarafıyla aynıdır:
-// şirket dili = eğitim dili VE (eğitim Genel'deyse herkes, değilse departmanı eşleşenler).
+// eğitim şirketin dilinde sunuluyor (TR / EN / BOTH) VE (Genel'deyse herkes, değilse departmanı
+// eşleşenler). Tamamlama: çalışanın dilindeki tüm videolar izlenmiş.
 
 export type TrainingStats = { assigned: number; completed: number; inProgress: number };
 
 type TrainingForStats = {
   id: string;
-  language: string;
+  language: string; // "TR" | "EN" | "BOTH"
   departmentIds: string[];
   includesGeneral: boolean;
-  videoIds: string[];
+  videos: { id: string; language: string }[];
 };
 
 /** Çalışanlar (USER, aktif) — eğitim atama hedefi. */
@@ -34,9 +35,11 @@ export async function statsForTrainings(trainings: TrainingForStats[]): Promise<
   if (trainings.length === 0) return out;
 
   const byLang = new Map<string, Awaited<ReturnType<typeof employeesFor>>>();
-  for (const lang of new Set(trainings.map((t) => t.language))) byLang.set(lang, await employeesFor(lang));
+  for (const lang of ["TR", "EN"]) {
+    if (trainings.some((t) => t.language === lang || t.language === "BOTH")) byLang.set(lang, await employeesFor(lang));
+  }
 
-  const allVideoIds = trainings.flatMap((t) => t.videoIds);
+  const allVideoIds = trainings.flatMap((t) => t.videos.map((v) => v.id));
   const progress = allVideoIds.length
     ? await prisma.trainingVideoProgress.findMany({
         where: { videoId: { in: allVideoIds } },
@@ -51,18 +54,24 @@ export async function statsForTrainings(trainings: TrainingForStats[]): Promise<
   }
 
   for (const t of trainings) {
-    const users = (byLang.get(t.language) ?? []).filter(
-      (u) => t.includesGeneral || (u.departmentId && t.departmentIds.includes(u.departmentId))
-    );
+    const langs = t.language === "BOTH" ? ["TR", "EN"] : [t.language];
+    let assigned = 0;
     let completed = 0;
     let inProgress = 0;
-    for (const u of users) {
-      const um = map.get(u.id);
-      const done = t.videoIds.length > 0 && t.videoIds.every((v) => um?.get(v) === true);
-      if (done) completed++;
-      else if (t.videoIds.some((v) => um?.has(v))) inProgress++;
+    for (const lang of langs) {
+      const ids = t.videos.filter((v) => v.language === lang).map((v) => v.id);
+      const users = (byLang.get(lang) ?? []).filter(
+        (u) => t.includesGeneral || (u.departmentId && t.departmentIds.includes(u.departmentId))
+      );
+      assigned += users.length;
+      for (const u of users) {
+        const um = map.get(u.id);
+        const done = ids.length > 0 && ids.every((v) => um?.get(v) === true);
+        if (done) completed++;
+        else if (ids.some((v) => um?.has(v))) inProgress++;
+      }
     }
-    out.set(t.id, { assigned: users.length, completed, inProgress });
+    out.set(t.id, { assigned, completed, inProgress });
   }
   return out;
 }

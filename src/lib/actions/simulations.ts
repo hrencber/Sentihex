@@ -68,7 +68,7 @@ export async function createSimCampaign(prevState: unknown, formData: FormData):
     "sim.create",
     `Simülasyon: "${name}" (${company.name}, ${employees.length} hedef)`
   );
-  revalidatePath("/admin/simulations");
+  revalidatePath("/admin/simulations", "layout");
   return { success: true };
 }
 
@@ -158,7 +158,7 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
 
   // Hiç gönderilemediyse kampanyayı "sent" işaretleme — taslakta kalsın
   if (sent === 0) {
-    revalidatePath("/admin/simulations");
+    revalidatePath("/admin/simulations", "layout");
     return {
       error: `Hiçbir mail gönderilemedi (${errors.length} hata). İlk hata kontrol edilmeli — genelde gönderen adresi SMTP kutusuna ait değildir.`,
     };
@@ -174,7 +174,7 @@ export async function sendSimCampaign(campaignId: string): Promise<ActionResult>
     "sim.send",
     `Simülasyon gönderildi: "${campaign.name}" (${sent}/${camp.targets.length}${errors.length ? `, ${errors.length} hata` : ""})`
   );
-  revalidatePath("/admin/simulations");
+  revalidatePath("/admin/simulations", "layout");
   return {
     success: true,
     sent,
@@ -193,6 +193,6 @@ export async function deleteSimCampaign(campaignId: string): Promise<ActionResul
   await prisma.simulationCampaign.delete({ where: { id: campaignId } });
 
   await logAuditAs(actor, "sim.delete", `Simülasyon silindi: ${campaign?.name ?? campaignId}`);
-  revalidatePath("/admin/simulations");
+  revalidatePath("/admin/simulations", "layout");
   return { success: true };
 }

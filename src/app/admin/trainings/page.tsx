@@ -4,7 +4,7 @@ import { requireFounder } from "@/lib/auth/authorization";
 import { prisma } from "@/lib/prisma";
 import { departmentName, listDepartments } from "@/lib/departments";
 import { statsForTrainings } from "@/lib/training-admin";
-import { formatMinutes } from "@/lib/trainings";
+import { formatMinutes, trainingText } from "@/lib/trainings";
 
 // Admin > Eğitimler: tüm video eğitimlerin listesi; buradan eklenir ve düzenlenir.
 export default async function AdminTrainingsPage({
@@ -55,13 +55,13 @@ export default async function AdminTrainingsPage({
 
   const trainings = await prisma.training.findMany({
     where: {
-      ...(langFilter ? { language: langFilter } : {}),
+      ...(langFilter ? { language: { in: [langFilter, "BOTH"] } } : {}),
       ...(deptFilter ? { departments: { some: { departmentId: deptFilter.id } } } : {}),
     },
     orderBy: { createdAt: "desc" },
     include: {
       departments: { select: { departmentId: true, department: true } },
-      videos: { select: { id: true, durationSec: true } },
+      videos: { select: { id: true, durationSec: true, language: true } },
     },
   });
   const stats = await statsForTrainings(
@@ -70,7 +70,7 @@ export default async function AdminTrainingsPage({
       language: t.language,
       departmentIds: t.departments.map((d) => d.departmentId),
       includesGeneral: t.departments.some((d) => d.department.isGeneral),
-      videoIds: t.videos.map((v) => v.id),
+      videos: t.videos.map((v) => ({ id: v.id, language: v.language })),
     }))
   );
 
@@ -175,7 +175,15 @@ export default async function AdminTrainingsPage({
         <div className="space-y-3">
           {trainings.map((t) => {
             const s = stats.get(t.id);
-            const totalSec = t.videos.reduce((a, v) => a + (v.durationSec ?? 0), 0);
+            // İki dilli eğitimde süre: dillerden birinin (en uzun) toplamı; video sayısı dil bazında
+            const byLang = (l: string) => t.videos.filter((v) => v.language === l);
+            const totalSec = Math.max(
+              ...["TR", "EN"].map((l) => byLang(l).reduce((a, v) => a + (v.durationSec ?? 0), 0))
+            );
+            const videoLabel =
+              t.language === "BOTH"
+                ? `TR ${byLang("TR").length} · EN ${byLang("EN").length} video`
+                : L.videos(t.videos.length);
             const pct = s && s.assigned > 0 ? Math.round((s.completed / s.assigned) * 100) : 0;
             return (
               <Link
@@ -189,9 +197,9 @@ export default async function AdminTrainingsPage({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold text-slate-900">{t.title}</p>
+                      <p className="font-semibold text-slate-900">{trainingText(t, ui).title}</p>
                       <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        {t.language}
+                        {t.language === "BOTH" ? "TR · EN" : t.language}
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -214,7 +222,7 @@ export default async function AdminTrainingsPage({
                     <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1">
                         <PlayCircle className="h-3.5 w-3.5" />
-                        {L.videos(t.videos.length)}
+                        {videoLabel}
                       </span>
                       {totalSec > 0 && (
                         <span className="inline-flex items-center gap-1">

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getUserStatus } from "@/lib/user-status";
 import { getPhishingSettings } from "@/lib/builtin-training";
+import { trainingText } from "@/lib/trainings";
 
 // Admin Genel Bakış: eğitim portalı istatistikleri (isteğe bağlı şirket filtresi).
 // Atama kuralı kullanıcı tarafıyla aynı: Phishing Awareness herkese; video eğitimleri
@@ -27,7 +28,7 @@ export type DepartmentRow = {
   completed: number;
 };
 
-export async function getTrainingOverview(companyId: string | null) {
+export async function getTrainingOverview(companyId: string | null, ui: string = "TR") {
   const now = new Date();
   const [employees, trainings, departments, phishing] = await Promise.all([
     prisma.user.findMany({
@@ -45,7 +46,7 @@ export async function getTrainingOverview(companyId: string | null) {
       orderBy: { createdAt: "desc" },
       include: {
         departments: { select: { departmentId: true, department: { select: { isGeneral: true } } } },
-        videos: { select: { id: true } },
+        videos: { select: { id: true, language: true } },
       },
     }),
     prisma.department.findMany({ where: { isGeneral: false }, orderBy: { sortOrder: "asc" } }),
@@ -109,9 +110,9 @@ export async function getTrainingOverview(companyId: string | null) {
     const late = !!t.dueDate && t.dueDate < now;
     const row: TrainingRow = {
       id: t.id,
-      title: t.title,
+      title: trainingText(t, ui).title,
       builtIn: false,
-      language: t.language,
+      language: t.language === "BOTH" ? "TR · EN" : t.language,
       assigned: 0,
       completed: 0,
       inProgress: 0,
@@ -120,13 +121,15 @@ export async function getTrainingOverview(companyId: string | null) {
     };
     for (const e of employees) {
       const lang = e.company?.language === "EN" ? "EN" : "TR";
-      if (lang !== t.language) continue;
+      // Eğitim çalışanın (şirketinin) dilinde sunuluyor mu? Tamamlama o dildeki videolara göre.
+      if (t.language !== "BOTH" && t.language !== lang) continue;
       if (!general && !(e.departmentId && deptIds.includes(e.departmentId))) continue;
+      const vids = t.videos.filter((v) => v.language === lang);
       const um = prog.get(e.id);
-      const done = t.videos.length > 0 && t.videos.every((v) => um?.get(v.id) === true);
+      const done = vids.length > 0 && vids.every((v) => um?.get(v.id) === true);
       row.assigned++;
       if (done) row.completed++;
-      else if (t.videos.some((v) => um?.has(v.id))) row.inProgress++;
+      else if (vids.some((v) => um?.has(v.id))) row.inProgress++;
       if (!done && late) row.overdue++;
       bump(e.id, done, late);
     }

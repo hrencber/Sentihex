@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { Eye, FileWarning, KeyRound, Mail, MousePointerClick, Send, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, Eye, FileWarning, KeyRound, Mail, MousePointerClick, Send, ShieldAlert, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
 import { getUserStatus } from "@/lib/user-status";
 import { computeRiskScore } from "@/lib/risk";
 import CompanyFilterSelect from "../../CompanyFilterSelect";
+import SimulationsManager from "../SimulationsManager";
 
-// Simülasyonlar > Genel bakış: phishing testlerinin sonuçları ve çalışan risk skoru.
-// Sağ üstteki şirket filtresi tüm verileri o şirkete daraltır.
-export default async function SimulationsOverviewPage({
+// Simülasyonlar > Phishing Simulation: sonuçlar, çalışan risk skoru ve testlerin
+// yönetimi (oluştur / gönder / sil). Sağ üstteki şirket filtresi tüm sayfayı daraltır.
+export default async function PhishingSimulationPage({
   searchParams,
 }: {
   searchParams: Promise<{ company?: string }>;
@@ -19,7 +20,7 @@ export default async function SimulationsOverviewPage({
   const ui = session.language === "EN" ? "EN" : "TR";
   const companyId = company || null;
 
-  const [companies, users, campaigns] = await Promise.all([
+  const [companies, users, campaigns, allCampaigns] = await Promise.all([
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.user.findMany({
       where: { role: "USER", isActive: true, ...(companyId ? { companyId } : {}) },
@@ -41,7 +42,27 @@ export default async function SimulationsOverviewPage({
         targets: { select: { userId: true, sentAt: true, openedAt: true, clickedAt: true, submittedAt: true } },
       },
     }),
+    // Yönetim listesi: taslaklar dahil tüm testler
+    prisma.simulationCampaign.findMany({
+      where: companyId ? { companyId } : {},
+      orderBy: { createdAt: "desc" },
+      include: {
+        company: { select: { name: true } },
+        targets: { select: { sentAt: true, openedAt: true, clickedAt: true, submittedAt: true } },
+      },
+    }),
   ]);
+  const managerRows = allCampaigns.map((c) => ({
+    id: c.id,
+    name: c.name,
+    companyName: c.company.name,
+    status: c.status,
+    total: c.targets.length,
+    sent: c.targets.filter((x) => x.sentAt).length,
+    opened: c.targets.filter((x) => x.openedAt).length,
+    clicked: c.targets.filter((x) => x.clickedAt).length,
+    submitted: c.targets.filter((x) => x.submittedAt).length,
+  }));
 
   // ── Risk skoru (Phishing Awareness eğitimi tamamlama durumuna göre) ──
   const riskDist = { low: 0, medium: 0, high: 0 };
@@ -73,8 +94,10 @@ export default async function SimulationsOverviewPage({
   const L =
     ui === "EN"
       ? {
-          title: "Simulations",
-          sub: "Phishing test results and employee risk overview",
+          title: "Phishing Simulation",
+          sub: "Send real phishing emails, track opened, clicked and submitted, and see employee risk.",
+          back: "Simulations",
+          listTitle: "Simulations",
           targets: "Targets",
           sentCard: "Sent",
           openedCard: "Opened",
@@ -100,8 +123,10 @@ export default async function SimulationsOverviewPage({
           of: "of sent",
         }
       : {
-          title: "Simülasyonlar",
-          sub: "Phishing testi sonuçları ve çalışan risk durumu",
+          title: "Phishing Simülasyonu",
+          sub: "Gerçek phishing e-postaları gönderin; açma, tıklama ve form doldurmayı ve çalışan riskini izleyin.",
+          back: "Simülasyonlar",
+          listTitle: "Simülasyonlar",
           targets: "Hedef",
           sentCard: "Gönderildi",
           openedCard: "Açıldı",
@@ -146,6 +171,13 @@ export default async function SimulationsOverviewPage({
 
   return (
     <div className="p-8">
+      <Link
+        href="/admin/simulations"
+        className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-800"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        {L.back}
+      </Link>
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{L.title}</h1>
@@ -156,7 +188,7 @@ export default async function SimulationsOverviewPage({
             companies={companies}
             value={companyId ?? "all"}
             allLabel={t.adminAllCompanies}
-            basePath="/admin/simulations/overview"
+            basePath="/admin/simulations/phishing"
           />
         )}
       </div>
@@ -236,60 +268,9 @@ export default async function SimulationsOverviewPage({
         <p className="mt-4 text-xs text-slate-400">{L.openedNote}</p>
       </div>
 
-      {/* Son testler */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 className="font-medium text-slate-900">{L.recent}</h2>
-          <Link href="/admin/simulations" className="text-sm font-medium text-blue-600 hover:underline">
-            {L.allTests}
-          </Link>
-        </div>
-        {campaigns.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-slate-500">{L.none}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-                  {L.cols.map((c) => (
-                    <th key={c} className="px-6 py-3 font-medium">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {campaigns.slice(0, 8).map((c) => {
-                  const s = c.targets.filter((x) => x.sentAt).length;
-                  const o = c.targets.filter((x) => x.openedAt).length;
-                  const k = c.targets.filter((x) => x.clickedAt).length;
-                  const f = c.targets.filter((x) => x.submittedAt).length;
-                  return (
-                    <tr key={c.id} className="hover:bg-slate-50">
-                      <td className="px-6 py-3">
-                        <Link href={`/admin/simulations/${c.id}`} className="font-medium text-slate-900 hover:text-blue-700">
-                          {c.name}
-                        </Link>
-                      </td>
-                      <td className="px-6 py-3 text-slate-600">{c.company.name}</td>
-                      <td className="px-6 py-3 text-slate-600">{s}</td>
-                      <td className="px-6 py-3 text-sky-600">
-                        {o} <span className="text-xs text-slate-400">({pct(o, s)}%)</span>
-                      </td>
-                      <td className="px-6 py-3 text-amber-600">
-                        {k} <span className="text-xs text-slate-400">({pct(k, s)}%)</span>
-                      </td>
-                      <td className="px-6 py-3 text-red-600">
-                        {f} <span className="text-xs text-slate-400">({pct(f, s)}%)</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {/* Simülasyonlar (testler): oluştur, gönder, sil */}
+      <h2 className="mb-3 text-lg font-semibold text-slate-900">{L.listTitle}</h2>
+      <SimulationsManager campaigns={managerRows} companies={companies} lang={ui} />
     </div>
   );
 }

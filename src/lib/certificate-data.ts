@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { summarizeVideos, visibleTrainingWhere, formatMinutes } from "@/lib/trainings";
+import { summarizeVideos, visibleTrainingWhere, formatMinutes, trainingText } from "@/lib/trainings";
 
 // Sertifika içeriği — dil/marka KULLANICININ arayüz diline göre DEĞİL, şirketine göre:
 //   Waternet şirketi → Türkçe sertifika (Waternet logosu)
@@ -87,11 +87,12 @@ export async function getPhishingCertificate(userId: string): Promise<Certificat
 export async function getTrainingCertificate(userId: string, trainingId: string): Promise<CertificateData | null> {
   const user = await loadUser(userId);
   if (!user) return null;
-  const { where } = await visibleTrainingWhere(user);
+  const { where, videoWhere } = await visibleTrainingWhere(user);
   const training = await prisma.training.findFirst({
     where: { id: trainingId, ...where },
     include: {
       videos: {
+        where: videoWhere,
         orderBy: { sortOrder: "asc" },
         select: {
           id: true,
@@ -120,7 +121,7 @@ export async function getTrainingCertificate(userId: string, trainingId: string)
   return {
     lang,
     name: user.name,
-    programTitle: training.title,
+    programTitle: trainingText(training, lang).title,
     completedAt,
     // Kullanıcı + eğitim için sabit numara
     certNo: `${training.id.slice(-8)}${userId.slice(-8)}`.toUpperCase(),
@@ -129,6 +130,6 @@ export async function getTrainingCertificate(userId: string, trainingId: string)
       value: lang === "EN" ? `${n} video${n === 1 ? "" : "s"}` : `${n} video`,
       sub: totalSec > 0 ? formatMinutes(totalSec, lang) : undefined,
     },
-    fileBase: `${slugify(training.title)}-${lang === "EN" ? "certificate" : "sertifika"}`,
+    fileBase: `${slugify(trainingText(training, lang).title)}-${lang === "EN" ? "certificate" : "sertifika"}`,
   };
 }

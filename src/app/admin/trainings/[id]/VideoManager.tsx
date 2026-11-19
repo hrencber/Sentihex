@@ -101,10 +101,13 @@ export default function VideoManager({
   trainingId,
   ui,
   videos,
+  language,
 }: {
   trainingId: string;
   ui: "TR" | "EN";
   videos: Video[];
+  /** Bu listedeki videoların dili (eğitimin her dili için ayrı liste) */
+  language: "TR" | "EN";
 }) {
   const t = T[ui];
   const router = useRouter();
@@ -137,7 +140,7 @@ export default function VideoManager({
     setPhase("uploading");
     setProgress(0);
     try {
-      const blob = await upload(`trainings/${trainingId}/${safeFileName(file.name)}`, file, {
+      const blob = await upload(`trainings/${trainingId}/${language.toLowerCase()}-${safeFileName(file.name)}`, file, {
         access: "private",
         contentType,
         handleUploadUrl: "/api/admin/trainings/upload",
@@ -152,6 +155,7 @@ export default function VideoManager({
         pathname: blob.pathname,
         title: title.trim() || file.name.replace(/\.[^.]+$/, ""),
         durationSec: probe.durationSec,
+        language,
       });
       if (res.error) throw new Error(res.error);
       toast.success(t.added);

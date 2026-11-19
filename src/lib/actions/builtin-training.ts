@@ -22,6 +22,7 @@ function revalidateAll() {
   revalidatePath("/dashboard");
   revalidatePath("/video");
   revalidatePath("/quiz", "layout");
+  revalidatePath("/admin/quiz", "layout");
 }
 
 async function ensureRow() {

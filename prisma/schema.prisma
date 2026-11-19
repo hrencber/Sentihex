@@ -202,18 +202,20 @@ model Department {
 }
 
 model Training {
-  id          String               @id @default(cuid())
-  title       String
-  description String?
-  language    String // TR | EN — şirketin diliyle eşleşen çalışanlara görünür
-  mandatory   Boolean              @default(true)
-  dueDate     DateTime?
-  published   Boolean              @default(false) // taslak eğitimler çalışanlara görünmez
-  createdBy   String?
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
-  departments TrainingDepartment[]
-  videos      TrainingVideo[]
+  id            String               @id @default(cuid())
+  title         String // Türkçe başlık (yalnızca İngilizce eğitimde İngilizce başlığın kopyası)
+  description   String? // Türkçe açıklama
+  titleEn       String? // İngilizce başlık
+  descriptionEn String? // İngilizce açıklama
+  language      String // "TR" | "EN" | "BOTH" — hangi dil(ler)de sunulduğu; çalışan şirketinin dilindeki sürümü görür
+  mandatory     Boolean              @default(true)
+  dueDate       DateTime?
+  published     Boolean              @default(false) // taslak eğitimler çalışanlara görünmez
+  createdBy     String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  departments   TrainingDepartment[]
+  videos        TrainingVideo[]
 
   @@index([language, published])
 }
@@ -233,6 +235,7 @@ model TrainingVideo {
   trainingId   String
   training     Training                @relation(fields: [trainingId], references: [id], onDelete: Cascade)
   title        String
+  language     String                  @default("TR") // videonun dili: TR | EN
   blobPathname String // Vercel Blob (private) yolu
   contentType  String
   sizeBytes    Int

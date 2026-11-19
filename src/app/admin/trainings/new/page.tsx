@@ -34,7 +34,7 @@ export default async function NewTrainingPage({
           mode="create"
           departments={departments}
           initial={{
-            language: contentLang,
+            languages: [contentLang],
             departmentIds: preselected ? [preselected.id] : [],
             mandatory: true,
           }}

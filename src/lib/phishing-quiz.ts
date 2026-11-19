@@ -58,3 +58,22 @@ export async function getQuizSettings(): Promise<{
   if (active.length === 0) active = all; // hepsi kapatılamaz — güvenli varsayılan
   return { passRatio: passPct / 100, passPct, config, all, active };
 }
+
+/** Admin senaryo düzenleyicisi için düz veri (Eğitimler ve Quiz Senaryoları sayfalarında ortak). */
+export function buildScenarioEditItems(quiz: { all: ScenarioMeta[]; config: QuizConfig }) {
+  const disabled = new Set(quiz.config.disabled ?? []);
+  const pick = (x: ScenarioMeta) =>
+    Object.fromEntries(EDITABLE_FIELDS.map((f) => [f, { TR: x[f].TR, EN: x[f].EN }])) as Record<EditableField, LocalizedText>;
+  return quiz.all.map((s) => {
+    const base = BASE_SCENARIOS.find((b) => b.id === s.id)!;
+    return {
+      id: s.id,
+      kind: s.kind,
+      correctAnswer: s.correctAnswer,
+      enabled: !disabled.has(s.id),
+      customized: !!quiz.config.overrides?.[s.id],
+      current: pick(s),
+      base: pick(base),
+    };
+  });
+}

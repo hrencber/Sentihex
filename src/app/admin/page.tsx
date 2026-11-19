@@ -31,7 +31,7 @@ export default async function AdminOverviewPage({
 
   const [companies, o] = await Promise.all([
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    getTrainingOverview(companyId),
+    getTrainingOverview(companyId, ui),
   ]);
 
   const L =
@@ -41,7 +41,6 @@ export default async function AdminOverviewPage({
           employees: "Employees",
           trainings: "Active trainings",
           completion: "Overall completion",
-          completionSub: (c: number, a: number) => `${c} of ${a} assignments completed`,
           overdue: "Overdue assignments",
           allDone: (n: number) => `${n} employees completed all their trainings`,
           byTraining: "Trainings",
@@ -64,7 +63,6 @@ export default async function AdminOverviewPage({
           employees: "Çalışan",
           trainings: "Aktif eğitim",
           completion: "Genel tamamlama",
-          completionSub: (c: number, a: number) => `${a} atamanın ${c} tanesi tamamlandı`,
           overdue: "Süresi geçen atama",
           allDone: (n: number) => `${n} çalışan tüm eğitimlerini tamamladı`,
           byTraining: "Eğitimler",
@@ -94,7 +92,7 @@ export default async function AdminOverviewPage({
     {
       label: L.completion,
       value: `%${o.completionPct}`,
-      sub: L.completionSub(o.completedAssignments, o.assignments),
+      sub: null,
       icon: CheckCircle2,
       cls: "bg-green-100 text-green-600",
     },

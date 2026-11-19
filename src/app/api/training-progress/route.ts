@@ -30,9 +30,9 @@ export async function POST(request: Request) {
     select: { departmentId: true, companyId: true },
   });
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { where } = await visibleTrainingWhere(user);
+  const { where, videoWhere } = await visibleTrainingWhere(user);
   const video = await prisma.trainingVideo.findFirst({
-    where: { id: videoId, training: where },
+    where: { id: videoId, ...videoWhere, training: where },
     select: { id: true, durationSec: true },
   });
   if (!video) return NextResponse.json({ error: "Not found" }, { status: 404 });

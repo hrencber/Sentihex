@@ -4,7 +4,7 @@ import { Calendar, Clock, PlayCircle, RotateCcw, Star, Trophy } from "lucide-rea
 import { getFreshSession } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { signedVideoUrl } from "@/lib/blob";
-import { formatMinutes, summarizeVideos, visibleTrainingWhere } from "@/lib/trainings";
+import { formatMinutes, summarizeVideos, trainingText, visibleTrainingWhere } from "@/lib/trainings";
 import { getT, motivationalQuotes, toLang } from "@/lib/i18n";
 import { daysLeftFrom, deadlineFormatted } from "@/lib/config";
 import TrainingPlayer from "@/components/TrainingPlayer";
@@ -41,17 +41,20 @@ export default async function TrainingDetailPage({
   if (!user) redirect("/login");
 
   // Yetki: yalnızca kullanıcının görebileceği (departman + Genel, şirket dili, yayında) eğitim
-  const { where } = await visibleTrainingWhere(user);
-  const training = await prisma.training.findFirst({
+  const { where, videoWhere, lang: contentLang } = await visibleTrainingWhere(user);
+  const found = await prisma.training.findFirst({
     where: { id, ...where },
     include: {
       videos: {
+        where: videoWhere, // yalnızca çalışanın (şirketinin) dilindeki videolar
         orderBy: { sortOrder: "asc" },
         include: { progress: { where: { userId: session.userId } } },
       },
     },
   });
-  if (!training) notFound();
+  if (!found) notFound();
+  // Başlık/açıklama çalışanın içerik dilinde
+  const training = { ...found, ...trainingText(found, contentLang) };
 
   const summary = summarizeVideos(training.videos);
   const totalSec = training.videos.reduce((a, v) => a + (v.durationSec ?? 0), 0);

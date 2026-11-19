@@ -76,6 +76,21 @@ async function visibleDepartmentIds(departmentId: string | null): Promise<string
   return [general?.id, departmentId].filter((x): x is string => !!x);
 }
 
+/** Eğitimin sunulduğu diller: "TR" | "EN" | "BOTH" */
+export function trainingLanguages(language: string): ContentLang[] {
+  return language === "BOTH" ? ["TR", "EN"] : language === "EN" ? ["EN"] : ["TR"];
+}
+
+/** Eğitimin verilen dildeki başlık/açıklaması (eksikse diğer dile düşer). */
+export function trainingText(
+  t: { title: string; description: string | null; titleEn: string | null; descriptionEn: string | null },
+  lang: string
+): { title: string; description: string | null } {
+  return lang === "EN"
+    ? { title: t.titleEn || t.title, description: t.descriptionEn ?? t.description }
+    : { title: t.title || t.titleEn || "", description: t.description ?? t.descriptionEn };
+}
+
 /** Kullanıcının görebileceği eğitimin where koşulu (detay sayfası yetki kontrolü için de kullanılır). */
 export async function visibleTrainingWhere(user: { departmentId: string | null; companyId: string | null }) {
   const [lang, deptIds] = await Promise.all([
@@ -86,9 +101,12 @@ export async function visibleTrainingWhere(user: { departmentId: string | null; 
     lang,
     where: {
       published: true,
-      language: lang,
+      // Şirket dilindeki sürümü olan eğitimler (tek dilli ya da iki dilli)
+      language: { in: [lang, "BOTH"] },
       departments: { some: { departmentId: { in: deptIds } } },
     },
+    /** Yalnızca çalışanın dilindeki videolar */
+    videoWhere: { language: lang },
   };
 }
 
@@ -102,13 +120,14 @@ export async function getUserTrainings(userId: string): Promise<{
   });
   if (!user) return { lang: "TR", trainings: [] };
 
-  const { lang, where } = await visibleTrainingWhere(user);
+  const { lang, where, videoWhere } = await visibleTrainingWhere(user);
   const rows = await prisma.training.findMany({
     where,
     orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
     include: {
       departments: { select: { department: { select: { key: true } } } },
       videos: {
+        where: videoWhere,
         orderBy: { sortOrder: "asc" },
         select: {
           id: true,
@@ -123,10 +142,11 @@ export async function getUserTrainings(userId: string): Promise<{
     lang,
     trainings: rows.map((t) => {
       const s = summarizeVideos(t.videos);
+      const text = trainingText(t, lang);
       return {
         id: t.id,
-        title: t.title,
-        description: t.description,
+        title: text.title,
+        description: text.description,
         mandatory: t.mandatory,
         dueDate: t.dueDate,
         departmentKeys: t.departments.map((d) => d.department.key),
