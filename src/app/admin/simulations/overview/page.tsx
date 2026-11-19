@@ -1,14 +1,5 @@
 import Link from "next/link";
-import {
-  Eye,
-  FileWarning,
-  Mail,
-  MousePointerClick,
-  Send,
-  ShieldAlert,
-  Target,
-  Users,
-} from "lucide-react";
+import { Eye, FileWarning, KeyRound, Mail, MousePointerClick, Send, ShieldAlert, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
@@ -83,6 +74,13 @@ export default async function SimulationsOverviewPage({
       ? {
           title: "Simulations",
           sub: "Phishing test results and employee risk overview",
+          targets: "Targets",
+          sentCard: "Sent",
+          openedCard: "Opened",
+          clickedCard: "Clicked",
+          submittedCard: "Submitted Form",
+          cardsNote: (tests: number, emp: number, tested: number, risky: number) =>
+            `${tests} tests sent · ${emp} employees · ${tested} tested · ${risky} clicked or submitted`,
           employees: "Employees",
           tests: "Tests sent",
           reached: "Employees tested",
@@ -103,6 +101,13 @@ export default async function SimulationsOverviewPage({
       : {
           title: "Simülasyonlar",
           sub: "Phishing testi sonuçları ve çalışan risk durumu",
+          targets: "Hedef",
+          sentCard: "Gönderildi",
+          openedCard: "Açıldı",
+          clickedCard: "Tıklandı",
+          submittedCard: "Form Doldurdu",
+          cardsNote: (tests: number, emp: number, tested: number, risky: number) =>
+            `${tests} test gönderildi · ${emp} çalışan · ${tested} test edilen · ${risky} tıklayan/form dolduran`,
           employees: "Çalışan",
           tests: "Gönderilen test",
           reached: "Test edilen çalışan",
@@ -121,11 +126,15 @@ export default async function SimulationsOverviewPage({
           of: "gönderilenin",
         };
 
+  // Simülasyon detay sayfasındaki kartlarla aynı: yüzdeler hedef sayısına göre
+  const totalTargets = targets.length;
+  const ofTargets = (n: number) => pct(n, totalTargets);
   const cards = [
-    { label: L.employees, value: users.length, icon: Users, cls: "bg-blue-100 text-blue-600" },
-    { label: L.tests, value: campaigns.length, icon: Target, cls: "bg-violet-100 text-violet-600" },
-    { label: L.reached, value: reached, icon: Send, cls: "bg-sky-100 text-sky-600" },
-    { label: L.risky, value: riskyPeople, icon: FileWarning, cls: "bg-red-100 text-red-600" },
+    { label: L.targets, value: String(totalTargets), icon: Users, color: "text-slate-600", bg: "bg-slate-100" },
+    { label: L.sentCard, value: String(sent), icon: Send, color: "text-blue-600", bg: "bg-blue-100" },
+    { label: L.openedCard, value: `${opened} (%${ofTargets(opened)})`, icon: Eye, color: "text-amber-600", bg: "bg-amber-100" },
+    { label: L.clickedCard, value: `${clicked} (%${ofTargets(clicked)})`, icon: MousePointerClick, color: "text-orange-600", bg: "bg-orange-100" },
+    { label: L.submittedCard, value: `${submitted} (%${ofTargets(submitted)})`, icon: KeyRound, color: "text-red-600", bg: "bg-red-100" },
   ];
   const funnel = [
     { label: L.sentL, value: sent, icon: Mail, bar: "bg-blue-500" },
@@ -151,17 +160,20 @@ export default async function SimulationsOverviewPage({
         )}
       </div>
 
-      <div className="mb-8 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="mb-2 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg ${c.cls}`}>
-              <c.icon className="h-5 w-5" />
+          <div key={c.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className={`mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg ${c.bg}`}>
+              <c.icon className={`h-5 w-5 ${c.color}`} />
             </div>
-            <p className="text-3xl font-bold text-slate-900">{c.value}</p>
-            <p className="mt-1 text-sm text-slate-500">{c.label}</p>
+            <p className="text-2xl font-bold text-slate-900">{c.value}</p>
+            <p className="mt-0.5 text-sm text-slate-500">{c.label}</p>
           </div>
         ))}
       </div>
+      <p className="mb-8 text-xs text-slate-400">
+        {L.cardsNote(campaigns.length, users.length, reached, riskyPeople)}
+      </p>
 
       {/* Risk skoru */}
       <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
