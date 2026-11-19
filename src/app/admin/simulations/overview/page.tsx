@@ -26,7 +26,8 @@ export default async function SimulationsOverviewPage({
       include: {
         videoProgress: { select: { watchedPct: true, completed: true } },
         phishingAttempts: {
-          orderBy: { completedAt: "desc" },
+          // Daha önce geçtiyse tekrar denemedeki başarısızlık durumu bozmaz
+          orderBy: [{ passed: "desc" }, { completedAt: "desc" }],
           take: 1,
           select: { passed: true, correct: true, total: true, attemptNo: true },
         },

@@ -14,12 +14,21 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Invalid data" }, { status: 400 });
   }
 
+  // Tamamlanmış video tekrar izlenirken ilerleme ve tamamlanma GERİ GİTMEZ
+  const existing = await prisma.videoProgress.findUnique({
+    where: { userId: session.userId },
+    select: { completed: true, watchedPct: true },
+  });
+  if (existing?.completed) {
+    return NextResponse.json({ ok: true, completed: true });
+  }
+
   const completed = watchedPct >= COMPLETION_THRESHOLD;
 
   await prisma.videoProgress.upsert({
     where: { userId: session.userId },
     update: {
-      watchedPct,
+      watchedPct: Math.max(watchedPct, existing?.watchedPct ?? 0),
       completed,
       ...(completed ? { completedAt: new Date() } : {}),
     },

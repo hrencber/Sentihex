@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getFreshSession } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
-import { Button } from "@/components/ui/button";
 import CertificateButton from "@/components/CertificateButton";
 import {
   Trophy,
@@ -33,7 +32,8 @@ export default async function DashboardPage() {
     prisma.videoProgress.findUnique({ where: { userId: session.userId } }),
     prisma.phishingAttempt.findFirst({
       where: { userId: session.userId },
-      orderBy: { completedAt: "desc" },
+      // Geçilmiş deneme varsa o gösterilir: quiz'i tekrar çözüp kalan kişi tamamlamış sayılır
+      orderBy: [{ passed: "desc" }, { completedAt: "desc" }],
     }),
     prisma.user.findUnique({ where: { id: session.userId }, select: { createdAt: true } }),
   ]);
@@ -86,6 +86,29 @@ export default async function DashboardPage() {
             <p className="text-2xl font-bold text-blue-600">{attemptNo}</p>
             <p className="text-slate-500 text-sm mt-1">{t.attemptCount}</p>
           </div>
+        </div>
+
+        {/* Tamamlayan kişi videoyu ve quiz'i kendi satırından tekrar yapabilir */}
+        <div className="mb-8 space-y-3 text-left">
+          <StepCard
+            step={1}
+            title={t.stepVideoTitle}
+            description={t.stepVideoDesc}
+            done
+            completedLabel={t.completed}
+            action={{ href: "/video", label: t.rewatchVideo, icon: "rewatch", variant: "outline" }}
+          />
+          <StepCard
+            step={2}
+            title={t.stepQuizTitle}
+            description={t.stepQuizDesc}
+            done
+            correct={quizCorrect}
+            total={quizTotal}
+            correctLabel={t.correctOf}
+            completedLabel={t.completed}
+            action={{ href: "/quiz", label: t.retakeQuiz, icon: "quiz", variant: "outline" }}
+          />
         </div>
 
         {badges.length > 0 && (
@@ -144,6 +167,11 @@ export default async function DashboardPage() {
           progress={videoProgress?.watchedPct ?? 0}
           watchedLabel={t.watchedPctLabel}
           completedLabel={t.completed}
+          action={
+            videoWatched
+              ? { href: "/video", label: t.rewatchVideo, icon: "rewatch", variant: "outline" }
+              : { href: "/video", label: t.watchVideo, icon: "play", variant: "primary" }
+          }
         />
         <StepCard
           step={2}
@@ -156,63 +184,24 @@ export default async function DashboardPage() {
           failed={quizDone && !quizPassed}
           correctLabel={t.correctOf}
           completedLabel={t.completed}
+          action={
+            !videoWatched
+              ? undefined
+              : !quizDone
+                ? { href: "/quiz", label: t.startQuiz, icon: "quiz", variant: "primary" }
+                : { href: "/quiz", label: t.retryQuiz, icon: "quiz", variant: "primary" }
+          }
         />
       </div>
 
-      {!videoWatched && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start gap-4">
-          <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
-          <div className="flex-1">
-            <p className="text-amber-700 font-medium">{t.watchVideoFirstTitle}</p>
-            <p className="text-amber-600/80 text-sm mt-1">{t.watchVideoFirstDesc}</p>
-          </div>
-          <Link href="/video">
-            <Button className="bg-amber-500 hover:bg-amber-600 text-white whitespace-nowrap">
-              <PlayCircle className="w-4 h-4 mr-2" />
-              {t.watchVideo}
-            </Button>
-          </Link>
-        </div>
-      )}
-
-      {videoWatched && !quizDone && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 flex items-start gap-4">
-          <ClipboardList className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" />
-          <div className="flex-1">
-            <p className="text-blue-700 font-medium">{t.completeQuizTitle}</p>
-            <p className="text-blue-600/80 text-sm mt-1">{t.completeQuizDesc}</p>
-          </div>
-          <Link href="/quiz">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">
-              <ClipboardList className="w-4 h-4 mr-2" />
-              {t.startQuiz}
-            </Button>
-          </Link>
-        </div>
-      )}
-
       {videoWatched && quizDone && !quizPassed && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-5">
-          <div className="flex items-start gap-4 mb-4">
+          <div className="flex items-start gap-4">
             <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-red-700 font-medium">{t.quizFailedTitle(quizCorrect, quizTotal)}</p>
               <p className="text-red-600/80 text-sm mt-1">{t.quizFailedDesc(passThreshold(quizTotal, (builtin?.passPct ?? 70) / 100))}</p>
             </div>
-          </div>
-          <div className="flex gap-3">
-            <Link href="/video" className="flex-1">
-              <Button variant="outline" className="w-full border-red-300 text-red-600 hover:bg-red-50">
-                <RefreshCw className="w-4 h-4 mr-2" />
-                {t.rewatchVideo}
-              </Button>
-            </Link>
-            <Link href="/quiz" className="flex-1">
-              <Button className="w-full bg-red-600 hover:bg-red-700 text-white">
-                <ClipboardList className="w-4 h-4 mr-2" />
-                {t.retryQuiz}
-              </Button>
-            </Link>
           </div>
         </div>
       )}
@@ -220,18 +209,28 @@ export default async function DashboardPage() {
   );
 }
 
+type StepAction = {
+  href: string;
+  label: string;
+  icon: "play" | "rewatch" | "quiz";
+  variant: "primary" | "outline";
+};
+
 function StepCard({
   step, title, description, done, locked, progress, correct, total, failed,
-  watchedLabel, correctLabel, completedLabel,
+  watchedLabel, correctLabel, completedLabel, action,
 }: {
   step: number; title: string; description: string; done: boolean;
   locked?: boolean; progress?: number; correct?: number; total?: number;
   failed?: boolean; watchedLabel?: (p: number) => string;
   correctLabel?: (c: number, t: number) => string; completedLabel: string;
+  /** Satır içi işlem (izle / tekrar izle / quiz'e başla / tekrar çöz) */
+  action?: StepAction;
 }) {
+  const ActionIcon = action?.icon === "rewatch" ? RefreshCw : action?.icon === "quiz" ? ClipboardList : PlayCircle;
   return (
     <div
-      className={`rounded-xl border p-5 flex items-center gap-4 transition-colors shadow-sm ${
+      className={`rounded-xl border p-5 flex flex-wrap items-center gap-4 transition-colors shadow-sm ${
         locked
           ? "bg-slate-100 border-slate-200 opacity-60"
           : done
@@ -267,11 +266,28 @@ function StepCard({
           </p>
         )}
       </div>
-      {done && (
-        <span className="text-xs text-green-700 bg-green-100 border border-green-200 px-2 py-1 rounded-full whitespace-nowrap">
-          {completedLabel}
-        </span>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {done && (
+          <span className="text-xs text-green-700 bg-green-100 border border-green-200 px-2 py-1 rounded-full whitespace-nowrap">
+            {completedLabel}
+          </span>
+        )}
+        {action && !locked && (
+          <Link
+            href={action.href}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+              action.variant === "primary"
+                ? failed
+                  ? "bg-red-600 text-white hover:bg-red-700"
+                  : "bg-blue-600 text-white hover:bg-blue-700"
+                : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <ActionIcon className="h-4 w-4" />
+            {action.label}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

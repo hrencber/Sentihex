@@ -18,7 +18,7 @@ export default async function UsersPage() {
       include: {
         company: { select: { name: true } },
         videoProgress: true,
-        phishingAttempts: { orderBy: { completedAt: "desc" }, take: 1 },
+        phishingAttempts: { orderBy: [{ passed: "desc" }, { completedAt: "desc" }], take: 1 },
       },
       orderBy: { createdAt: "desc" },
     }),

@@ -148,7 +148,7 @@ export async function getPhishingSummary(userId: string): Promise<{
     prisma.videoProgress.findUnique({ where: { userId }, select: { watchedPct: true, completed: true } }),
     prisma.phishingAttempt.findFirst({
       where: { userId },
-      orderBy: { completedAt: "desc" },
+      orderBy: [{ passed: "desc" }, { completedAt: "desc" }],
       select: { passed: true },
     }),
   ]);

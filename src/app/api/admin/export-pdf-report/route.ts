@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
       company: { select: { name: true } },
       videoProgress: { select: { watchedPct: true, completed: true, startedAt: true } },
       phishingAttempts: {
-        orderBy: { completedAt: "desc" },
+        orderBy: [{ passed: "desc" }, { completedAt: "desc" }],
         take: 1,
         select: { passed: true, correct: true, total: true, attemptNo: true, completedAt: true },
       },

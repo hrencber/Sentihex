@@ -37,7 +37,7 @@ export async function getTrainingOverview(companyId: string | null) {
         departmentId: true,
         company: { select: { language: true } },
         videoProgress: { select: { watchedPct: true, completed: true } },
-        phishingAttempts: { orderBy: { completedAt: "desc" }, take: 1, select: { passed: true } },
+        phishingAttempts: { orderBy: [{ passed: "desc" }, { completedAt: "desc" }], take: 1, select: { passed: true } },
       },
     }),
     prisma.training.findMany({

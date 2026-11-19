@@ -117,7 +117,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
 
   const statusInput = {
     videoProgress: user.videoProgress,
-    phishingAttempts: [...user.phishingAttempts].reverse(),
+    // Geçilmiş deneme varsa o esas (tekrar çözümde kalmak tamamlamayı bozmaz), yoksa en son deneme
+    phishingAttempts: [...user.phishingAttempts].sort(
+      (a, b) => Number(b.passed) - Number(a.passed) || b.completedAt.getTime() - a.completedAt.getTime()
+    ),
   };
   const status = getUserStatus(statusInput);
 
