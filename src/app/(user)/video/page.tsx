@@ -3,6 +3,7 @@ import { getFreshSession } from "@/lib/current-user";
 import VideoPlayer from "@/components/VideoPlayer";
 import { prisma } from "@/lib/prisma";
 import { getT, toLang } from "@/lib/i18n";
+import { phishingVideoSrc } from "@/lib/builtin-training";
 
 export default async function VideoPage() {
   const session = await getFreshSession();
@@ -10,9 +11,11 @@ export default async function VideoPage() {
 
   const t = getT(session.language);
 
-  const progress = await prisma.videoProgress.findUnique({
-    where: { userId: session.userId },
-  });
+  const lang = toLang(session.language);
+  const [progress, src] = await Promise.all([
+    prisma.videoProgress.findUnique({ where: { userId: session.userId } }),
+    phishingVideoSrc(lang === "EN" ? "EN" : "TR"),
+  ]);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -23,7 +26,8 @@ export default async function VideoPage() {
 
       <VideoPlayer
         alreadyCompleted={progress?.completed ?? false}
-        lang={toLang(session.language)}
+        lang={lang}
+        src={src}
       />
 
       <div className="mt-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">

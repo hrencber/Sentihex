@@ -1,12 +1,13 @@
 export const PASS_RATIO = 0.7;
 
-export function isPassed(correct: number, total: number): boolean {
+// ratio: Admin > Eğitimler > Phishing Awareness'tan ayarlanabilir (varsayılan PASS_RATIO)
+export function isPassed(correct: number, total: number, ratio: number = PASS_RATIO): boolean {
   if (total === 0) return false;
-  return correct / total >= PASS_RATIO;
+  return correct / total >= ratio;
 }
 
-export function passThreshold(total: number): number {
-  return Math.ceil(total * PASS_RATIO);
+export function passThreshold(total: number, ratio: number = PASS_RATIO): number {
+  return Math.ceil(total * ratio);
 }
 
 export type Lang = "EN" | "TR";

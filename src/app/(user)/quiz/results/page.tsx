@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Trophy, XCircle, RefreshCw, ArrowRight, CheckCircle2 } from "lucide-react";
 import { passThreshold, type Lang } from "@/lib/quiz";
 import { getT } from "@/lib/i18n";
-import { scenarios, localize } from "@/lib/scenarios-meta";
+import { localize } from "@/lib/scenarios-meta";
+import { getQuizSettings } from "@/lib/phishing-quiz";
 import ConfettiEffect from "@/components/ConfettiEffect";
 import CertificateButton from "@/components/CertificateButton";
 
@@ -25,13 +26,15 @@ export default async function QuizResultsPage() {
   if (!attempt) redirect("/dashboard");
 
   const { passed, correct, total } = attempt;
-  const threshold = passThreshold(total);
+  const quiz = await getQuizSettings();
+  const threshold = passThreshold(total, quiz.passRatio);
 
   let userAnswers: Record<string, "PHISHING" | "LEGITIMATE"> = {};
   try {
     userAnswers = JSON.parse(attempt.answers);
   } catch {}
-  const review = scenarios.map((s) => {
+  // Bu denemede sorulan senaryolar (ayarlar sonradan değişse de doğru liste gösterilir)
+  const review = quiz.all.filter((s) => s.id in userAnswers).map((s) => {
     const given = userAnswers[s.id];
     return {
       id: s.id,

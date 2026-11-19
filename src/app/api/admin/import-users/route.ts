@@ -52,6 +52,14 @@ export async function POST(req: NextRequest) {
       continue;
     }
 
+    // Departman zorunlu: TR/EN adı ya da anahtarıyla eşleşmeli
+    const deptFields = await resolveDepartmentFields(row.department ? String(row.department) : null);
+    if (!deptFields.departmentId) {
+      errors.push(`Satır atlandı: geçersiz/eksik departman "${row.department ?? ""}" — ${row.email}`);
+      skipped++;
+      continue;
+    }
+
     try {
       const hashed = await bcrypt.hash(String(row.password), 10);
       const lang = String(row.language ?? "").trim().toUpperCase();
@@ -61,8 +69,7 @@ export async function POST(req: NextRequest) {
           name: String(row.name),
           email: String(row.email),
           password: hashed,
-          // Departman TR/EN adı veya anahtarıyla eşlenir (eşleşmezse metin olarak kalır)
-          ...(await resolveDepartmentFields(row.department ? String(row.department) : null)),
+          ...deptFields,
           language: normalizedLang,
           role: "USER",
           companyId,

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Upload, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { MEMBER_DEPARTMENTS } from "@/lib/department-list";
 
 const LABELS = {
   TR: {
@@ -102,6 +103,10 @@ export default function ExcelImportDialog({
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-500">
             <p className="font-medium text-slate-700 mb-2">{L.formatTitle}</p>
             <p>{L.formatCols} <span className="text-blue-600">name | email | department | password | language</span></p>
+            <p className="text-xs text-slate-500">
+              {lang === "EN" ? "department (required): " : "department (zorunlu): "}
+              {MEMBER_DEPARTMENTS.map((d) => (lang === "EN" ? d.nameEn : d.nameTr)).join(", ")}
+            </p>
             <p className="mt-1 text-xs">{L.formatNote}</p>
           </div>
 

@@ -92,6 +92,11 @@ export async function addUser(prevState: unknown, formData: FormData) {
   if (!name || !email) {
     return { error: "Ad ve e-posta zorunludur." };
   }
+  // Departman zorunlu — çalışan hangi eğitimleri göreceğini departmanından alır
+  const deptFields = await resolveDepartmentFields(department);
+  if (!deptFields.departmentId) {
+    return { error: "Lütfen bir departman seçin." };
+  }
   if (!companyId) {
     return { error: "Lütfen bir şirket seçin." };
   }
@@ -108,7 +113,6 @@ export async function addUser(prevState: unknown, formData: FormData) {
   }
 
   const hashed = await bcrypt.hash(password, 10);
-  const deptFields = await resolveDepartmentFields(department);
   const created = await prisma.user.create({
     data: {
       name,
@@ -260,6 +264,10 @@ export async function editUser(
   if (!name || !email) {
     return { error: "Ad ve e-posta zorunludur." };
   }
+  const deptFields = await resolveDepartmentFields(department);
+  if (!deptFields.departmentId) {
+    return { error: "Lütfen bir departman seçin." };
+  }
 
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!EMAIL_REGEX.test(email)) {
@@ -276,7 +284,7 @@ export async function editUser(
   const updateData: Record<string, unknown> = {
     name,
     email,
-    ...(await resolveDepartmentFields(department)),
+    ...deptFields,
     position: position || null,
     language,
     companyId,

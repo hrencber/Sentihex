@@ -48,8 +48,7 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
     ),
   ]);
   const s = stats.get(training.id);
-  const firstDept = training.departments[0]?.department;
-  const backHref = firstDept ? `/admin/departments/${firstDept.key}?lang=${training.language}` : "/admin/departments";
+  const backHref = "/admin/trainings";
 
   return (
     <div className="p-8 max-w-4xl">
@@ -58,7 +57,7 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
         className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-800"
       >
         <ArrowLeft className="h-4 w-4" />
-        {ui === "EN" ? "Back to department" : "Departmana dön"}
+        {ui === "EN" ? "Trainings" : "Eğitimler"}
       </Link>
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">

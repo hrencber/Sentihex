@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getFreshSession } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import PhishingQuiz from "@/components/PhishingQuiz";
-import { scenarios } from "@/lib/scenarios-meta";
+import { getQuizSettings } from "@/lib/phishing-quiz";
 import type { Lang } from "@/lib/quiz";
 
 export default async function QuizPage() {
@@ -20,6 +20,8 @@ export default async function QuizPage() {
     where: { userId: session.userId },
     orderBy: { completedAt: "desc" },
   });
+
+  const { active: scenarios } = await getQuizSettings();
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-white">

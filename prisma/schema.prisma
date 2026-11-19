@@ -261,3 +261,17 @@ model TrainingVideoProgress {
   @@unique([userId, videoId])
   @@index([videoId])
 }
+
+// Yerleşik eğitimlerin (şimdilik yalnızca Phishing Awareness) düzenlenebilir ayarları.
+// Video alanları boşsa public/video altındaki varsayılan dosyalar kullanılır.
+model BuiltinTraining {
+  key         String    @id // "phishing-awareness"
+  videoTrPath String? // Vercel Blob (private) yolu — Türkçe video
+  videoTrSec  Int?
+  videoEnPath String? // Vercel Blob (private) yolu — İngilizce video
+  videoEnSec  Int?
+  dueDate     DateTime? // eğitim bazlı son tarih (dashboard bandı)
+  passPct     Int? // quiz geçme yüzdesi (boşsa %70)
+  quizConfig  Json? // { disabled: string[], overrides: { [senaryoId]: { title|hint|resultTitle|explanation: {TR,EN} } } }
+  updatedAt   DateTime  @updatedAt
+}

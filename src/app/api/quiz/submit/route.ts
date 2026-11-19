@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { isPassed } from "@/lib/quiz";
-import { scenarios } from "@/lib/scenarios-meta";
+import { getQuizSettings } from "@/lib/phishing-quiz";
 import { generateCertificatePdf, certificateFilename } from "@/lib/certificate";
 import { getPhishingCertificate } from "@/lib/certificate-data";
 import { isSmtpAvailable } from "@/lib/smtp";
@@ -111,6 +111,9 @@ export async function POST(req: NextRequest) {
       ? Math.min(Math.round(body.tabSwitches), 10000)
       : 0;
 
+  // Quiz'de sorulan senaryolar ve geçme oranı admin ayarlarından gelir
+  const { active: scenarios, passRatio } = await getQuizSettings();
+
   // Doğrulama: tüm senaryolar geçerli bir cevapla yanıtlanmış olmalı
   for (const s of scenarios) {
     const a = answers[s.id];
@@ -127,7 +130,7 @@ export async function POST(req: NextRequest) {
     if (answers[s.id] === s.correctAnswer) correct++;
   }
   const total = scenarios.length;
-  const passed = isPassed(correct, total);
+  const passed = isPassed(correct, total, passRatio);
 
   // attemptNo SUNUCUDA hesaplanır (istemciye güvenilmez)
   const lastAttempt = await prisma.phishingAttempt.findFirst({

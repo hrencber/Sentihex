@@ -17,7 +17,7 @@ function msg(lang: string, tr: string, en: string) {
 }
 
 function revalidateTrainingPaths(trainingId?: string) {
-  revalidatePath("/admin/departments", "layout");
+  revalidatePath("/admin/trainings", "layout");
   if (trainingId) revalidatePath(`/admin/trainings/${trainingId}`);
   revalidatePath("/trainings", "layout");
 }

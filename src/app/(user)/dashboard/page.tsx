@@ -18,6 +18,7 @@ import {
 import { passThreshold } from "@/lib/quiz";
 import { getT, motivationalQuotes, toLang } from "@/lib/i18n";
 import { daysLeftFrom, deadlineFormatted } from "@/lib/config";
+import { getPhishingSettings } from "@/lib/builtin-training";
 import { computeBadges } from "@/lib/badges";
 import BadgesGrid from "@/components/BadgesGrid";
 
@@ -46,10 +47,9 @@ export default async function DashboardPage() {
 
   const quotes = motivationalQuotes[lang];
   const quote = quotes[attemptNo % quotes.length];
-  const dbCompany = session.companyId
-    ? await prisma.company.findUnique({ where: { id: session.companyId }, select: { deadline: true } })
-    : null;
-  const deadline = dbCompany?.deadline;
+  // Son tarih eğitim bazlı: Phishing Awareness'ın kendi son tarihi (Admin > Eğitimler)
+  const builtin = await getPhishingSettings();
+  const deadline = builtin?.dueDate;
   const daysLeft = deadline ? daysLeftFrom(new Date(deadline)) : null;
   const deadlineStr = deadline ? deadlineFormatted(new Date(deadline), lang === "TR" ? "tr" : "en") : null;
 
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
             <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-red-700 font-medium">{t.quizFailedTitle(quizCorrect, quizTotal)}</p>
-              <p className="text-red-600/80 text-sm mt-1">{t.quizFailedDesc(passThreshold(quizTotal))}</p>
+              <p className="text-red-600/80 text-sm mt-1">{t.quizFailedDesc(passThreshold(quizTotal, (builtin?.passPct ?? 70) / 100))}</p>
             </div>
           </div>
           <div className="flex gap-3">

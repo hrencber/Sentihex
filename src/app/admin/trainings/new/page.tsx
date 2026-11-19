@@ -20,7 +20,7 @@ export default async function NewTrainingPage({
   return (
     <div className="p-8 max-w-3xl">
       <Link
-        href={preselected ? `/admin/departments/${preselected.key}?lang=${contentLang}` : "/admin/departments"}
+        href="/admin/trainings"
         className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-800"
       >
         <ArrowLeft className="h-4 w-4" />
