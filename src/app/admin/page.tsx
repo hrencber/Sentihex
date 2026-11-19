@@ -252,7 +252,7 @@ export default async function AdminOverviewPage({
               <h2 className="mb-1 font-medium text-slate-900">{L.reminderTitle}</h2>
               <p className="text-sm text-slate-500" dangerouslySetInnerHTML={{ __html: t.adminReminderDesc(o.incompletePhishing) }} />
             </div>
-            <SendReminderButton incompleteCount={o.incompletePhishing} lang={ui} />
+            <SendReminderButton incompleteCount={o.incompletePhishing} lang={ui} companyId={companyId} />
           </div>
         </div>
       </div>

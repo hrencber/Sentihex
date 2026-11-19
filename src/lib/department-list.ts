@@ -29,3 +29,10 @@ export function matchMemberDepartment(raw: string | null | undefined): Departmen
     ) ?? null
   );
 }
+
+/** Departman metnini arayüz diline çevirir (eşleşmezse olduğu gibi döner). */
+export function localizeDepartment(raw: string | null | undefined, lang: string): string | null {
+  if (!raw) return null;
+  const d = matchMemberDepartment(raw);
+  return d ? (lang === "EN" ? d.nameEn : d.nameTr) : raw;
+}

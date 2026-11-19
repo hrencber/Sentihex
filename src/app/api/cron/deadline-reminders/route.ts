@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getPhishingSettings } from "@/lib/builtin-training";
 import { getSession } from "@/lib/session";
 import { daysLeftFrom } from "@/lib/config";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
@@ -30,9 +31,22 @@ async function authorize(req: NextRequest): Promise<boolean> {
 }
 
 async function run() {
+  // Son tarih eğitim bazlı: Phishing Awareness'ın son tarihi (Admin > Eğitimler).
+  // Son tarih yoksa hatırlatma gönderilmez.
+  const phishing = await getPhishingSettings();
+  if (!phishing?.dueDate) {
+    return NextResponse.json({ sent: 0, message: "Phishing Awareness için son tarih tanımlı değil — hatırlatma yok." });
+  }
+  const deadline = phishing.dueDate;
+  const daysLeft = daysLeftFrom(deadline);
+  if (!REMINDER_DAYS.has(daysLeft)) {
+    return NextResponse.json({ sent: 0, message: `Bugün hatırlatma günü değil (${daysLeft} gün kaldı).` });
+  }
+
   const incomplete = await prisma.user.findMany({
     where: {
       role: "USER",
+      isActive: true,
       NOT: { phishingAttempts: { some: { passed: true } } },
     },
     select: {
@@ -51,14 +65,6 @@ async function run() {
   const byDay: Record<number, number> = { 7: 0, 3: 0, 1: 0 };
 
   for (const user of incomplete) {
-    if (!user.company?.deadline) {
-      console.warn(`[deadline-reminders] User ${user.email} has no company deadline — skipping (data integrity issue)`);
-      continue;
-    }
-    const deadline = new Date(user.company.deadline);
-    const daysLeft = daysLeftFrom(deadline);
-    if (!REMINDER_DAYS.has(daysLeft)) continue;
-
     try {
       await sendDeadlineReminderEmail({
         name: user.name,

@@ -77,6 +77,8 @@ export default function AddUserDialog({
   useEffect(() => {
     if (state?.success) {
       toast.success(L.added);
+      // Bilinçli: diyalog, sunucu aksiyonunun sonucuna göre kapanır (yukarıdaki açıklama)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOpen(false);
     }
   }, [state, L]);

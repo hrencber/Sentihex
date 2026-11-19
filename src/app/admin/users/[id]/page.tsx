@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { localizeDepartment } from "@/lib/department-list";
 import { getStatusLabels, STATUS_STYLES, getUserStatus } from "@/lib/user-status";
 import { requireAdmin } from "@/lib/auth/authorization";
 import { formatDuration } from "@/lib/duration";
@@ -146,7 +147,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     { icon: Mail, label: L.email, value: user.email },
     { icon: BadgeCheck, label: lang === "EN" ? "Role" : "Rol", value: roleLabel },
     { icon: Building2, label: L.company, value: user.company?.name ?? "—" },
-    { icon: Briefcase, label: L.department, value: user.department ?? "—" },
+    { icon: Briefcase, label: L.department, value: localizeDepartment(user.department, lang) ?? "—" },
     { icon: Globe, label: L.langLabel, value: user.language === "EN" ? L.langEN : L.langTR },
     {
       icon: Smartphone,

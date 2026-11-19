@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { localizeDepartment } from "@/lib/department-list";
 import AddUserDialog from "./AddUserDialog";
 import ExcelImportDialog from "./ExcelImportDialog";
 import UsersTable from "./UsersTable";
@@ -37,7 +38,7 @@ export default async function UsersPage() {
       id: u.id,
       name: u.name,
       email: u.email,
-      department: u.department,
+      department: localizeDepartment(u.department, lang),
       company: u.company?.name ?? null,
       language: u.language,
       videoCompleted: u.videoProgress?.completed ?? false,

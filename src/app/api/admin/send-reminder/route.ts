@@ -1,18 +1,25 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { getPhishingSettings } from "@/lib/builtin-training";
 import { prisma } from "@/lib/prisma";
 import { sendDeadlineReminderEmail } from "@/lib/emails";
 import { authorizeApiAdmin } from "@/lib/auth/authorization";
 
 export const maxDuration = 60;
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   const session = await authorizeApiAdmin();
   if (session instanceof NextResponse) return session;
 
-  // Eğitimi tamamlamamış çalışanlar (quiz'i geçmemiş)
+  // Genel Bakış'taki şirket filtresi seçiliyse yalnızca o şirkete gönderilir
+  const companyId = req.nextUrl.searchParams.get("company") || null;
+  const phishing = await getPhishingSettings();
+
+  // Phishing Awareness eğitimini tamamlamamış (quiz'i geçmemiş) AKTİF çalışanlar
   const incomplete = await prisma.user.findMany({
     where: {
       role: "USER",
+      isActive: true,
+      ...(companyId ? { companyId } : {}),
       NOT: { phishingAttempts: { some: { passed: true } } },
     },
     select: {
@@ -34,11 +41,8 @@ export async function POST() {
   const errors: string[] = [];
 
   async function sendOne(user: (typeof incomplete)[number]): Promise<boolean> {
-    if (!user.company?.deadline) {
-      console.warn(`[send-reminder] User ${user.email} has no company deadline — skipping (data integrity issue)`);
-      return false;
-    }
-    const deadline = new Date(user.company.deadline);
+    // Son tarih artık eğitim bazlı (Phishing Awareness ayarı); yoksa mailde tarih geçmez
+    const deadline = phishing?.dueDate ?? null;
     await sendDeadlineReminderEmail({
       name: user.name,
       email: user.email,

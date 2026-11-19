@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { localizeDepartment } from "@/lib/department-list";
 import { Clock, Timer } from "lucide-react";
 import ExportButton from "./ExportButton";
 import PdfReportButton from "./PdfReportButton";
@@ -45,7 +46,7 @@ export default async function ReportsPage() {
       id: u.id,
       name: u.name,
       email: u.email,
-      department: u.department,
+      department: localizeDepartment(u.department, lang),
       company: u.company?.name ?? null,
       language: u.language,
       videoPct: Math.round(u.videoProgress?.watchedPct ?? 0),

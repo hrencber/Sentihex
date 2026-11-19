@@ -22,7 +22,7 @@ export default async function SimulationsOverviewPage({
   const [companies, users, campaigns] = await Promise.all([
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.user.findMany({
-      where: { role: "USER", ...(companyId ? { companyId } : {}) },
+      where: { role: "USER", isActive: true, ...(companyId ? { companyId } : {}) },
       include: {
         videoProgress: { select: { watchedPct: true, completed: true } },
         phishingAttempts: {

@@ -1,4 +1,5 @@
-import { scenarios, type Answer } from "@/lib/scenarios-meta";
+import { type Answer } from "@/lib/scenarios-meta";
+import { getQuizSettings } from "@/lib/phishing-quiz";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/authorization";
 import { getT } from "@/lib/i18n";
@@ -11,6 +12,11 @@ export default async function AdminPhishingQuizPage() {
   const session = await requireAdmin();
   const t = getT(session.language);
   const isEN = session.language === "EN";
+
+  // Admin'in düzenlediği metinler ve kapatılan senaryolar (Eğitimler > Phishing Awareness)
+  const quiz = await getQuizSettings();
+  const scenarios = quiz.all;
+  const disabledIds = new Set(quiz.config.disabled ?? []);
 
   // Tüm denemelerin cevaplarından senaryo bazlı başarı oranını hesapla
   const attempts = await prisma.phishingAttempt.findMany({ select: { answers: true } });
@@ -87,7 +93,14 @@ export default async function AdminPhishingQuizPage() {
                     {s.kind === "email" ? t.adminQuizEmail : t.adminQuizSms} •{" "}
                     {t.adminQuizTrick(s.trickCount)}
                   </p>
-                  <p className="text-sm font-medium text-slate-900">{s.title.TR}</p>
+                  <p className="text-sm font-medium text-slate-900">
+                    {s.title.TR}
+                    {disabledIds.has(s.id) && (
+                      <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                        {isEN ? "Off" : "Kapalı"}
+                      </span>
+                    )}
+                  </p>
                   <p className="text-xs text-slate-500">{s.title.EN}</p>
                 </div>
                 <span

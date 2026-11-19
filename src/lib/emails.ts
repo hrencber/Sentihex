@@ -126,7 +126,7 @@ export async function sendDeadlineReminderEmail(opts: {
   email: string;
   language: string;
   company: CompanyInfo;
-  deadline: Date;
+  deadline?: Date | null; // eğitimin son tarihi (yoksa mailde tarih geçmez)
   daysLeft?: number;
   videoPct?: number;
 }): Promise<void> {
@@ -134,7 +134,7 @@ export async function sendDeadlineReminderEmail(opts: {
 
   const isEN = opts.language === "EN";
   const branding = companyToBranding(opts.company);
-  const deadlineStr = deadlineFormatted(opts.deadline, isEN ? "en" : "tr");
+  const deadlineStr = opts.deadline ? deadlineFormatted(opts.deadline, isEN ? "en" : "tr") : "";
 
   // Videoya başlamış ama bitirmemişse "kaldığın yerden devam et" notu
   const pct = opts.videoPct ?? 0;
@@ -151,7 +151,7 @@ export async function sendDeadlineReminderEmail(opts: {
 
   // Aciliyet/tehdit tonu yok — sadece bilgilendirici, sakin bir gün bilgisi
   const daysNote =
-    opts.daysLeft === undefined
+    opts.daysLeft === undefined || !opts.deadline
       ? ""
       : isEN
       ? `<p style="margin:0 0 10px;color:#475569">Suggested completion date: <strong>${deadlineStr}</strong>${

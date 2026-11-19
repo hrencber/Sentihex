@@ -28,9 +28,12 @@ const LABELS = {
 export default function SendReminderButton({
   incompleteCount,
   lang = "TR",
+  companyId = null,
 }: {
   incompleteCount: number;
   lang?: "TR" | "EN";
+  /** Genel Bakış'ta şirket filtresi seçiliyse yalnızca o şirkete gönderilir */
+  companyId?: string | null;
 }) {
   const L = LABELS[lang];
   const [open, setOpen] = useState(false);
@@ -41,7 +44,8 @@ export default function SendReminderButton({
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch("/api/admin/send-reminder", { method: "POST" });
+      const qs = companyId ? `?company=${encodeURIComponent(companyId)}` : "";
+      const res = await fetch(`/api/admin/send-reminder${qs}`, { method: "POST" });
       const data = await res.json();
       setResult({ ok: res.ok && !data.error, message: data.message || data.error });
     } catch {
