@@ -42,7 +42,7 @@ export default async function AdminSimulationsPage() {
     <div className="p-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900">
-          {lang === "EN" ? "Phishing Simulation" : "Phishing Simülasyonu"}
+          {lang === "EN" ? "Phishing Test" : "Phishing Testi"}
         </h1>
         <p className="text-slate-500 mt-1">
           {lang === "EN"
