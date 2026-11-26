@@ -166,7 +166,7 @@ export function generateCertificatePdf(opts: CertificateData): Buffer {
     doc.setFontSize(7);
     doc.setTextColor(...GRAY);
     doc.text(ct.idLabel, W - 24, 23, { align: "right" });
-    doc.setFont("courier", "normal");
+    doc.setFont(font.regular, "normal"); // sertifika no da Poppins
     doc.setFontSize(9);
     doc.setTextColor(...BLACK);
     doc.text(opts.certNo, W - 24, 28, { align: "right" });

@@ -4,11 +4,97 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Kurumsal renk paleti (Waternet Purunity).
+ * Uygulamadaki Tailwind renk ölçekleri bu palete göre yeniden tanımlanır; böylece
+ * tüm sayfalar (blue-*, slate-*, green-*, sky-*, indigo-*) tek yerden temalanır.
+ *   Blue        #19a5d3  → blue-600 (ana renk)
+ *   Light Blue  #6ecbdc  → blue-400
+ *   Light Blue2 #b0dae4  → blue-200
+ *   White       #fff8f3  → slate-50 (sayfa zemini)
+ *   Black       #1e1914  → slate-900 (metin)
+ *   Gray        #818486  → slate-500
+ *   Green       #52c391  → green-500
+ *   Accent 1    #ffb9b9, Accent 2 #c3c350 → brand-accent1 / brand-accent2
+ *   Gradient    #19a5d3 → #6ecbdc (bg-brand-gradient)
+ */
+@theme {
+  --color-blue-50: #edf8fc;
+  --color-blue-100: #d6eff8;
+  --color-blue-200: #b0dae4;
+  --color-blue-300: #8fd4e4;
+  --color-blue-400: #6ecbdc;
+  --color-blue-500: #3fb8da;
+  --color-blue-600: #19a5d3;
+  --color-blue-700: #1589b0;
+  --color-blue-800: #136f8e;
+  --color-blue-900: #115a73;
+  --color-blue-950: #0a3a4b;
+
+  --color-sky-50: #edf8fc;
+  --color-sky-100: #d6eff8;
+  --color-sky-200: #b0dae4;
+  --color-sky-300: #8fd4e4;
+  --color-sky-400: #6ecbdc;
+  --color-sky-500: #4fc0d8;
+  --color-sky-600: #2fa9c4;
+  --color-sky-700: #238aa2;
+
+  --color-indigo-500: #4fc0d8;
+  --color-indigo-600: #6ecbdc;
+  --color-indigo-700: #3fb8da;
+
+  --color-slate-50: #fff8f3;
+  --color-slate-100: #f4eee9;
+  --color-slate-200: #e6e0db;
+  --color-slate-300: #cfcac6;
+  --color-slate-400: #a4a6a8;
+  --color-slate-500: #818486;
+  --color-slate-600: #5e5a57;
+  --color-slate-700: #45403c;
+  --color-slate-800: #2f2a26;
+  --color-slate-900: #1e1914;
+  --color-slate-950: #120e0b;
+
+  --color-green-50: #edf9f3;
+  --color-green-100: #d4f1e3;
+  --color-green-200: #a9e3c8;
+  --color-green-300: #82d6b0;
+  --color-green-400: #68cca0;
+  --color-green-500: #52c391;
+  --color-green-600: #3aa878;
+  --color-green-700: #2e8761;
+  --color-green-800: #276a4d;
+  --color-green-900: #20563f;
+
+  /* violet → Accent 2 (#c3c350) tonları */
+  --color-violet-50: #fafae9;
+  --color-violet-100: #f2f2d3;
+  --color-violet-200: #e4e4a8;
+  --color-violet-500: #c3c350;
+  --color-violet-600: #a3a33a;
+  --color-violet-700: #82822e;
+
+  --color-brand-blue: #19a5d3;
+  --color-brand-light-blue: #6ecbdc;
+  --color-brand-light-blue-2: #b0dae4;
+  --color-brand-white: #fff8f3;
+  --color-brand-black: #1e1914;
+  --color-brand-gray: #818486;
+  --color-brand-green: #52c391;
+  --color-brand-accent1: #ffb9b9;
+  --color-brand-accent2: #c3c350;
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(90deg, #19a5d3 0%, #6ecbdc 100%);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-sans); /* her yerde Poppins */
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -50,32 +136,32 @@
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #1e1914;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: #1e1914;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: #1e1914;
+  --primary: #19a5d3;
+  --primary-foreground: #ffffff;
+  --secondary: #f4eee9;
+  --secondary-foreground: #1e1914;
+  --muted: #f4eee9;
+  --muted-foreground: #818486;
+  --accent: #edf8fc;
+  --accent-foreground: #1e1914;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: #e6e0db;
+  --input: #e6e0db;
+  --ring: #6ecbdc;
+  --chart-1: #19a5d3;
+  --chart-2: #6ecbdc;
+  --chart-3: #52c391;
+  --chart-4: #c3c350;
+  --chart-5: #ffb9b9;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1e1914;
+  --sidebar-primary: #19a5d3;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);

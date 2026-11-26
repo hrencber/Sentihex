@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Shield,
   LayoutDashboard,
   Building2,
   Users,
@@ -26,6 +25,7 @@ import {
 import { logout } from "@/lib/actions/auth";
 import { getT } from "@/lib/i18n";
 import type { SessionPayload } from "@/lib/session";
+import BrandMark from "@/components/BrandMark";
 import type { Role } from "@/generated/prisma/client";
 
 type MenuSection = "main" | "profile";
@@ -195,8 +195,8 @@ export default function AdminShell({
         {/* Brand + toggle */}
         {open ? (
           <div className="flex items-center gap-3 px-4 py-4">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-blue-600 shadow-sm shadow-blue-500/20">
-              <Shield className="h-5 w-5 text-white" />
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-brand-gradient shadow-sm shadow-blue-500/20">
+              <BrandMark className="h-6 w-6 text-white" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">Sentihex</p>
@@ -214,11 +214,11 @@ export default function AdminShell({
           <div className="flex justify-center px-2 py-4">
             <button
               onClick={() => setOpen(true)}
-              className="group relative flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 shadow-sm shadow-blue-500/20 transition-colors hover:bg-blue-700"
+              className="group relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient shadow-sm shadow-blue-500/20 transition-colors hover:opacity-90"
               aria-label={t.sidebarExpand}
               title={t.sidebarOpen}
             >
-              <Shield className="h-5 w-5 text-white transition-opacity duration-150 group-hover:opacity-0" />
+              <BrandMark className="h-6 w-6 text-white transition-opacity duration-150 group-hover:opacity-0" />
               <PanelLeftOpen className="absolute h-5 w-5 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
             </button>
           </div>

@@ -34,7 +34,7 @@ const BRAND_FALLBACK = "Sentihex";
 
 function resolveColor(branding?: Branding): string {
   const c = branding?.primaryColor?.trim();
-  return c && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c) ? c : "#2563eb";
+  return c && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c) ? c : "#19a5d3";
 }
 
 /**
@@ -78,7 +78,7 @@ export function renderBrandedEmail(opts: {
     : "";
 
   const preheaderDiv = preheader
-    ? `<div style="display:none;font-size:1px;color:#f1f5f9;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">${escapeHtml(preheader)}</div>`
+    ? `<div style="display:none;font-size:1px;color:#fff8f3;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">${escapeHtml(preheader)}</div>`
     : "";
 
   const html = `<!DOCTYPE html>
@@ -90,7 +90,7 @@ export function renderBrandedEmail(opts: {
 </head>
 <body style="margin:0;padding:0">
   ${preheaderDiv}
-  <div style="background:#f1f5f9;padding:28px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+  <div style="background:#fff8f3;padding:28px 0;font-family:Poppins,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08)">
       <tr>
         <td style="background:${color};padding:20px 28px">${headerInner}</td>
@@ -103,7 +103,7 @@ export function renderBrandedEmail(opts: {
       </tr>
       <tr><td style="padding:8px 28px 0"><table role="presentation" cellpadding="0" cellspacing="0">${cta}</table></td></tr>
       <tr>
-        <td style="padding:16px 28px 28px;border-top:1px solid #f1f5f9">
+        <td style="padding:16px 28px 28px;border-top:1px solid #f4eee9">
           <p style="color:#94a3b8;font-size:12px;margin:0">${escapeHtml(brandName)} • Security Awareness Training</p>
           ${footer}
         </td>

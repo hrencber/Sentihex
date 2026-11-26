@@ -129,7 +129,7 @@ export default function CertificateView({ data, downloadHref }: { data: Certific
                 <div style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.12em", color: PALETTE.gray, textTransform: "uppercase" }}>
                   {text.idLabel}
                 </div>
-                <div style={{ fontSize: "12px", fontWeight: 500, color: PALETTE.black, fontFamily: "ui-monospace, monospace", marginTop: "2px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 500, color: PALETTE.black, letterSpacing: "0.04em", marginTop: "2px" }}>
                   {certNo}
                 </div>
               </div>

@@ -6,13 +6,13 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import BrandMark from "@/components/BrandMark";
 import {
   AlertCircle,
   ArrowLeft,
   Check,
   Copy,
   Loader2,
-  ShieldCheck,
   Smartphone,
 } from "lucide-react";
 
@@ -103,8 +103,8 @@ export default function TwoFactorForm(props: Props) {
     <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-slate-50 to-blue-100 py-10">
       <div className="mx-4 w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 shadow-lg shadow-blue-500/30">
-            <ShieldCheck className="h-8 w-8 text-white" />
+          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-brand-gradient shadow-lg shadow-blue-500/30">
+            <BrandMark className="h-10 w-10 text-white" title="Sentihex" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Sentihex</h1>
         </div>

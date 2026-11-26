@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Shield, AlertCircle, Loader2, Globe, KeyRound, CheckCircle2 } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
+import { AlertCircle, Loader2, Globe, KeyRound, CheckCircle2 } from "lucide-react";
 
 type Lang = "TR" | "EN";
 
@@ -99,8 +100,8 @@ export default function LoginPage() {
       <div className="mx-4 w-full max-w-md">
         {/* Logo */}
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 shadow-lg shadow-blue-500/30">
-            <Shield className="h-8 w-8 text-white" />
+          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-brand-gradient shadow-lg shadow-blue-500/30">
+            <BrandMark className="h-10 w-10 text-white" title="Sentihex" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Sentihex</h1>
           <p className="mt-1 text-sm text-slate-500">{tr.subtitle}</p>

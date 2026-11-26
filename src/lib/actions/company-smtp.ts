@@ -259,7 +259,7 @@ export async function testCompanySmtpConnection(
         to: testEmailAddress,
         subject: "Sentihex — SMTP Connection Test",
         html: `
-          <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:20px">
+          <div style="font-family:Poppins,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:20px">
             <h2 style="color:#16a34a">SMTP Connection Successful</h2>
             <p>This is a test email from Sentihex. Your company SMTP configuration is working correctly.</p>
             <p style="color:#64748b;font-size:13px">Sent at: ${new Date().toISOString()}</p>
