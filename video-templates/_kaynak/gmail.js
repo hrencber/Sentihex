@@ -31,7 +31,7 @@ window.CLIENT = (function () {
     const details = `<div class="g-details">
       <table>
         <tr><td>${L("kimden:", "from:")}</td><td><b>${name}</b> &lt;${email}&gt;</td></tr>
-        <tr><td>${L("alıcı:", "to:")}</td><td>${c.persona.email}</td></tr>
+        <tr><td>${L("alıcı:", "to:")}</td><td>${c.persona.name} &lt;${c.persona.email}&gt;</td></tr>
         <tr><td>${L("tarih:", "date:")}</td><td>${c.dateLong} ${c.timeShort}</td></tr>
         <tr><td>${L("konu:", "subject:")}</td><td>${c.val(S.subject)}</td></tr>
         <tr><td>${L("gönderen:", "mailed-by:")}</td><td>${c.val(S.mailedBy)}</td></tr>
@@ -53,7 +53,7 @@ window.CLIENT = (function () {
             <div class="g-from-l"><span class="g-name">${name}</span> <span class="g-addr" id="g-sender">&lt;${email}&gt;</span></div>
             <div class="g-from-r"><span class="g-date">${c.gmailDate}</span>${ib("star")}${ib("sentiment_satisfied")}${ib("reply")}${ib("more_vert")}</div>
           </div>
-          <div class="g-to" id="g-to">${L("Alıcı: ben", "to me")}${ms("arrow_drop_down")}${details}</div>
+          <div class="g-to" id="g-to">${L("Alıcı:", "to")}&nbsp;${c.persona.name} &lt;${c.persona.email}&gt;${ms("arrow_drop_down")}${details}</div>
           <div class="mail-body g-body">${S.body(c)}</div>
           ${attachments(c)}
         </div>
