@@ -1,0 +1,47 @@
+/* ============ Gmail — açık e-posta alanı ============ */
+body{background:#fff;color:#1f1f1f;font-family:"Google Sans",Roboto,Arial,sans-serif}
+.ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;width:1em;height:1em;overflow:hidden;white-space:nowrap;direction:ltr;letter-spacing:normal;text-transform:none;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 20;user-select:none;flex:none}
+html:not(.ms-ready) .ms{visibility:hidden}
+.ms.sm{font-size:16px}
+.ms.xs{font-size:14px}
+
+.g-frame{width:min(1220px,calc(100vw - 32px));margin:0 auto;padding:18px 0 40px}
+.g-ib{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:#444746;flex:none}
+
+.g-subj{display:flex;align-items:center;gap:10px;padding:0 0 14px 56px}
+.g-subj h2{margin:0;font:400 22px/28px "Google Sans",Roboto,sans-serif;color:#1f1f1f}
+.g-chip{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 3px 0 6px;border-radius:4px;background:#ddd;font:12px Roboto,Arial,sans-serif;color:#444;white-space:nowrap;flex:none}
+.g-subj-r{display:flex;margin-left:auto;flex:none}
+
+.g-msg{display:flex;gap:16px}
+.g-av{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;overflow:hidden;color:#fff;font:500 18px "Google Sans",Roboto,sans-serif}
+.g-msg-main{flex:1;min-width:0}
+.g-from{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.g-from-l{padding-top:1px;line-height:20px}
+.g-name{font:700 14px "Google Sans",Roboto,sans-serif;color:#1f1f1f}
+.g-addr{font:12px Roboto,Arial,sans-serif;color:#5e5e5e;letter-spacing:.2px;padding:1px 2px}
+.g-from-r{display:flex;align-items:center;flex:none;margin-top:-10px}
+.g-date{font:12px Roboto,Arial,sans-serif;color:#5e5e5e;margin-right:8px;letter-spacing:.2px}
+.g-to{position:relative;display:inline-flex;align-items:center;margin-top:-6px;font:12px Roboto,Arial,sans-serif;color:#5e5e5e;cursor:pointer}
+.g-details{display:none;position:absolute;left:0;top:22px;z-index:10;min-width:480px;padding:16px 20px;border-radius:8px;background:#fff;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);cursor:default}
+.g-to.open .g-details{display:block}
+.g-details table{border-collapse:collapse;font-size:12px;color:#1f1f1f}
+.g-details td{padding:3px 0;vertical-align:top}
+.g-details td:first-child{padding-right:14px;color:#5e5e5e;text-align:right;white-space:nowrap}
+.g-details .ms{vertical-align:-3px}
+.g-a{color:#0b57d0}
+.g-body{margin-top:26px;padding-right:56px;overflow-x:auto}
+.g-body .em-plain{font:small/1.45 Arial,Helvetica,sans-serif;font-size:14px;color:#222}
+.g-body .em-plain a.lnk{color:#1155cc}
+
+.g-att{margin-top:26px;padding-top:16px;border-top:1px solid #e0e0e0}
+.g-att-h{display:flex;align-items:center;gap:4px;font:500 14px "Google Sans",Roboto,sans-serif;color:#444746}
+.g-att-list{display:flex;gap:16px;margin-top:14px}
+.g-att-card{width:270px;border:1px solid #dadce0;border-radius:8px;overflow:hidden;background:#fff}
+.g-att-prev{display:flex;align-items:center;justify-content:center;height:86px;background:#f1f3f4;font:700 26px Consolas,monospace;color:#9aa0a6}
+.g-att-name{display:flex;align-items:center;gap:8px;padding:10px 10px;font:500 13px "Google Sans",Roboto,sans-serif;color:#1f1f1f}
+.g-att-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.g-actions{display:flex;gap:12px;padding:36px 0 0 56px}
+.g-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 24px 0 16px;border:1px solid #747775;border-radius:20px;font:500 14px "Google Sans",Roboto,sans-serif;color:#444746;letter-spacing:.25px}
+.g-btn.round{width:40px;padding:0;justify-content:center}

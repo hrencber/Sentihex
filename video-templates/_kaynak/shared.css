@@ -1,0 +1,194 @@
+/* ============ Ortak: ipucu katmanı, URL balonu, sonuç kartı ============ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+[data-url]{cursor:pointer}
+
+#sh-url{position:fixed;left:0;bottom:0;z-index:60;max-width:60vw;padding:4px 10px 5px 8px;font:12px/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:#202124;background:#f1f3f4;border:1px solid #c4c7c5;border-left:0;border-bottom:0;border-top-right-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .12s;pointer-events:none}
+#sh-url.on{opacity:1}
+
+.sh-flag{position:relative;z-index:2;outline:3px solid #f59e0b;outline-offset:4px;border-radius:6px;animation:shpulse 1.6s ease-in-out infinite}
+.sh-flag.sh-good{outline-color:#16a34a;animation-name:shpulseg}
+.sh-flag.sh-fill{color:#1c1917!important}
+.sh-flag.sh-fill.sh-bad{background:rgba(253,224,71,.55)!important;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sh-flag.sh-fill.sh-good{background:rgba(187,247,208,.8)!important}
+@keyframes shpulse{0%,100%{box-shadow:0 0 0 4px rgba(245,158,11,.35)}50%{box-shadow:0 0 0 11px rgba(245,158,11,.12)}}
+@keyframes shpulseg{0%,100%{box-shadow:0 0 0 4px rgba(22,163,74,.3)}50%{box-shadow:0 0 0 11px rgba(22,163,74,.1)}}
+
+#sh-layer{position:fixed;inset:0;pointer-events:none;z-index:50}
+.sh-callout{position:absolute;left:0;top:0;width:min(380px,calc(100vw - 24px));padding:12px 16px 14px;border-radius:12px;background:#0f172a;color:#f8fafc;font:15px/1.5 "Segoe UI","Google Sans",Roboto,Arial,sans-serif;box-shadow:0 18px 40px -12px rgba(15,23,42,.55),0 0 0 1px rgba(255,255,255,.06) inset;animation:shin .28s ease-out}
+.sh-callout p{margin:6px 0 0}
+.sh-c-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh-c-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.sh-callout.bad .sh-c-tag{background:#f59e0b;color:#1c1917}
+.sh-callout.good .sh-c-tag{background:#22c55e;color:#052e16}
+.sh-c-n{font-size:12px;color:#94a3b8;font-weight:600}
+.sh-arrow{position:absolute;top:-7px;left:var(--ax,30px);width:14px;height:14px;margin-left:-7px;background:#0f172a;transform:rotate(45deg);border-radius:2px}
+.sh-callout.above .sh-arrow{top:auto;bottom:-7px}
+@keyframes shin{from{opacity:0;margin-top:6px}to{opacity:1;margin-top:0}}
+
+#sh-verdict{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0);backdrop-filter:blur(0);transition:background .35s,backdrop-filter .35s}
+#sh-verdict.on{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
+.sh-v-card{width:min(560px,calc(100vw - 48px));padding:32px 36px 30px;border-radius:20px;background:#fff;text-align:center;font-family:"Segoe UI","Google Sans",Roboto,Arial,sans-serif;box-shadow:0 30px 80px -20px rgba(15,23,42,.5);transform:translateY(14px) scale(.97);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+#sh-verdict.on .sh-v-card{transform:none;opacity:1}
+.sh-v-icon{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center}
+.sh-v-card.bad .sh-v-icon{background:#fee2e2;color:#dc2626}
+.sh-v-card.good .sh-v-icon{background:#dcfce7;color:#16a34a}
+.sh-v-chip{display:block;width:max-content;margin:14px auto 0;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.sh-v-card.bad .sh-v-chip{background:#fef2f2;color:#b91c1c}
+.sh-v-card.good .sh-v-chip{background:#f0fdf4;color:#15803d}
+.sh-v-card h2{margin:12px 0 0;font-size:24px;line-height:1.3;color:#0f172a;font-weight:700}
+.sh-v-card p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#475569}
+
+#sh-help{position:fixed;right:16px;bottom:16px;z-index:80;padding:14px 18px;border-radius:12px;background:#0f172a;color:#e2e8f0;font:13px/1.5 "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#sh-help dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:8px 0 0}
+#sh-help dt{font-family:Consolas,monospace;color:#fbbf24}
+#sh-help dd{margin:0}
+
+/* ============ E-posta gövdeleri (gönderenin kendi HTML'i gibi) ============ */
+.mail-body{color:#222;font:14px/1.5 Arial,Helvetica,sans-serif}
+.mail-body a.plain{color:inherit;text-decoration:none}
+.mail-body a.lnk{color:#1155cc;text-decoration:underline}
+.em{max-width:640px;margin:0 auto}
+.em p{margin:0 0 12px}
+
+/* Google kart şablonu (gerçek Google güvenlik e-postasının düzeni) */
+.em-gcard{max-width:516px;text-align:center}
+.gc-card{border:thin solid #dadce0;border-radius:8px;padding:40px 40px 32px}
+.glogo{display:inline-block;margin-bottom:16px}
+.gc-icon{margin:4px 0 6px}
+.gc-title{font:400 24px/32px "Google Sans",Roboto,Arial,sans-serif;color:rgba(0,0,0,.87)}
+.g-acct{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding-bottom:24px;border-bottom:thin solid #dadce0;font:14px/20px "Google Sans",Roboto,Arial,sans-serif;color:rgba(0,0,0,.87)}
+.g-acct-av{display:inline-flex;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;align-items:center;justify-content:center}
+.gc-text{padding-top:20px;font:14px/20px Roboto,Arial,sans-serif;color:rgba(0,0,0,.87)}
+.gc-text p{margin:0}
+.gc-btn{display:inline-block;margin-top:32px;padding:12px 24px;border-radius:9999px;background:#0b57d0;color:#fff!important;font:500 14px/16px "Google Sans",Roboto,Arial,sans-serif;text-decoration:none}
+.gc-small{margin-top:20px!important;font-size:12px;line-height:16px;color:#5f6368}
+.gc-small a.lnk{color:#4285f4;text-decoration:none}
+.g-foot{padding-top:12px;font:11px/18px Roboto,Arial,sans-serif;color:rgba(0,0,0,.54);text-align:center}
+
+/* Google Drive paylaşım */
+.em-share{max-width:600px;font-family:"Google Sans",Roboto,Arial,sans-serif}
+.share-card{border:1px solid #dadce0;border-radius:8px;padding:28px 32px}
+.share-head{display:flex;align-items:center;gap:12px}
+.share-head h2{margin:0;font-weight:400;font-size:22px;color:#1f1f1f}
+.share-av{display:inline-flex;flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-size:18px;align-items:center;justify-content:center}
+.share-av.sm{width:28px;height:28px;font-size:13px}
+.share-line{margin:18px 0 0!important;font-size:14px;color:#444746}
+.share-msg{display:flex;gap:10px;margin-top:16px;padding:12px 14px;border-radius:8px;background:#f0f4f9}
+.share-msg p{margin:3px 0 0;font-size:14px;color:#1f1f1f}
+.share-file{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px 10px 12px;border:1px solid #dadce0;border-radius:24px;font-size:14px;color:#1f1f1f}
+.btn-g{display:table;margin-top:22px;padding:10px 24px;border-radius:999px;background:#0b57d0;color:#fff!important;font-weight:500;font-size:14px;text-decoration:none}
+.share-foot{padding:16px 32px 0;font-size:12px;line-height:18px;color:#5f6368}
+.share-foot p{margin:0 0 6px}
+.share-brand{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#5f6368}
+
+/* Coca-Cola */
+.em-coke{max-width:560px;text-align:center}
+.coke-logo{font:italic 46px/1.1 "Brush Script MT","Segoe Script","Lucida Handwriting",cursive;color:#f40009;margin:4px 0 14px}
+.coke-card{border-radius:10px;background:#000;color:#fff;padding:30px 34px 26px}
+.coke-kicker{margin:0!important;font:800 15px/1.4 Arial,sans-serif;letter-spacing:.12em;color:#ff2a2a}
+.coke-sub{margin:6px 0 0!important;font-size:14px;color:#ddd}
+.coke-title{margin:4px 0 0!important;font:800 26px/1.2 Arial,sans-serif}
+.coke-img{margin:18px 0 8px}
+.coke-text{font-size:14px;color:#eee;display:inline}
+.coke-btn{display:table;margin:22px auto 0;padding:13px 34px;border-radius:6px;background:#e10a1a;color:#fff!important;font:800 15px Arial,sans-serif;letter-spacing:.06em;text-decoration:none}
+.coke-small{margin:18px 0 0!important;font-size:11px;color:#9a9a9a}
+.coke-foot{margin-top:14px!important;font-size:11px;color:#888}
+.coke-foot a{color:#888}
+
+/* PayPal */
+.em-pp{max-width:600px;background:#f5f7fa;padding:26px;border-radius:6px}
+.pp-card{background:#fff;border-radius:12px;padding:30px 34px}
+.pp-logo{margin-bottom:18px}
+.pp-card h2{margin:0 0 10px;font:700 26px/1.25 "Helvetica Neue",Arial,sans-serif;color:#001c64}
+.pp-card p{color:#2c2e2f;font-size:15px}
+.pp-amount{display:grid;margin:16px 0 18px;padding:16px 18px;border-radius:10px;background:#f1f6fe}
+.pp-amount span{font-size:13px;color:#545d68}
+.pp-amount strong{font-size:30px;line-height:1.3;color:#001c64}
+.pp-amount em{font-style:normal;font-size:13px;color:#545d68}
+.pp-note{border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px}
+.pp-note-h{margin:0 0 6px!important;font-weight:700;font-size:13px!important;color:#2c2e2f}
+.pp-note p:last-child{margin:0;font-size:14px;color:#3f4650}
+.pp-btn{display:table;margin:22px auto 6px;padding:13px 30px;border-radius:999px;background:#003087;color:#fff!important;font:700 15px Arial,sans-serif;text-decoration:none}
+.pp-meta{width:100%;margin-top:18px;border-collapse:collapse;font-size:13px;color:#545d68}
+.pp-meta td{padding:7px 0;border-top:1px solid #eef0f2}
+.pp-meta td:last-child{text-align:right;color:#2c2e2f}
+.pp-foot{margin:16px 6px 0!important;font-size:11px;line-height:1.6;color:#6c7378;text-align:center}
+
+/* OneDrive */
+.em-od{max-width:600px;font-family:"Segoe UI",Arial,sans-serif}
+.od-card{border:1px solid #e1e1e1;border-radius:4px;padding:30px 36px 18px}
+.od-card p{font-size:15px;color:#323130;line-height:1.55}
+.od-logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;font:600 24px "Segoe UI",Arial,sans-serif;color:#0078d4}
+.od-bar{height:8px;border-radius:4px;background:#edebe9;overflow:hidden;margin:4px 0 6px}
+.od-bar span{display:block;height:100%;background:#d13438}
+.od-usage{font-size:12px!important;color:#605e5c!important}
+.od-btn{display:inline-block;margin:6px 0 22px;padding:11px 24px;border-radius:2px;background:#0078d4;color:#fff!important;font:600 15px "Segoe UI",Arial,sans-serif;text-decoration:none}
+.od-foot{padding:16px 36px;font-size:12px;color:#605e5c}
+.od-foot p{margin:0 0 6px}
+.od-foot a{color:#0078d4;text-decoration:none}
+.ms-logo{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font:600 15px "Segoe UI",Arial,sans-serif;color:#737373}
+
+/* Sahte Google şifre uyarısı */
+.em-alert{max-width:580px}
+.al-card{border:1px solid #e0e0e0;border-radius:4px;overflow:hidden}
+.al-top{padding:22px 28px 14px}
+.al-top .glogo{margin:0}
+.al-banner{padding:24px 28px;background:#d32f2f;color:#fff;font:400 24px/1.3 Roboto,Arial,sans-serif}
+.al-body{padding:24px 28px 10px;font:14px/1.6 Roboto,Arial,sans-serif;color:#212121;background:#fafafa}
+.al-h{margin-bottom:4px!important;font-weight:700}
+.al-list{margin:0 0 14px;padding-left:20px;color:#424242}
+.al-btn{display:inline-block;margin:6px 0 20px;padding:11px 26px;border-radius:4px;background:#4285f4;color:#fff!important;font:700 14px Roboto,Arial,sans-serif;letter-spacing:.04em;text-decoration:none}
+.al-foot{margin-top:12px!important;font-size:11px;color:#9e9e9e;text-align:center}
+
+/* Google Takvim daveti */
+.em-cal{max-width:600px;font-family:Roboto,Arial,sans-serif}
+.cal-card{border:1px solid #dadce0;border-radius:8px;padding:24px}
+.cal-row{display:flex;gap:16px;align-items:flex-start}
+.cal-tile{display:grid;flex:none;width:58px;text-align:center;border:1px solid #dadce0;border-radius:6px;overflow:hidden}
+.cal-tile span{background:#1a73e8;color:#fff;font-size:11px;padding:2px 0}
+.cal-tile b{font-size:22px;line-height:30px;color:#3c4043}
+.cal-tile em{font-style:normal;font-size:11px;color:#5f6368;background:#f8f9fa;padding:2px 0}
+.cal-title{display:inline;font:500 20px/1.35 "Google Sans",Roboto,Arial,sans-serif;color:#3c4043}
+.cal-link{display:block;margin-top:4px;font-size:13px;color:#1a73e8;text-decoration:none}
+.cal-when{margin-top:6px;font-size:14px;color:#3c4043}
+.cal-desc{margin-top:18px;padding-top:16px;border-top:1px solid #e8eaed;font-size:14px;color:#3c4043}
+.cal-guests{font-size:13px;color:#3c4043}
+.cal-guests p{margin:0 0 3px}
+.cal-h{font-weight:500;color:#5f6368;margin-bottom:6px!important}
+.cal-rsvp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid #e8eaed;font-size:12px;color:#5f6368}
+.cal-chip{display:inline-block;margin-left:6px;padding:6px 14px;border:1px solid #dadce0;border-radius:4px;color:#1a73e8;font-weight:500;font-size:13px}
+.cal-foot{margin-top:12px!important;font-size:11px;line-height:1.6;color:#70757a}
+
+/* Düz metin (GitHub) */
+.em-plain{max-width:none;margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#242424}
+.em-plain p{margin:0 0 16px}
+.em-plain a.lnk{color:#115ea3;text-decoration:underline}
+
+/* DHL (sahte kargo) */
+.em-dhl{max-width:600px;font-family:Arial,Helvetica,sans-serif;border:1px solid #e5e5e5;border-radius:4px;overflow:hidden}
+.dhl-head{background:#ffcc00;padding:18px 26px}
+.dhl-logo{display:inline-block;font:italic 900 34px/1 Arial,sans-serif;color:#d40511;letter-spacing:-1px;transform:skewX(-8deg)}
+.dhl-body{padding:24px 26px 8px;font-size:14px;color:#333}
+.dhl-tbl{width:100%;margin:6px 0 16px;border-collapse:collapse;font-size:14px}
+.dhl-tbl td{padding:9px 0;border-bottom:1px solid #eee}
+.dhl-tbl td:last-child{text-align:right}
+.dhl-st{color:#d40511;font-weight:700}
+.dhl-btn{display:inline-block;margin:6px 0 22px;padding:12px 30px;border-radius:4px;background:#d40511;color:#fff!important;font:700 15px Arial,sans-serif;text-decoration:none}
+.dhl-foot{margin:0!important;padding:12px 26px;background:#f2f2f2;font-size:11px;color:#777}
+
+/* Microsoft güvenlik kodu (gerçek düzen) */
+.em-mscode{max-width:none;margin:0;font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;color:#2a2a2a}
+.em-mscode p{margin:0 0 14px}
+.msc-brand{font-size:17px;color:#707070}
+.msc-title{font-size:41px;line-height:1.15;color:#2672ec}
+.msc-link{color:#2672ec!important}
+.msc-code{font-size:15px;font-weight:700;color:#2a2a2a;letter-spacing:.04em}
+.msc-foot{margin-top:22px!important;font-size:12px;color:#707070}
+.msc-foot a.lnk{color:#2672ec;text-decoration:none}
+
+/* İK (benzer alan adı) */
+.em-hr{max-width:600px;font-family:"Segoe UI",Arial,sans-serif;border:1px solid #e3e3e3;border-radius:6px;overflow:hidden}
+.hr-bar{padding:16px 26px;background:#1f3b57;color:#fff;font-size:16px;font-weight:600;letter-spacing:.02em}
+.hr-body{padding:22px 26px 8px;font-size:14px;color:#323130}
+.hr-btn{display:inline-block;margin:4px 0 20px;padding:11px 26px;border-radius:4px;background:#1f6fb2;color:#fff!important;font:600 14px "Segoe UI",Arial,sans-serif;text-decoration:none}
