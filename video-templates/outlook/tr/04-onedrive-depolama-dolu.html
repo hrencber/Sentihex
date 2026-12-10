@@ -303,13 +303,13 @@ window.SCENARIOS = (function () {
       id: "s1", no: "01", slug: { TR: "google-dokuman-paylasimi", EN: "google-doc-share" },
       verdict: "PHISHING",
       title: { TR: "Google Doküman paylaşımı", EN: "Google Doc share" },
-      from: { name: { TR: "Lütfi Can", EN: "Luke Johnson" }, email: { TR: "lutfi.can8000@gmail.com", EN: "luke.json8000@gmail.com" }, color: "#4db6ac" },
+      from: { name: { TR: "Lütfi Can", EN: "Luke Johnson" }, email: { TR: "lutfi.can8000@gmail.com", EN: "luke.johnson8000@gmail.com" }, color: "#4db6ac" },
       mailedBy: "gmail.com", signedBy: "gmail.com",
       subject: { TR: "Doküman paylaşıldı: \"2026 Departman Bütçesi\"", EN: "Document shared with you: \"2026 Department Budget\"" },
       preview: { TR: "Lütfi Can sizi aşağıdaki dokümanı düzenlemeye davet etti", EN: "Luke Johnson has invited you to edit the following document" },
       ago: 12,
       body: (c) => {
-        const L = c.L, n = L("Lütfi Can", "Luke Johnson"), m = L("lutfi.can8000@gmail.com", "luke.json8000@gmail.com");
+        const L = c.L, n = L("Lütfi Can", "Luke Johnson"), m = L("lutfi.can8000@gmail.com", "luke.johnson8000@gmail.com");
         return `<div class="em em-share">
           <div class="share-card">
             <div class="share-head"><span class="share-av" style="background:#4db6ac">${n[0]}</span><h2>${L(`${n} bir doküman paylaştı`, `${n} shared a document`)}</h2></div>
@@ -387,7 +387,7 @@ window.SCENARIOS = (function () {
       id: "s3", no: "03", slug: { TR: "paypal-fatura", EN: "paypal-invoice" },
       verdict: "PHISHING",
       title: { TR: "PayPal faturası", EN: "PayPal invoice" },
-      from: { name: { TR: "Faturalandırma Departmanı", EN: "Billing Department" }, email: "paypalservice@gmail.com", color: "#34a853" },
+      from: { name: { TR: "PayPal", EN: "PayPal" }, email: "paypalservice@gmail.com", color: "#34a853" },
       mailedBy: "gmail.com", signedBy: "gmail.com",
       subject: { TR: "Faturanız: 600,00 USD tutarında yeni fatura (#1031APAY)", EN: "Here's your invoice: $600.00 USD (#1031APAY)" },
       preview: { TR: "Faturalandırma departmanı, size 600,00 ABD doları tutarında bir fatura gönderdi", EN: "Billing Department sent you an invoice for $600.00" },
@@ -416,8 +416,8 @@ window.SCENARIOS = (function () {
       },
       flags: [
         { target: "sender", tone: "bad", text: {
-          TR: "Gönderen paypalservice@gmail.com — PayPal, faturalarını kişisel bir Gmail adresinden göndermez.",
-          EN: "The sender is paypalservice@gmail.com — PayPal never sends invoices from a personal Gmail address." } },
+          TR: "Gönderen adı \"PayPal\" ama adres paypalservice@gmail.com. PayPal faturaları service@paypal.com adresinden gelir; kişisel bir Gmail adresinden gelmez.",
+          EN: "The sender name says \"PayPal\" but the address is paypalservice@gmail.com. PayPal invoices come from service@paypal.com, never from a personal Gmail address." } },
         { target: "note", tone: "bad", text: {
           TR: "Bu 'satıcıdan not' içindeki sahte aciliyet duygusu, sizi harekete geçirmek için yaygın bir tekniktir.",
           EN: "A false sense of urgency in this 'note from seller' is a common technique to push you into action." } },
@@ -487,7 +487,7 @@ window.SCENARIOS = (function () {
       id: "s6", no: "05", slug: { TR: "sahte-google-sifre-uyarisi", EN: "fake-google-password-alert" },
       verdict: "PHISHING",
       title: { TR: "Sahte Google şifre uyarısı", EN: "Fake Google password alert" },
-      from: { name: { TR: "Google", EN: "Google" }, email: "cocacola@outlook.com", color: "#ea4335" },
+      from: { name: { TR: "Google", EN: "Google" }, email: { TR: "google.guvenlik.ekibi@outlook.com", EN: "google.security.team@outlook.com" }, color: "#ea4335" },
       mailedBy: "outlook.com", signedBy: "outlook.com",
       subject: { TR: "Birisi şifrenizi ele geçirmiş", EN: "Someone has your password" },
       preview: { TR: "Birisi az önce şifrenizi kullanarak Google Hesabınızda oturum açmayı denedi", EN: "Someone just used your password to try to sign in to your Google Account" },
@@ -509,7 +509,7 @@ window.SCENARIOS = (function () {
                 <li>${L("Tarayıcı: Firefox", "Browser: Firefox")}</li>
               </ul>
               <p>${L("Google bu oturum açma denemesini durdurdu. Şifrenizi derhal değiştirmelisiniz.", "Google stopped this sign-in attempt. You should change your password immediately.")}</p>
-              <a class="xl al-btn" data-url="https://cocacola.helpdesk.ae/account/recovery" data-flag="cta">${L("ŞİFREYİ DEĞİŞTİR", "CHANGE PASSWORD")}</a>
+              <a class="xl al-btn" data-url="${L("https://google-hesap-kurtarma.helpdesk.ae/recovery", "https://google-account-recovery.helpdesk.ae/recovery")}" data-flag="cta">${L("ŞİFREYİ DEĞİŞTİR", "CHANGE PASSWORD")}</a>
               <p>${L("Saygılarımızla,<br>Gmail Ekibi", "Best,<br>The Gmail Team")}</p>
             </div>
           </div>
@@ -518,17 +518,17 @@ window.SCENARIOS = (function () {
       },
       flags: [
         { target: "sender", tone: "bad", text: {
-          TR: "Gönderen cocacola@outlook.com — Google ile hiçbir ilgisi olmayan bir Outlook adresi. Google güvenlik uyarıları google.com'dan gelir.",
-          EN: "The sender is cocacola@outlook.com — an Outlook address that has nothing to do with Google. Google security alerts come from google.com." } },
+          TR: "Gönderen adı \"Google\" ama adres google.guvenlik.ekibi@outlook.com: herkesin ücretsiz açabileceği bir Outlook hesabı. Google güvenlik uyarıları yalnızca google.com'dan gelir.",
+          EN: "The sender name says \"Google\" but the address is google.security.team@outlook.com: a free Outlook account anyone can create. Google security alerts only come from google.com." } },
         { target: "cta", tone: "bad", url: true, text: {
-          TR: "Bu düğme google.com'a değil cocacola.helpdesk.ae'ye gidiyor — kimlik bilgilerinizi çalmak için kurulmuş sahte bir giriş sayfası.",
-          EN: "This button leads to cocacola.helpdesk.ae, not google.com — a fake login page built to steal your credentials." } },
+          TR: "Adres \"google\" ile başlıyor ama gerçek alan adı sondaki helpdesk.ae. \"google-hesap-kurtarma\" sadece bir alt alan adı; şifrenizi çalmak için kurulmuş sahte bir giriş sayfası.",
+          EN: "The address starts with \"google\", but the real domain is the helpdesk.ae at the end. \"google-account-recovery\" is just a subdomain of a fake sign-in page built to steal your password." } },
       ],
       result: {
         title: { TR: "Bu sahte bir Google güvenlik uyarısı.", EN: "This is a fake Google security alert." },
         text: {
-          TR: "Google'dan geliyormuş gibi görünse de cocacola@outlook.com adresinden gönderilmiş ve \"Şifreyi değiştir\" düğmesi google.com yerine cocacola.helpdesk.ae'ye gidiyor. Şifrenizi girmeden önce daima göndereni ve bağlantıyı kontrol edin!",
-          EN: "It claims to be Google but was sent from cocacola@outlook.com, and the \"Change password\" button leads to cocacola.helpdesk.ae instead of google.com. Always check the sender and the link before entering your password!" },
+          TR: "Google adını kullanıyor ama kişisel bir Outlook hesabından (google.guvenlik.ekibi@outlook.com) gönderilmiş ve \"Şifreyi değiştir\" düğmesi google.com yerine helpdesk.ae alan adına gidiyor. Şifrenizi girmeden önce daima gönderen adresini ve bağlantının gerçek alan adını kontrol edin!",
+          EN: "It uses Google's name but was sent from a personal Outlook account (google.security.team@outlook.com), and the \"Change password\" button goes to the helpdesk.ae domain instead of google.com. Always check the sender address and the link's real domain before entering your password!" },
       },
     },
 
@@ -579,7 +579,7 @@ window.SCENARIOS = (function () {
       id: "s9", no: "07", slug: { TR: "ucretsiz-pixel-davetiyesi", EN: "free-pixel-invitation" },
       verdict: "PHISHING",
       title: { TR: "Ücretsiz Pixel davetiyesi", EN: "Free Pixel invitation" },
-      from: { name: { TR: "Can Sevinç", EN: "James Smith" }, email: "pixel-giveaway@googlle.com", color: "#a142f4" },
+      from: { name: { TR: "Can Sevinç", EN: "James Smith" }, email: { TR: "can.sevinc@googlle.com", EN: "james.smith@googlle.com" }, color: "#a142f4" },
       mailedBy: "googlle.com", signedBy: "googlle.com",
       subject: {
         TR: "Davet: Ücretsiz Pixel 7 Pro - Onay Görüşmesi @ 26 Haz 2026 Cum 13:00 - 14:00 (GMT+3)",
