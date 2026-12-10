@@ -14,9 +14,13 @@
     TR: { first: "Ayşe", last: "Kaya" },
     EN: { first: "John", last: "Sparkman" },
   };
-  // Kullanıcı adı formatı şirkete göre: waternet = ad.soyad, purunity = adın baş harfi + soyad
+  // Şirket dile göre: Türkçe = waternet.com.tr (ad.soyad@), İngilizce = purunity.co (adın baş harfi + soyad@)
+  const COMPANY = {
+    TR: { domain: "waternet.com.tr", fake: "watemet.com.tr", userFormat: "first.last" },
+    EN: { domain: "purunity.co", fake: "purunlty.co", userFormat: "flast" },
+  };
   const ascii = (t) => t.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
-  const userName = (p) => (C.userFormat === "flast" ? ascii(p.first)[0] + ascii(p.last) : `${ascii(p.first)}.${ascii(p.last)}`);
+  const userName = (p) => (COMPANY[lang].userFormat === "flast" ? ascii(p.first)[0] + ascii(p.last) : `${ascii(p.first)}.${ascii(p.last)}`);
 
   const TRM = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   const TRML = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -52,14 +56,14 @@
     const base = PERSONA[lang];
     const persona = {
       name: params.get("name") || `${base.first} ${base.last}`,
-      email: params.get("email") || `${userName(base)}@${C.domain}`,
+      email: params.get("email") || `${userName(base)}@${COMPANY[lang].domain}`,
       color: "#8e24aa",
     };
     const L = (tr, en) => (lang === "EN" ? en : tr);
     const now = new Date();
     const recv = new Date(now.getTime() - S.ago * 60000);
     const f = fmt(recv, lang);
-    const company = { domain: C.domain, fake: C.fakeDomain };
+    const company = COMPANY[lang];
     const pick = (o) => (o && typeof o === "object" && "TR" in o ? o[lang] : o);
     const out = {
       lang, L, persona, S, now, recv, company, pick,
@@ -73,7 +77,7 @@
     return out;
   }
   function fill(t) {
-    return typeof t === "string" ? t.replace(/\{domain\}/g, C.domain).replace(/\{fake\}/g, C.fakeDomain) : t;
+    return typeof t === "string" ? t.replace(/\{domain\}/g, COMPANY[lang].domain).replace(/\{fake\}/g, COMPANY[lang].fake) : t;
   }
 
   /* ------------------------------------------------ çizim */

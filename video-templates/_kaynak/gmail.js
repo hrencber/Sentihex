@@ -85,9 +85,6 @@ window.CLIENT = (function () {
 
   return {
     name: "gmail",
-    domain: "waternet.com.tr",
-    userFormat: "first.last",
-    fakeDomain: "watemet.com.tr",
     render,
     after,
     senderEl: () => document.getElementById("g-sender"),

@@ -94,9 +94,6 @@ window.CLIENT = (function () {
 
   return {
     name: "outlook",
-    domain: "purunity.co",
-    userFormat: "flast",
-    fakeDomain: "purunlty.co",
     render,
     after,
     senderEl: () => document.getElementById("o-sender-addr"),
