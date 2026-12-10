@@ -38,8 +38,8 @@ export const scenarios: ScenarioMeta[] = [
       TR: "Bu kimlik avı amaçlı bir e-posta.",
     },
     explanation: {
-      EN: "You must have spotted the look-alike URL. Be cautious about hyperlinks and attachments you open from emails — they may direct you to fraudulent websites.",
-      TR: "Özgün URL'ye benzeyen bir URL'yi tespit etmiş olmalısınız. E-postalardan açtığınız köprü ve eklere dikkat edin; sizi sahte web sitelerine yönlendirebilirler.",
+      EN: "The \"Open\" button goes to drive--spacefile.web instead of Google Drive (drive.google.com). Be cautious about hyperlinks and attachments you open from emails — they may direct you to fraudulent websites.",
+      TR: "\"Aç\" düğmesi Google Drive (drive.google.com) yerine drive--spacefile.web adresine gidiyor. E-postalardan açtığınız köprü ve eklere dikkat edin; sizi sahte web sitelerine yönlendirebilirler.",
     },
   },
   {

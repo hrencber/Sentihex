@@ -74,7 +74,7 @@ function Scenario1({ lang, activeTrick }: ScenarioProps) {
         <div className="relative mt-4">
           <Anchor>
             <Highlight active={activeTrick === 0}>
-              <FakeButton href="https://drive--google.com/file/d/1Aq8/edit" active={activeTrick === 0}>
+              <FakeButton href="https://drive--spacefile.web/file/d/1Aq8" active={activeTrick === 0}>
                 {pick(lang, "Open", "Aç")}
               </FakeButton>
             </Highlight>
@@ -84,8 +84,8 @@ function Scenario1({ lang, activeTrick }: ScenarioProps) {
               arrow="top"
               text={pick(
                 lang,
-                'Hovering over this link reveals it goes to the insecure imitation domain "drive--google.com."',
-                'Bu bağlantının üzerine gelince, sizi güvenli olmayan sahte "drive--google.com" alanına yönlendirdiği görülür.'
+                'Hovering over this link reveals it goes to "drive--spacefile.web", not Google Drive (drive.google.com).',
+                'Bu bağlantının üzerine gelince, sizi Google Drive (drive.google.com) yerine "drive--spacefile.web" adresine yönlendirdiği görülür.'
               )}
             />
           </Anchor>
