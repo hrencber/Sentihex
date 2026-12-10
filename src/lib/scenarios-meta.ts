@@ -78,12 +78,12 @@ export const scenarios: ScenarioMeta[] = [
       TR: "Hediye kartı dolandırıcılarından kurtulun.",
     },
     resultTitle: {
-      EN: "This is a scam hidden inside a real PayPal invoice.",
-      TR: "Bu, gerçek bir PayPal faturasının içine gizlenmiş bir dolandırıcılık.",
+      EN: "This is a fake PayPal invoice.",
+      TR: "Bu, sahte bir PayPal faturası.",
     },
     explanation: {
-      EN: "The phishers hid their scam behind PayPal's legitimate invoicing function to build trust.",
-      TR: "Dolandırıcılar, satıcıdan not ve diğer fatura alanlarının kullanımını gizlemek için durumun aciliyetini vurgulamış.",
+      EN: "The sender is paypalservice@gmail.com — PayPal never emails from a Gmail address — and the button leads to paypal.xyz, not paypal.com. The urgent \"call this number\" note is meant to rush you.",
+      TR: "Gönderen paypalservice@gmail.com — PayPal Gmail adresinden e-posta göndermez — ve buton paypal.com'a değil paypal.xyz'ye gidiyor. \"Hemen bu numarayı arayın\" notu sizi aceleye getirmek için yazılmış.",
     },
   },
   {
@@ -100,12 +100,12 @@ export const scenarios: ScenarioMeta[] = [
       TR: "Yeni sürüme geçmenin maliyetini merak ediyorum.",
     },
     resultTitle: {
-      EN: "This is a legitimate Dropbox email.",
-      TR: "Bu güvenli bir Dropbox e-postası.",
+      EN: "This is a legitimate OneDrive email.",
+      TR: "Bu güvenli bir OneDrive e-postası.",
     },
     explanation: {
-      EN: "This is a legitimate Dropbox communication. The sender \"dropboxmail.com\" is unusual but genuine, and the URL is a secure link (https) to \"dropbox.com.\"",
-      TR: "Bu gerçek bir Dropbox iletişimi. Gönderen \"dropboxmail.com\" alışılmadık ama Dropbox'a ait ve URL, \"dropbox.com\"a giden güvenli (https) bir bağlantı.",
+      EN: "This is a legitimate Microsoft OneDrive communication. The sender is \"microsoft.com\", Microsoft's own domain, and the URL is a secure link (https) to \"onedrive.live.com\".",
+      TR: "Bu gerçek bir Microsoft OneDrive iletişimi. Gönderen Microsoft'un kendi alan adı \"microsoft.com\" ve URL, \"onedrive.live.com\"a giden güvenli (https) bir bağlantı.",
     },
   },
   {
@@ -144,12 +144,12 @@ export const scenarios: ScenarioMeta[] = [
       TR: "Şifrenizi değiştirmeden önce dikkatle inceleyin.",
     },
     resultTitle: {
-      EN: "This email used a look-alike URL.",
-      TR: "Bu e-posta, özgün URL'ye benzeyen bir URL kullanmış.",
+      EN: "This is a fake Google security alert.",
+      TR: "Bu sahte bir Google güvenlik uyarısı.",
     },
     explanation: {
-      EN: "This is almost identical to an attack used to successfully hack politicians' emails. Always check URLs carefully!",
-      TR: "Bu, politikacıların e-postalarına başarıyla saldırmak için kullanılan bir yönteme çok benziyor. Daima URL'leri dikkatle kontrol edin!",
+      EN: "It claims to be Google but was sent from cocacola@outlook.com, and the \"Change password\" button leads to cocacola.helpdesk.ae instead of google.com. Always check the sender and the link before entering your password!",
+      TR: "Google'dan geliyormuş gibi görünse de cocacola@outlook.com adresinden gönderilmiş ve \"Şifreyi değiştir\" düğmesi google.com yerine cocacola.helpdesk.ae'ye gidiyor. Şifrenizi girmeden önce daima göndereni ve bağlantıyı kontrol edin!",
     },
   },
   {
@@ -170,8 +170,8 @@ export const scenarios: ScenarioMeta[] = [
       TR: "Bu gerçek bir uyarıyı temel alıyor ancak sahte bir giriş sayfasına bağlantı veriyor.",
     },
     explanation: {
-      EN: "The hackers tried to use Google to hide the actual link, which is from tinyurl. A similar email targeted think tanks and politicians.",
-      TR: "Saldırganlar asıl bağlantıyı (tinyurl) gizlemek için Google'ı kullanmaya çalışmış. Benzer bir e-posta, politika enstitülerini ve politikacıları hedeflemişti.",
+      EN: "It was sent from googlehelpdesk@gmail.com, a personal Gmail address rather than Google, and the real link is hidden behind tinyurl. A similar email targeted think tanks and politicians.",
+      TR: "Google yerine kişisel bir Gmail adresinden (googlehelpdesk@gmail.com) gönderilmiş ve asıl bağlantı tinyurl'ün arkasına gizlenmiş. Benzer bir e-posta, politika enstitülerini ve politikacıları hedeflemişti.",
     },
   },
   {
@@ -214,8 +214,8 @@ export const scenarios: ScenarioMeta[] = [
       TR: "Bu bir kimlik avı e-postası.",
     },
     explanation: {
-      EN: "You must have spotted the suspicious offer and the sneaky attempt to hide the real email.",
-      TR: "Şüpheli teklifi ve gerçek e-postayı gizleme girişimini fark etmiş olmalısınız.",
+      EN: "The free phone is too good to be true, the sender \"googlle.com\" imitates Google with a double \"l\", and the join link goes to pixel-reward-confirm.web.app instead of Google.",
+      TR: "Ücretsiz telefon gerçek olamayacak kadar iyi, gönderen \"googlle.com\" çift \"l\" ile Google'ı taklit ediyor ve katılma bağlantısı Google yerine pixel-reward-confirm.web.app'e gidiyor.",
     },
   },
   {

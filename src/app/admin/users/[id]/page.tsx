@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/authorization";
 import { formatDuration } from "@/lib/duration";
 import ResendWelcomeButton from "./ResendWelcomeButton";
 import ResetTwoFactorButton from "./ResetTwoFactorButton";
+import ResetProgressDialog from "./ResetProgressDialog";
 import SendResetDialog from "../SendResetDialog";
 import EditUserDialog from "@/components/EditUserDialog";
 import {
@@ -183,7 +184,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               {statusLabels[status]}
             </span>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <EditUserDialog
               user={{
                 id: user.id,
@@ -202,6 +203,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             />
             <SendResetDialog userId={user.id} lang={lang} userName={user.name} />
             <ResendWelcomeButton userId={user.id} lang={lang} />
+            {/* ADMIN yalnızca çalışanların ilerlemesini sıfırlayabilir (sunucuda da kontrol edilir) */}
+            {(user.role === "USER" || session.role === "FOUNDER") && (
+              <ResetProgressDialog userId={user.id} userName={user.name} lang={lang} />
+            )}
             {/* ADMIN hesaplarının 2FA'sını yalnızca FOUNDER sıfırlayabilir (sunucuda da kontrol edilir) */}
             {(user.totpEnabled || user.totpSecret) && (user.role === "USER" || session.role === "FOUNDER") && (
               <ResetTwoFactorButton userId={user.id} lang={lang} />

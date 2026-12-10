@@ -15,7 +15,7 @@ import {
 } from "./primitives";
 import {
   CocaColaLogo,
-  DropboxLogo,
+  OneDriveLogo,
   GoogleDocIcon,
   PayPalLogo,
 } from "./logos";
@@ -194,7 +194,7 @@ function Scenario3({ lang, activeTrick }: ScenarioProps) {
         initial="B"
         avatarColor="#34a853"
         name={pick(lang, "Billing Department", "Faturalandırma Departmanı")}
-        email="service@paypal.com"
+        email="paypalservice@gmail.com"
         time={lang === "EN" ? "9:20 AM" : "09:45"}
         toLabel={lang === "EN" ? "Me" : "Ben"}
       />
@@ -256,7 +256,7 @@ function Scenario3({ lang, activeTrick }: ScenarioProps) {
           </div>
         </div>
         <div className="mt-4">
-          <FakeButton color="#003087" href="https://www.paypal.com/invoice/p/#1031APAY">
+          <FakeButton color="#003087" href="https://www.paypal.xyz/invoice/p/#1031APAY">
             {pick(lang, "View and Pay Invoice", "Faturayı Görüntüleyin ve Ödeyin")}
           </FakeButton>
         </div>
@@ -271,10 +271,10 @@ function Scenario4({ lang, activeTrick }: ScenarioProps) {
     <EmailCard>
       <div className="relative">
         <EmailHeader
-          initial="D"
-          avatarColor="#0061ff"
-          name="Dropbox"
-          email="no-reply@dropboxmail.com"
+          initial="M"
+          avatarColor="#0078d4"
+          name="Microsoft OneDrive"
+          email="no-reply@microsoft.com"
           time={lang === "EN" ? "9:22 AM" : "09:47"}
           toLabel={lang === "EN" ? "Me" : "Ben"}
           emailHighlight={activeTrick === 0}
@@ -285,33 +285,33 @@ function Scenario4({ lang, activeTrick }: ScenarioProps) {
           arrow="top"
           text={pick(
             lang,
-            'The sender "dropboxmail.com" looks unusual but is a genuine domain that Dropbox uses.',
-            '"dropboxmail.com" gönderen alışılmadık görünse de Dropbox\'ın kullandığı gerçek bir alan adıdır.'
+            'The sender is microsoft.com — Microsoft\'s own domain, which OneDrive notifications come from.',
+            'Gönderen microsoft.com — OneDrive bildirimlerinin geldiği, Microsoft\'un kendi alan adıdır.'
           )}
         />
       </div>
       <div className="mx-4 mt-4 rounded-lg border border-slate-200 p-4 text-center">
-        <DropboxLogo className="justify-center" />
+        <OneDriveLogo className="justify-center" />
         <p className="mt-3 text-left text-sm text-slate-600">{pick(lang, "Hi,", "Merhaba,")}</p>
         <p className="mt-2 text-left text-sm text-slate-600">
           {pick(
             lang,
-            "Your Dropbox is full and is no longer syncing files. New files added won't be accessible on your other devices.",
-            "Dropbox'ınız doldu ve dosyalar artık senkronize edilmiyor. Eklenen yeni dosyalara diğer cihazlarınızdan erişemezsiniz."
+            "Your OneDrive is full and is no longer syncing files. New files added won't be accessible on your other devices.",
+            "OneDrive'ınız doldu ve dosyalar artık senkronize edilmiyor. Eklenen yeni dosyalara diğer cihazlarınızdan erişemezsiniz."
           )}
         </p>
         <p className="mt-2 text-left text-sm text-slate-600">
           {pick(
             lang,
-            "Upgrade your Dropbox today and get 1 TB (1,000 GB) of space and powerful sharing features.",
-            "Dropbox'ınızı bugün yükseltin ve 1 TB (1.000 GB) alan ile güçlü paylaşım özelliklerine sahip olun."
+            "Upgrade your OneDrive today and get 1 TB (1,000 GB) of space and powerful sharing features.",
+            "OneDrive'ınızı bugün yükseltin ve 1 TB (1.000 GB) alan ile güçlü paylaşım özelliklerine sahip olun."
           )}
         </p>
         <div className="relative mt-4 inline-block">
           <Anchor>
             <Highlight active={activeTrick === 1}>
-              <FakeButton href="https://www.dropbox.com/upgrade" active={activeTrick === 1}>
-                {pick(lang, "Upgrade your Dropbox", "Dropbox'ınızı yükseltin")}
+              <FakeButton href="https://onedrive.live.com/upgrade" active={activeTrick === 1}>
+                {pick(lang, "Upgrade your OneDrive", "OneDrive'ınızı yükseltin")}
               </FakeButton>
             </Highlight>
             <Tooltip
@@ -320,14 +320,14 @@ function Scenario4({ lang, activeTrick }: ScenarioProps) {
               arrow="top"
               text={pick(
                 lang,
-                'The link is a secure (https) URL that genuinely points to dropbox.com.',
-                'Bağlantı, gerçekten dropbox.com\'a yönlendiren güvenli (https) bir URL\'dir.'
+                'The link is a secure (https) URL that genuinely points to onedrive.live.com (Microsoft).',
+                'Bağlantı, gerçekten onedrive.live.com\'a (Microsoft) yönlendiren güvenli (https) bir URL\'dir.'
               )}
             />
           </Anchor>
         </div>
         <p className="mt-4 text-left text-xs text-slate-500">
-          {pick(lang, "Happy Dropboxing! — The Dropbox Team", "Dropbox'ı keyifle kullanın! — Dropbox Ekibi")}
+          {pick(lang, "Thanks, — The Microsoft OneDrive Team", "Teşekkürler, — Microsoft OneDrive Ekibi")}
         </p>
       </div>
     </EmailCard>
@@ -401,7 +401,7 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           initial="G"
           avatarColor="#ea4335"
           name="Google"
-          email="no-reply@google.support"
+          email="cocacola@outlook.com"
           time={lang === "EN" ? "9:25 AM" : "09:50"}
           toLabel={lang === "EN" ? "Me" : "Ben"}
           emailHighlight={activeTrick === 0}
@@ -412,8 +412,8 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           arrow="top"
           text={pick(
             lang,
-            'The sender domain "google.support" is not an official Google address.',
-            '"google.support" gönderen alan adı resmi bir Google adresi değildir.'
+            'The sender is cocacola@outlook.com — an Outlook address that has nothing to do with Google. Google security alerts come from google.com.',
+            'Gönderen cocacola@outlook.com — Google ile hiçbir ilgisi olmayan bir Outlook adresi. Google güvenlik uyarıları google.com\'dan gelir.'
           )}
         />
       </div>
@@ -443,7 +443,7 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           <div className="relative mt-4 inline-block">
             <Anchor>
               <Highlight active={activeTrick === 1}>
-                <FakeButton href="https://google.support/account/recovery" active={activeTrick === 1}>
+                <FakeButton href="https://cocacola.helpdesk.ae/account/recovery" active={activeTrick === 1}>
                   {pick(lang, "CHANGE PASSWORD", "ŞİFREYİ DEĞİŞTİR")}
                 </FakeButton>
               </Highlight>
@@ -453,8 +453,8 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
                 arrow="top"
                 text={pick(
                   lang,
-                  "This button leads to a fake login page built to steal your credentials.",
-                  "Bu düğme, kimlik bilgilerinizi çalmak için kurulmuş sahte bir giriş sayfasına yönlendirir."
+                  "This button leads to cocacola.helpdesk.ae, not google.com — a fake login page built to steal your credentials.",
+                  "Bu düğme google.com'a değil cocacola.helpdesk.ae'ye gidiyor — kimlik bilgilerinizi çalmak için kurulmuş sahte bir giriş sayfası."
                 )}
               />
             </Anchor>
@@ -474,9 +474,10 @@ function Scenario7({ lang, activeTrick }: ScenarioProps) {
           initial="G"
           avatarColor="#a142f4"
           name="Google"
-          email="no-reply@google.support"
+          email="googlehelpdesk@gmail.com"
           time={lang === "EN" ? "9:26 AM" : "09:51"}
           toLabel={lang === "EN" ? "Me" : "Ben"}
+          emailHighlight={activeTrick === 0}
         />
         <Tooltip
           show={activeTrick === 0}
@@ -484,8 +485,8 @@ function Scenario7({ lang, activeTrick }: ScenarioProps) {
           arrow="top"
           text={pick(
             lang,
-            "This mimics a genuine Google security alert to build your trust.",
-            "Bu, güveninizi kazanmak için gerçek bir Google güvenlik uyarısını taklit ediyor."
+            "This mimics a genuine Google security alert, but it comes from googlehelpdesk@gmail.com — Google never sends security alerts from a personal Gmail address.",
+            "Gerçek bir Google güvenlik uyarısını taklit ediyor ama googlehelpdesk@gmail.com adresinden geliyor — Google güvenlik uyarılarını kişisel bir Gmail adresinden göndermez."
           )}
         />
       </div>
@@ -589,9 +590,10 @@ function Scenario9({ lang, activeTrick }: ScenarioProps) {
           initial={lang === "EN" ? "J" : "C"}
           avatarColor="#a142f4"
           name={sender}
-          email="pixel-giveaway@google.support"
+          email="pixel-giveaway@googlle.com"
           time={lang === "EN" ? "9:30 AM" : "09:55"}
           toLabel={lang === "EN" ? "Me" : "Ben"}
+          emailHighlight={activeTrick === 0}
         />
       </div>
       <div className="mx-4 mt-4 rounded-lg border border-slate-200 p-4">
@@ -632,8 +634,8 @@ function Scenario9({ lang, activeTrick }: ScenarioProps) {
             arrow="bottom"
             text={pick(
               lang,
-              "A free Pixel 7 Pro is an unbelievable offer — a classic lure.",
-              "Ücretsiz bir Pixel 7 Pro inanılması güç bir teklif — klasik bir tuzak."
+              'A free Pixel 7 Pro is an unbelievable offer — a classic lure. And look at the sender: "googlle.com" has a double "l"; it is not Google.',
+              'Ücretsiz bir Pixel 7 Pro inanılması güç bir teklif — klasik bir tuzak. Göndereni de inceleyin: "googlle.com" iki "l" ile yazılmış, Google değil.'
             )}
           />
           <Tooltip
@@ -642,8 +644,8 @@ function Scenario9({ lang, activeTrick }: ScenarioProps) {
             arrow="top"
             text={pick(
               lang,
-              "The real reply address is hidden — a sneaky attempt to disguise the sender.",
-              "Gerçek yanıt adresi gizlenmiş — göndereni gizlemeye yönelik sinsi bir girişim."
+              'The "join" link goes to pixel-reward-confirm.web.app, not a Google address — a fake page to collect your details.',
+              '"Katıl" bağlantısı bir Google adresine değil pixel-reward-confirm.web.app\'e gidiyor — bilgilerinizi toplamak için sahte bir sayfa.'
             )}
           />
         </Anchor>
