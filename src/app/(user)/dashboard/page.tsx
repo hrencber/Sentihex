@@ -107,6 +107,7 @@ export default async function DashboardPage() {
             total={quizTotal}
             correctLabel={t.correctOf}
             completedLabel={t.completed}
+            link={{ href: "/quiz/results", label: lang === "EN" ? "See my answers" : "Cevaplarımı gör" }}
             action={{ href: "/quiz", label: t.retakeQuiz, icon: "quiz", variant: "outline" }}
           />
         </div>
@@ -184,6 +185,7 @@ export default async function DashboardPage() {
           failed={quizDone && !quizPassed}
           correctLabel={t.correctOf}
           completedLabel={t.completed}
+          link={quizDone ? { href: "/quiz/results", label: lang === "EN" ? "See my answers" : "Cevaplarımı gör" } : undefined}
           action={
             !videoWatched
               ? undefined
@@ -218,7 +220,7 @@ type StepAction = {
 
 function StepCard({
   step, title, description, done, locked, progress, correct, total, failed,
-  watchedLabel, correctLabel, completedLabel, action,
+  watchedLabel, correctLabel, completedLabel, action, link,
 }: {
   step: number; title: string; description: string; done: boolean;
   locked?: boolean; progress?: number; correct?: number; total?: number;
@@ -226,6 +228,8 @@ function StepCard({
   correctLabel?: (c: number, t: number) => string; completedLabel: string;
   /** Satır içi işlem (izle / tekrar izle / quiz'e başla / tekrar çöz) */
   action?: StepAction;
+  /** İkincil bağlantı (ör. son quiz cevaplarını gör) */
+  link?: { href: string; label: string };
 }) {
   const ActionIcon = action?.icon === "rewatch" ? RefreshCw : action?.icon === "quiz" ? ClipboardList : PlayCircle;
   return (
@@ -271,6 +275,11 @@ function StepCard({
           <span className="text-xs text-green-700 bg-green-100 border border-green-200 px-2 py-1 rounded-full whitespace-nowrap">
             {completedLabel}
           </span>
+        )}
+        {link && !locked && (
+          <Link href={link.href} className="text-sm font-medium text-blue-700 hover:underline whitespace-nowrap">
+            {link.label}
+          </Link>
         )}
         {action && !locked && (
           <Link
