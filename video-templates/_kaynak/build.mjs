@@ -108,7 +108,7 @@ code{font:13px Consolas,monospace;background:#f1f5f9;padding:1px 5px;border-radi
 ul{margin:0;padding-left:18px}
 </style></head><body>
 <h1>Sentihex — Phishing eğitim videosu şablonları</h1>
-<p class="sub">15 senaryo; her biri Gmail ve Outlook e-posta görünümünde, Türkçe ve İngilizce ayrı dosya. Sayfalar yalnızca açık e-posta alanını gösterir (konu, gönderen, alıcı, gövde). Alıcı: Gmail'de @waternet.com.tr, Outlook'ta @purunity.co.</p>
+<p class="sub">15 senaryo; her biri Gmail ve Outlook e-posta görünümünde, Türkçe ve İngilizce ayrı dosya. Sayfalar yalnızca açık e-posta alanını gösterir (konu, gönderen, alıcı, gövde). Alıcı: Türkçe dosyalarda Ayşe Kaya, İngilizce dosyalarda John Sparkman. Gmail (waternet.com.tr) ad.soyad@ formatında, Outlook (purunity.co) adın baş harfi + soyad formatında: ayse.kaya@waternet.com.tr, akaya@purunity.co, john.sparkman@waternet.com.tr, jsparkman@purunity.co.</p>
 <table>
 <thead><tr><th>No</th><th>Senaryo</th><th>Kaynak</th><th>Doğru cevap</th><th>İpucu</th><th>Dosyalar</th></tr></thead>
 <tbody>${list.map(row).join("")}</tbody>

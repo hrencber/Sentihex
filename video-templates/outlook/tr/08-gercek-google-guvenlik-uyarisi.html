@@ -302,24 +302,24 @@ window.SCENARIOS = (function () {
       id: "s1", no: "01", slug: { TR: "google-dokuman-paylasimi", EN: "google-doc-share" },
       verdict: "PHISHING",
       title: { TR: "Google Doküman paylaşımı", EN: "Google Doc share" },
-      from: { name: { TR: "Lütfi Can", EN: "Luke Johnson" }, email: "luke.json8000@gmail.com", color: "#4db6ac" },
+      from: { name: { TR: "Lütfi Can", EN: "Luke Johnson" }, email: { TR: "lutfi.can8000@gmail.com", EN: "luke.json8000@gmail.com" }, color: "#4db6ac" },
       mailedBy: "gmail.com", signedBy: "gmail.com",
       subject: { TR: "Doküman paylaşıldı: \"2026 Departman Bütçesi\"", EN: "Document shared with you: \"2026 Department Budget\"" },
       preview: { TR: "Lütfi Can sizi aşağıdaki dokümanı düzenlemeye davet etti", EN: "Luke Johnson has invited you to edit the following document" },
       ago: 12,
       body: (c) => {
-        const L = c.L, n = L("Lütfi Can", "Luke Johnson");
+        const L = c.L, n = L("Lütfi Can", "Luke Johnson"), m = L("lutfi.can8000@gmail.com", "luke.json8000@gmail.com");
         return `<div class="em em-share">
           <div class="share-card">
             <div class="share-head"><span class="share-av" style="background:#4db6ac">${n[0]}</span><h2>${L(`${n} bir doküman paylaştı`, `${n} shared a document`)}</h2></div>
-            <p class="share-line">${n} (<a class="plain">luke.json8000@gmail.com</a>) ${L("sizi aşağıdaki dokümanı <b>düzenlemeye</b> davet etti:", "has invited you to <b>edit</b> the following document:")}</p>
+            <p class="share-line">${n} (<a class="plain">${m}</a>) ${L("sizi aşağıdaki dokümanı <b>düzenlemeye</b> davet etti:", "has invited you to <b>edit</b> the following document:")}</p>
             <div class="share-msg"><span class="share-av sm" style="background:#4db6ac">${n[0]}</span><p>${L("Merhaba. İstediğiniz doküman ekte. Başka bir şeye ihtiyacınız olursa bana ulaşın!", "Hey there. Here is the doc you asked for. Let me know if you need anything else!")}</p></div>
             <div class="share-file">${docIcon(20)}<span>${L("2026 Departman Bütçesi", "2026 Department Budget")}</span></div>
             <a class="xl btn-g" data-url="https://drive--spacefile.web/file/d/1Aq8" data-flag="cta">${L("Aç", "Open")}</a>
           </div>
           <div class="share-foot">
             <p>Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</p>
-            <p>${L(`Bu e-postayı, luke.json8000@gmail.com sizinle Google Dokümanlar'dan bir doküman paylaştığı için aldınız.`, `You have received this email because luke.json8000@gmail.com shared a document with you from Google Docs.`)}</p>
+            <p>${L(`Bu e-postayı, ${m} sizinle Google Dokümanlar'dan bir doküman paylaştığı için aldınız.`, `You have received this email because ${m} shared a document with you from Google Docs.`)}</p>
             <p><a class="plain">${L("Bu kullanıcıdan dosya almak istemiyorsanız göndereni Drive'da engelleyin", "If you don't want to receive files from this person, block the sender from Drive")}</a></p>
             <div class="share-brand">${docIcon(20)}<span>Google ${L("Dokümanlar", "Docs")}</span></div>
           </div>
@@ -1093,6 +1093,7 @@ window.CLIENT = (function () {
   return {
     name: "outlook",
     domain: "purunity.co",
+    userFormat: "flast",
     fakeDomain: "purunlty.co",
     render,
     after,
@@ -1120,9 +1121,12 @@ window.CLIENT = (function () {
   let step = Math.max(0, parseInt(params.get("step") || "0", 10) || 0);
 
   const PERSONA = {
-    TR: { name: "Elif Kaya", local: "elif.kaya" },
-    EN: { name: "Emily Clark", local: "emily.clark" },
+    TR: { first: "Ayşe", last: "Kaya" },
+    EN: { first: "John", last: "Sparkman" },
   };
+  // Kullanıcı adı formatı şirkete göre: waternet = ad.soyad, purunity = adın baş harfi + soyad
+  const ascii = (t) => t.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
+  const userName = (p) => (C.userFormat === "flast" ? ascii(p.first)[0] + ascii(p.last) : `${ascii(p.first)}.${ascii(p.last)}`);
 
   const TRM = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   const TRML = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -1157,8 +1161,8 @@ window.CLIENT = (function () {
   function ctx() {
     const base = PERSONA[lang];
     const persona = {
-      name: params.get("name") || base.name,
-      email: params.get("email") || `${base.local}@${C.domain}`,
+      name: params.get("name") || `${base.first} ${base.last}`,
+      email: params.get("email") || `${userName(base)}@${C.domain}`,
       color: "#8e24aa",
     };
     const L = (tr, en) => (lang === "EN" ? en : tr);

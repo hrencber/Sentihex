@@ -11,9 +11,12 @@
   let step = Math.max(0, parseInt(params.get("step") || "0", 10) || 0);
 
   const PERSONA = {
-    TR: { name: "Elif Kaya", local: "elif.kaya" },
-    EN: { name: "Emily Clark", local: "emily.clark" },
+    TR: { first: "Ayşe", last: "Kaya" },
+    EN: { first: "John", last: "Sparkman" },
   };
+  // Kullanıcı adı formatı şirkete göre: waternet = ad.soyad, purunity = adın baş harfi + soyad
+  const ascii = (t) => t.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
+  const userName = (p) => (C.userFormat === "flast" ? ascii(p.first)[0] + ascii(p.last) : `${ascii(p.first)}.${ascii(p.last)}`);
 
   const TRM = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   const TRML = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -48,8 +51,8 @@
   function ctx() {
     const base = PERSONA[lang];
     const persona = {
-      name: params.get("name") || base.name,
-      email: params.get("email") || `${base.local}@${C.domain}`,
+      name: params.get("name") || `${base.first} ${base.last}`,
+      email: params.get("email") || `${userName(base)}@${C.domain}`,
       color: "#8e24aa",
     };
     const L = (tr, en) => (lang === "EN" ? en : tr);
