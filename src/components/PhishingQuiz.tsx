@@ -6,11 +6,12 @@ import { Loader2, ShieldAlert, ShieldCheck, Clock, AlertTriangle } from "lucide-
 import { quizLabels, type Lang } from "@/lib/quiz";
 import { localize, type ScenarioMeta } from "@/lib/scenarios-meta";
 import { scenarioComponents } from "@/components/scenarios";
+import { RecipientProvider, type Recipient } from "@/components/scenarios/primitives";
 
 type Answer = "PHISHING" | "LEGITIMATE";
 type Phase = "question" | "answer" | "tricks";
 
-const QUIZ_DURATION_SEC = 10 * 60; // Quiz için ayrılan toplam süre (10 dk)
+const QUIZ_DURATION_SEC = 15 * 60; // Quiz için ayrılan toplam süre (15 dk)
 
 function formatClock(sec: number): string {
   const s = Math.max(0, sec);
@@ -23,10 +24,13 @@ export default function PhishingQuiz({
   scenarios,
   language,
   attemptNo,
+  recipient,
 }: {
   scenarios: ScenarioMeta[];
   language: Lang;
   attemptNo: number;
+  /** Senaryo e-postalarındaki alıcı: quizi çözen çalışan */
+  recipient: Recipient;
 }) {
   const router = useRouter();
   const t = quizLabels[language];
@@ -270,7 +274,9 @@ export default function PhishingQuiz({
 
       {/* Senaryo içeriği (HTML) — tooltip'ler için overflow görünür */}
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <Content lang={language} activeTrick={activeTrick} />
+        <RecipientProvider value={recipient}>
+          <Content lang={language} activeTrick={activeTrick} />
+        </RecipientProvider>
       </div>
 
       {/* Alt kontrol çubuğu (içerik sütununda, alta yapışık) */}
