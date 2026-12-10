@@ -55,3 +55,6 @@ _*.mts
 
 .vercel
 .env*
+
+# video şablonu zip çıktısı (build ile yeniden üretilir)
+video-templates/*.zip

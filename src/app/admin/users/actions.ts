@@ -55,6 +55,41 @@ export async function bulkResetProgress(ids: string[]): Promise<BulkResult> {
   return { success: true, count: ids.length };
 }
 
+export type ProgressResetScope = "video" | "quiz" | "both";
+
+/**
+ * Tek bir kullanıcının Phishing Awareness ilerlemesini sıfırlar:
+ * - "video": video izleme ilerlemesi (kullanıcı videoyu baştan izler)
+ * - "quiz":  tüm quiz denemeleri (geçtiği deneme ve sertifika dahil; quiz'i yeniden çözer)
+ * - "both":  ikisi birden — eğitim tamamen baştan başlar
+ * ADMIN yalnızca çalışanları (USER), FOUNDER herkesi sıfırlayabilir.
+ */
+export async function resetUserProgress(
+  userId: string,
+  scope: ProgressResetScope
+): Promise<{ error?: string; success?: boolean }> {
+  const actor = await assertAdmin();
+  const en = actor.language === "EN";
+  if (scope !== "video" && scope !== "quiz" && scope !== "both")
+    return { error: en ? "Invalid option." : "Geçersiz seçim." };
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true, role: true } });
+  if (!user) return { error: en ? "User not found." : "Kullanıcı bulunamadı." };
+  if (actor.role !== "FOUNDER" && user.role !== "USER")
+    return { error: en ? "You can only reset employee accounts." : "Yalnızca çalışan hesaplarını sıfırlayabilirsiniz." };
+
+  const ops = [];
+  if (scope !== "quiz") ops.push(prisma.videoProgress.deleteMany({ where: { userId } }));
+  if (scope !== "video") ops.push(prisma.phishingAttempt.deleteMany({ where: { userId } }));
+  await prisma.$transaction(ops);
+
+  const what = scope === "both" ? "video + quiz" : scope;
+  await logAuditAs(actor, "user.reset_progress", `İlerleme sıfırlandı (${what}): ${user.email}`);
+  revalidatePath("/admin/users", "layout");
+  revalidatePath("/admin");
+  return { success: true };
+}
+
 /** Seçili çalışanları başka bir şirkete taşır. */
 export async function bulkReassignCompany(ids: string[], companyId: string): Promise<BulkResult> {
   const actor = await assertAdmin();

@@ -42,8 +42,25 @@ export default async function QuizResultsPage() {
       given,
       correctAnswer: s.correctAnswer,
       isCorrect: given === s.correctAnswer,
+      resultTitle: localize(s.resultTitle, lang),
+      explanation: localize(s.explanation, lang),
     };
   });
+  const wrongCount = review.filter((r) => !r.isCorrect).length;
+  const L =
+    lang === "EN"
+      ? {
+          wrongSummary: (n: number) => (n === 0 ? "You answered every question correctly." : `You got ${n} question${n === 1 ? "" : "s"} wrong — see why below.`),
+          yours: "Your answer",
+          correct: "Correct answer",
+          why: "Why?",
+        }
+      : {
+          wrongSummary: (n: number) => (n === 0 ? "Tüm soruları doğru cevapladınız." : `${n} soruyu yanlış cevapladınız — nedenlerini aşağıda görebilirsiniz.`),
+          yours: "Sizin cevabınız",
+          correct: "Doğru cevap",
+          why: "Neden?",
+        };
   const answerLabel = (a?: "PHISHING" | "LEGITIMATE") =>
     a === "PHISHING" ? t.answerPhishing : a === "LEGITIMATE" ? t.answerLegit : "—";
 
@@ -94,7 +111,8 @@ export default async function QuizResultsPage() {
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-6 mb-8 shadow-sm text-left">
-          <h2 className="text-sm font-semibold text-slate-900 mb-4">{t.reviewTitle}</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t.reviewTitle}</h2>
+          <p className={`mb-4 mt-1 text-xs ${wrongCount ? "text-red-600" : "text-green-700"}`}>{L.wrongSummary(wrongCount)}</p>
           <ul className="space-y-2">
             {review.map((r, i) => (
               <li
@@ -118,18 +136,31 @@ export default async function QuizResultsPage() {
                   <p className="text-sm font-medium text-slate-800">
                     {i + 1}. {r.title}
                   </p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {t.yourAnswer}: <span className="font-medium">{answerLabel(r.given)}</span>
-                    {!r.isCorrect && (
-                      <>
-                        {" · "}
-                        {t.reviewCorrect}:{" "}
-                        <span className="font-medium text-green-700">
-                          {answerLabel(r.correctAnswer)}
+                  {r.isCorrect ? (
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {t.yourAnswer}: <span className="font-medium">{answerLabel(r.given)}</span>
+                    </p>
+                  ) : (
+                    <>
+                      {/* Hatalı cevap: verilen cevap ve doğru cevap yan yana + açıklama */}
+                      <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-1 text-red-700">
+                          <XCircle className="h-3.5 w-3.5" />
+                          {L.yours}: <strong className="line-through decoration-red-400">{answerLabel(r.given)}</strong>
                         </span>
-                      </>
-                    )}
-                  </p>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-white px-2.5 py-1 text-green-700">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {L.correct}: <strong>{answerLabel(r.correctAnswer)}</strong>
+                        </span>
+                      </div>
+                      <div className="mt-2 rounded-lg bg-white/80 px-3 py-2 text-xs text-slate-600">
+                        <p className="font-semibold text-slate-800">
+                          {L.why} {r.resultTitle}
+                        </p>
+                        <p className="mt-0.5 leading-relaxed">{r.explanation}</p>
+                      </div>
+                    </>
+                  )}
                 </div>
               </li>
             ))}

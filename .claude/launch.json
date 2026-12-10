@@ -7,6 +7,13 @@
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": false
+    },
+    {
+      "name": "Video Templates",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["video-templates/_kaynak/serve.mjs"],
+      "port": 4321,
+      "autoPort": false
     }
   ]
 }

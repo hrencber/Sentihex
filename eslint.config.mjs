@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Eğitim videosu için statik HTML şablonları (uygulamanın parçası değil)
+    "video-templates/**",
   ]),
 ]);
 

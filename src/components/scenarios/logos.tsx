@@ -29,14 +29,18 @@ export function PayPalLogo({ className = "" }: { className?: string }) {
   );
 }
 
-export function DropboxLogo({ className = "" }: { className?: string }) {
+export function OneDriveLogo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <svg viewBox="0 0 32 24" className="h-6 w-8" fill="#0061FF" role="img" aria-label="Dropbox">
-        <path d="M8 1 0 6.1l8 5.1 8-5.1zM24 1l-8 5.1 8 5.1 8-5.1zM0 16.3l8 5.1 8-5.1-8-5.1zM24 11.2l-8 5.1 8 5.1 8-5.1zM8 18.1l8 5.1 8-5.1-8-5-8 5z" />
+      {/* Bulut işareti (OneDrive mavisi tonları) */}
+      <svg viewBox="0 0 48 30" className="h-7 w-11" role="img" aria-label="OneDrive">
+        <path d="M19.6 6.6A11 11 0 0 1 39 11.4a8 8 0 0 1 1.3 15.9H20.2z" fill="#0364B8" />
+        <path d="M19.6 6.6 12.4 27.3H9A9 9 0 0 1 7.6 9.4a11 11 0 0 1 12-2.8z" fill="#0078D4" />
+        <path d="M39 11.4a8 8 0 0 1 1.3 15.9H12.4l7.2-13.1a9.5 9.5 0 0 1 19.4-2.8z" fill="#1490DF" />
+        <path d="M40.3 27.3H12.4L20 15.5a9 9 0 0 1 12.7-1.6L46 25a8 8 0 0 1-5.7 2.3z" fill="#28A8EA" />
       </svg>
-      <span className="text-xl font-bold" style={{ color: "#0061FF" }}>
-        Dropbox
+      <span className="text-xl font-semibold" style={{ color: "#0078D4", fontFamily: "'Segoe UI', Arial, sans-serif" }}>
+        OneDrive
       </span>
     </span>
   );

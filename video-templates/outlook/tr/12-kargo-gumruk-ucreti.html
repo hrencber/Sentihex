@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gönderiniz gümrükte bekliyor – ödeme gerekli (JD014600006281)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ Ortak: ipucu katmanı, URL balonu, sonuç kartı ============ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+[data-url]{cursor:pointer}
+
+#sh-url{position:fixed;left:0;bottom:0;z-index:60;max-width:60vw;padding:4px 10px 5px 8px;font:12px/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:#202124;background:#f1f3f4;border:1px solid #c4c7c5;border-left:0;border-bottom:0;border-top-right-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .12s;pointer-events:none}
+#sh-url.on{opacity:1}
+
+.sh-flag{position:relative;z-index:2;outline:3px solid #f59e0b;outline-offset:4px;border-radius:6px;animation:shpulse 1.6s ease-in-out infinite}
+.sh-flag.sh-good{outline-color:#16a34a;animation-name:shpulseg}
+.sh-flag.sh-fill{color:#1c1917!important}
+.sh-flag.sh-fill.sh-bad{background:rgba(253,224,71,.55)!important;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sh-flag.sh-fill.sh-good{background:rgba(187,247,208,.8)!important}
+@keyframes shpulse{0%,100%{box-shadow:0 0 0 4px rgba(245,158,11,.35)}50%{box-shadow:0 0 0 11px rgba(245,158,11,.12)}}
+@keyframes shpulseg{0%,100%{box-shadow:0 0 0 4px rgba(22,163,74,.3)}50%{box-shadow:0 0 0 11px rgba(22,163,74,.1)}}
+
+#sh-layer{position:fixed;inset:0;pointer-events:none;z-index:50}
+.sh-callout{position:absolute;left:0;top:0;width:min(380px,calc(100vw - 24px));padding:12px 16px 14px;border-radius:12px;background:#0f172a;color:#f8fafc;font:15px/1.5 "Segoe UI","Google Sans",Roboto,Arial,sans-serif;box-shadow:0 18px 40px -12px rgba(15,23,42,.55),0 0 0 1px rgba(255,255,255,.06) inset;animation:shin .28s ease-out}
+.sh-callout p{margin:6px 0 0}
+.sh-c-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh-c-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.sh-callout.bad .sh-c-tag{background:#f59e0b;color:#1c1917}
+.sh-callout.good .sh-c-tag{background:#22c55e;color:#052e16}
+.sh-c-n{font-size:12px;color:#94a3b8;font-weight:600}
+.sh-arrow{position:absolute;top:-7px;left:var(--ax,30px);width:14px;height:14px;margin-left:-7px;background:#0f172a;transform:rotate(45deg);border-radius:2px}
+.sh-callout.above .sh-arrow{top:auto;bottom:-7px}
+@keyframes shin{from{opacity:0;margin-top:6px}to{opacity:1;margin-top:0}}
+
+#sh-verdict{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0);backdrop-filter:blur(0);transition:background .35s,backdrop-filter .35s}
+#sh-verdict.on{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
+.sh-v-card{width:min(560px,calc(100vw - 48px));padding:32px 36px 30px;border-radius:20px;background:#fff;text-align:center;font-family:"Segoe UI","Google Sans",Roboto,Arial,sans-serif;box-shadow:0 30px 80px -20px rgba(15,23,42,.5);transform:translateY(14px) scale(.97);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+#sh-verdict.on .sh-v-card{transform:none;opacity:1}
+.sh-v-icon{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center}
+.sh-v-card.bad .sh-v-icon{background:#fee2e2;color:#dc2626}
+.sh-v-card.good .sh-v-icon{background:#dcfce7;color:#16a34a}
+.sh-v-chip{display:block;width:max-content;margin:14px auto 0;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.sh-v-card.bad .sh-v-chip{background:#fef2f2;color:#b91c1c}
+.sh-v-card.good .sh-v-chip{background:#f0fdf4;color:#15803d}
+.sh-v-card h2{margin:12px 0 0;font-size:24px;line-height:1.3;color:#0f172a;font-weight:700}
+.sh-v-card p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#475569}
+
+#sh-help{position:fixed;right:16px;bottom:16px;z-index:80;padding:14px 18px;border-radius:12px;background:#0f172a;color:#e2e8f0;font:13px/1.5 "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#sh-help dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:8px 0 0}
+#sh-help dt{font-family:Consolas,monospace;color:#fbbf24}
+#sh-help dd{margin:0}
+
+/* ============ E-posta gövdeleri (gönderenin kendi HTML'i gibi) ============ */
+.mail-body{color:#222;font:14px/1.5 Arial,Helvetica,sans-serif}
+.mail-body a.plain{color:inherit;text-decoration:none}
+.mail-body a.lnk{color:#1155cc;text-decoration:underline}
+.em{max-width:640px;margin:0 auto}
+.em p{margin:0 0 12px}
+
+/* Google kart şablonu (gerçek Google güvenlik e-postasının düzeni) */
+.em-gcard{max-width:516px;text-align:center}
+.gc-card{border:thin solid #dadce0;border-radius:8px;padding:40px 40px 32px}
+.glogo{display:inline-block;margin-bottom:16px}
+.gc-icon{margin:4px 0 6px}
+.gc-title{font:400 24px/32px "Google Sans",Roboto,Arial,sans-serif;color:rgba(0,0,0,.87)}
+.g-acct{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding-bottom:24px;border-bottom:thin solid #dadce0;font:14px/20px "Google Sans",Roboto,Arial,sans-serif;color:rgba(0,0,0,.87)}
+.g-acct-av{display:inline-flex;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;align-items:center;justify-content:center}
+.gc-text{padding-top:20px;font:14px/20px Roboto,Arial,sans-serif;color:rgba(0,0,0,.87)}
+.gc-text p{margin:0}
+.gc-btn{display:inline-block;margin-top:32px;padding:12px 24px;border-radius:9999px;background:#0b57d0;color:#fff!important;font:500 14px/16px "Google Sans",Roboto,Arial,sans-serif;text-decoration:none}
+.gc-small{margin-top:20px!important;font-size:12px;line-height:16px;color:#5f6368}
+.gc-small a.lnk{color:#4285f4;text-decoration:none}
+.g-foot{padding-top:12px;font:11px/18px Roboto,Arial,sans-serif;color:rgba(0,0,0,.54);text-align:center}
+
+/* Google Drive paylaşım */
+.em-share{max-width:600px;font-family:"Google Sans",Roboto,Arial,sans-serif}
+.share-card{border:1px solid #dadce0;border-radius:8px;padding:28px 32px}
+.share-head{display:flex;align-items:center;gap:12px}
+.share-head h2{margin:0;font-weight:400;font-size:22px;color:#1f1f1f}
+.share-av{display:inline-flex;flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-size:18px;align-items:center;justify-content:center}
+.share-av.sm{width:28px;height:28px;font-size:13px}
+.share-line{margin:18px 0 0!important;font-size:14px;color:#444746}
+.share-msg{display:flex;gap:10px;margin-top:16px;padding:12px 14px;border-radius:8px;background:#f0f4f9}
+.share-msg p{margin:3px 0 0;font-size:14px;color:#1f1f1f}
+.share-file{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px 10px 12px;border:1px solid #dadce0;border-radius:24px;font-size:14px;color:#1f1f1f}
+.btn-g{display:table;margin-top:22px;padding:10px 24px;border-radius:999px;background:#0b57d0;color:#fff!important;font-weight:500;font-size:14px;text-decoration:none}
+.share-foot{padding:16px 32px 0;font-size:12px;line-height:18px;color:#5f6368}
+.share-foot p{margin:0 0 6px}
+.share-brand{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#5f6368}
+
+/* Coca-Cola */
+.em-coke{max-width:560px;text-align:center}
+.coke-logo{font:italic 46px/1.1 "Brush Script MT","Segoe Script","Lucida Handwriting",cursive;color:#f40009;margin:4px 0 14px}
+.coke-card{border-radius:10px;background:#000;color:#fff;padding:30px 34px 26px}
+.coke-kicker{margin:0!important;font:800 15px/1.4 Arial,sans-serif;letter-spacing:.12em;color:#ff2a2a}
+.coke-sub{margin:6px 0 0!important;font-size:14px;color:#ddd}
+.coke-title{margin:4px 0 0!important;font:800 26px/1.2 Arial,sans-serif}
+.coke-img{margin:18px 0 8px}
+.coke-text{font-size:14px;color:#eee;display:inline}
+.coke-btn{display:table;margin:22px auto 0;padding:13px 34px;border-radius:6px;background:#e10a1a;color:#fff!important;font:800 15px Arial,sans-serif;letter-spacing:.06em;text-decoration:none}
+.coke-small{margin:18px 0 0!important;font-size:11px;color:#9a9a9a}
+.coke-foot{margin-top:14px!important;font-size:11px;color:#888}
+.coke-foot a{color:#888}
+
+/* PayPal */
+.em-pp{max-width:600px;background:#f5f7fa;padding:26px;border-radius:6px}
+.pp-card{background:#fff;border-radius:12px;padding:30px 34px}
+.pp-logo{margin-bottom:18px}
+.pp-card h2{margin:0 0 10px;font:700 26px/1.25 "Helvetica Neue",Arial,sans-serif;color:#001c64}
+.pp-card p{color:#2c2e2f;font-size:15px}
+.pp-amount{display:grid;margin:16px 0 18px;padding:16px 18px;border-radius:10px;background:#f1f6fe}
+.pp-amount span{font-size:13px;color:#545d68}
+.pp-amount strong{font-size:30px;line-height:1.3;color:#001c64}
+.pp-amount em{font-style:normal;font-size:13px;color:#545d68}
+.pp-note{border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px}
+.pp-note-h{margin:0 0 6px!important;font-weight:700;font-size:13px!important;color:#2c2e2f}
+.pp-note p:last-child{margin:0;font-size:14px;color:#3f4650}
+.pp-btn{display:table;margin:22px auto 6px;padding:13px 30px;border-radius:999px;background:#003087;color:#fff!important;font:700 15px Arial,sans-serif;text-decoration:none}
+.pp-meta{width:100%;margin-top:18px;border-collapse:collapse;font-size:13px;color:#545d68}
+.pp-meta td{padding:7px 0;border-top:1px solid #eef0f2}
+.pp-meta td:last-child{text-align:right;color:#2c2e2f}
+.pp-foot{margin:16px 6px 0!important;font-size:11px;line-height:1.6;color:#6c7378;text-align:center}
+
+/* OneDrive */
+.em-od{max-width:600px;font-family:"Segoe UI",Arial,sans-serif}
+.od-card{border:1px solid #e1e1e1;border-radius:4px;padding:30px 36px 18px}
+.od-card p{font-size:15px;color:#323130;line-height:1.55}
+.od-logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;font:600 24px "Segoe UI",Arial,sans-serif;color:#0078d4}
+.od-bar{height:8px;border-radius:4px;background:#edebe9;overflow:hidden;margin:4px 0 6px}
+.od-bar span{display:block;height:100%;background:#d13438}
+.od-usage{font-size:12px!important;color:#605e5c!important}
+.od-btn{display:inline-block;margin:6px 0 22px;padding:11px 24px;border-radius:2px;background:#0078d4;color:#fff!important;font:600 15px "Segoe UI",Arial,sans-serif;text-decoration:none}
+.od-foot{padding:16px 36px;font-size:12px;color:#605e5c}
+.od-foot p{margin:0 0 6px}
+.od-foot a{color:#0078d4;text-decoration:none}
+.ms-logo{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font:600 15px "Segoe UI",Arial,sans-serif;color:#737373}
+
+/* Sahte Google şifre uyarısı */
+.em-alert{max-width:580px}
+.al-card{border:1px solid #e0e0e0;border-radius:4px;overflow:hidden}
+.al-top{padding:22px 28px 14px}
+.al-top .glogo{margin:0}
+.al-banner{padding:24px 28px;background:#d32f2f;color:#fff;font:400 24px/1.3 Roboto,Arial,sans-serif}
+.al-body{padding:24px 28px 10px;font:14px/1.6 Roboto,Arial,sans-serif;color:#212121;background:#fafafa}
+.al-h{margin-bottom:4px!important;font-weight:700}
+.al-list{margin:0 0 14px;padding-left:20px;color:#424242}
+.al-btn{display:inline-block;margin:6px 0 20px;padding:11px 26px;border-radius:4px;background:#4285f4;color:#fff!important;font:700 14px Roboto,Arial,sans-serif;letter-spacing:.04em;text-decoration:none}
+.al-foot{margin-top:12px!important;font-size:11px;color:#9e9e9e;text-align:center}
+
+/* Google Takvim daveti */
+.em-cal{max-width:600px;font-family:Roboto,Arial,sans-serif}
+.cal-card{border:1px solid #dadce0;border-radius:8px;padding:24px}
+.cal-row{display:flex;gap:16px;align-items:flex-start}
+.cal-tile{display:grid;flex:none;width:58px;text-align:center;border:1px solid #dadce0;border-radius:6px;overflow:hidden}
+.cal-tile span{background:#1a73e8;color:#fff;font-size:11px;padding:2px 0}
+.cal-tile b{font-size:22px;line-height:30px;color:#3c4043}
+.cal-tile em{font-style:normal;font-size:11px;color:#5f6368;background:#f8f9fa;padding:2px 0}
+.cal-title{display:inline;font:500 20px/1.35 "Google Sans",Roboto,Arial,sans-serif;color:#3c4043}
+.cal-link{display:block;margin-top:4px;font-size:13px;color:#1a73e8;text-decoration:none}
+.cal-when{margin-top:6px;font-size:14px;color:#3c4043}
+.cal-desc{margin-top:18px;padding-top:16px;border-top:1px solid #e8eaed;font-size:14px;color:#3c4043}
+.cal-guests{font-size:13px;color:#3c4043}
+.cal-guests p{margin:0 0 3px}
+.cal-h{font-weight:500;color:#5f6368;margin-bottom:6px!important}
+.cal-rsvp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid #e8eaed;font-size:12px;color:#5f6368}
+.cal-chip{display:inline-block;margin-left:6px;padding:6px 14px;border:1px solid #dadce0;border-radius:4px;color:#1a73e8;font-weight:500;font-size:13px}
+.cal-foot{margin-top:12px!important;font-size:11px;line-height:1.6;color:#70757a}
+
+/* Düz metin (GitHub) */
+.em-plain{max-width:none;margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#242424}
+.em-plain p{margin:0 0 16px}
+.em-plain a.lnk{color:#115ea3;text-decoration:underline}
+
+/* DHL (sahte kargo) */
+.em-dhl{max-width:600px;font-family:Arial,Helvetica,sans-serif;border:1px solid #e5e5e5;border-radius:4px;overflow:hidden}
+.dhl-head{background:#ffcc00;padding:18px 26px}
+.dhl-logo{display:inline-block;font:italic 900 34px/1 Arial,sans-serif;color:#d40511;letter-spacing:-1px;transform:skewX(-8deg)}
+.dhl-body{padding:24px 26px 8px;font-size:14px;color:#333}
+.dhl-tbl{width:100%;margin:6px 0 16px;border-collapse:collapse;font-size:14px}
+.dhl-tbl td{padding:9px 0;border-bottom:1px solid #eee}
+.dhl-tbl td:last-child{text-align:right}
+.dhl-st{color:#d40511;font-weight:700}
+.dhl-btn{display:inline-block;margin:6px 0 22px;padding:12px 30px;border-radius:4px;background:#d40511;color:#fff!important;font:700 15px Arial,sans-serif;text-decoration:none}
+.dhl-foot{margin:0!important;padding:12px 26px;background:#f2f2f2;font-size:11px;color:#777}
+
+/* Microsoft güvenlik kodu (gerçek düzen) */
+.em-mscode{max-width:none;margin:0;font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;color:#2a2a2a}
+.em-mscode p{margin:0 0 14px}
+.msc-brand{font-size:17px;color:#707070}
+.msc-title{font-size:41px;line-height:1.15;color:#2672ec}
+.msc-link{color:#2672ec!important}
+.msc-code{font-size:15px;font-weight:700;color:#2a2a2a;letter-spacing:.04em}
+.msc-foot{margin-top:22px!important;font-size:12px;color:#707070}
+.msc-foot a.lnk{color:#2672ec;text-decoration:none}
+
+/* İK (benzer alan adı) */
+.em-hr{max-width:600px;font-family:"Segoe UI",Arial,sans-serif;border:1px solid #e3e3e3;border-radius:6px;overflow:hidden}
+.hr-bar{padding:16px 26px;background:#1f3b57;color:#fff;font-size:16px;font-weight:600;letter-spacing:.02em}
+.hr-body{padding:22px 26px 8px;font-size:14px;color:#323130}
+.hr-btn{display:inline-block;margin:4px 0 20px;padding:11px 26px;border-radius:4px;background:#1f6fb2;color:#fff!important;font:600 14px "Segoe UI",Arial,sans-serif;text-decoration:none}
+
+/* ============ Outlook — okuma bölmesindeki e-posta alanı ============ */
+body{background:#fff;color:#242424;font-family:"Segoe UI","Segoe UI Web (West European)",-apple-system,Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.o-i{flex:none;display:block}
+.o-i.blue{color:#0f6cbd}.o-i.purple{color:#9b3ad6}
+.o-av{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:50%;font-weight:600;line-height:1}
+
+.o-frame{width:min(1140px,calc(100vw - 32px));margin:0 auto;padding:16px 0 40px}
+.o-subj{display:flex;align-items:center;gap:12px;padding:0 4px 14px 20px}
+.o-subj h2{margin:0;font-size:20px;line-height:28px;font-weight:400;color:#242424}
+.o-sum{display:inline-flex;flex:none;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:6px;background:#ebf3fc;font-size:12px;font-weight:600;color:#242424}
+.o-sum .o-i{color:#424242}
+
+.o-msg{padding:18px 18px 22px;border-radius:8px;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.14)}
+.o-mh{display:flex;gap:18px;align-items:flex-start}
+.o-mh-m{flex:1;min-width:0;padding-top:1px}
+.o-sender-wrap{position:relative;display:inline-block}
+.o-sender{font-size:15px;font-weight:600;color:#242424;cursor:pointer}
+.o-sender:hover{text-decoration:underline}
+.o-sender-addr{font-size:13px;color:#616161;padding:1px 2px}
+.o-to{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:13px;color:#424242}
+.o-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#f7a823;box-shadow:inset 0 0 0 3px #fbd38d}
+.o-mh-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.o-acts{display:flex;align-items:center;gap:2px}
+.o-a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:32px;padding:0 4px;border-radius:4px;font-size:14px;color:#424242}
+.o-a.t{padding:0 8px 0 6px}
+.o-div{display:inline-block;width:1px;height:22px;margin:0 6px;background:#e0e0e0;flex:none}
+.o-date{font-size:13px;color:#424242}
+.o-body{margin:22px 0 0 58px;overflow-x:auto}
+.o-reply{display:flex;gap:6px;margin:28px 0 0 58px}
+.o-rb{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 12px;border:1px solid #d1d1d1;border-radius:4px;font-size:14px;color:#242424}
+
+.o-att-list{display:flex;gap:10px;margin:18px 0 0 58px}
+.o-att{display:flex;align-items:center;gap:10px;min-width:230px;padding:8px 10px 8px 10px;border:1px solid #e0e0e0;border-radius:6px;background:#fff}
+.o-att div{flex:1;min-width:0}
+.o-att b{display:block;font-size:13px;font-weight:600;color:#242424;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-att small{font-size:12px;color:#616161}
+.o-att .o-i{color:#616161}
+
+.o-card{display:none;position:absolute;left:-6px;top:28px;z-index:20;width:340px;border-radius:8px;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14);font-size:14px}
+.o-card.open{display:block}
+.o-card-top{display:flex;align-items:center;gap:14px;padding:20px 20px 12px}
+.o-card-n{font-size:20px;font-weight:600;color:#242424}
+.o-card-e{display:inline-block;margin-top:2px;color:#0f6cbd;padding:1px 3px;margin-left:-3px}
+.o-card-act{display:flex;gap:6px;padding:0 20px 14px;border-bottom:1px solid #f0f0f0}
+.o-card-act span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #d1d1d1;border-radius:4px;font-size:13px;color:#242424}
+.o-card-act .o-i{width:16px;height:16px;color:#0f6cbd}
+.o-card-sec{padding:12px 20px 18px}
+.o-card-h{font-weight:600;margin-bottom:10px}
+.o-card-l{display:flex;gap:10px;align-items:flex-start;color:#0f6cbd}
+.o-card-l .o-i{color:#616161;margin-top:2px}
+.o-card-l small{display:block;color:#616161;font-size:12px}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.SCENARIO_ID="n12";window.DEFAULT_LANG="TR";</script>
+<script>
+/* Sentihex — video senaryoları (quiz ile birebir uyumlu içerikler)
+ * Her senaryo: gönderen, konu, gövde (HTML), video adımları (flags) ve sonuç kartı.
+ * Bağlantılar data-url ile tanımlanır: tıklanmaz, üzerine gelince adres gösterilir.
+ */
+window.SCENARIOS = (function () {
+  const GLOGO = '<img class="glogo" src="https://www.gstatic.com/images/branding/googlelogo/2x/googlelogo_color_74x24dp.png" width="74" height="24" alt="Google">';
+  const GFOOT = (L) => `<div class="g-foot">${L(
+    "Bu e-posta sizi Google Hesabınız ve hizmetlerinizdeki önemli değişiklikler hakkında bilgilendirmek için gönderilmiştir.",
+    "You received this email to let you know about important changes to your Google Account and services."
+  )}<br>© 2026 Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</div>`;
+  const accountChip = (c) => `<div class="g-acct"><span class="g-acct-av" style="background:${c.persona.color}">${c.persona.name[0]}</span>${c.persona.email}</div>`;
+
+  const docIcon = (size) => `<img src="https://www.gstatic.com/images/branding/product/2x/docs_2020q4_48dp.png" width="${size}" height="${size}" alt="">`;
+
+  const blender = `<svg viewBox="0 0 160 190" width="150" height="178" aria-hidden="true">
+    <defs><linearGradient id="jar" x1="0" x2="1"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".25"/><stop offset="1" stop-color="#8fd0ff" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="juice" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff5a6a"/><stop offset="1" stop-color="#c3002f"/></linearGradient></defs>
+    <rect x="52" y="8" width="56" height="14" rx="5" fill="#e10a1a"/>
+    <path d="M46 22h68l-8 96H54z" fill="url(#jar)" stroke="#d9eefc" stroke-width="2"/>
+    <path d="M50 62h60l-5 56H55z" fill="url(#juice)" opacity=".9"/>
+    <circle cx="70" cy="80" r="6" fill="#fff" opacity=".35"/><circle cx="90" cy="96" r="4" fill="#fff" opacity=".35"/>
+    <path d="M114 34h10a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8h-12" fill="none" stroke="#d9eefc" stroke-width="5"/>
+    <path d="M44 118h72l10 52a10 10 0 0 1-10 12H44a10 10 0 0 1-10-12z" fill="#e10a1a"/>
+    <circle cx="80" cy="150" r="13" fill="#1b1b1b"/><circle cx="80" cy="150" r="5" fill="#fff"/>
+    <rect x="56" y="124" width="48" height="5" rx="2.5" fill="#ff6b78" opacity=".7"/>
+  </svg>`;
+
+  const paypal = `<svg viewBox="0 0 132 36" width="112" height="31" role="img" aria-label="PayPal"><text font-family="Arial, Helvetica, sans-serif" font-weight="700" font-style="italic" font-size="30"><tspan x="2" y="28" fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg>`;
+
+  const onedrive = `<span class="od-logo"><svg viewBox="0 0 48 30" width="46" height="29" aria-hidden="true"><path d="M19.6 6.6A11 11 0 0 1 39 11.4a8 8 0 0 1 1.3 15.9H20.2z" fill="#0364B8"/><path d="M19.6 6.6 12.4 27.3H9A9 9 0 0 1 7.6 9.4a11 11 0 0 1 12-2.8z" fill="#0078D4"/><path d="M39 11.4a8 8 0 0 1 1.3 15.9H12.4l7.2-13.1a9.5 9.5 0 0 1 19.4-2.8z" fill="#1490DF"/><path d="M40.3 27.3H12.4L20 15.5a9 9 0 0 1 12.7-1.6L46 25a8 8 0 0 1-5.7 2.3z" fill="#28A8EA"/></svg><span>OneDrive</span></span>`;
+
+  const msLogo = `<span class="ms-logo"><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ef"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>Microsoft</span>`;
+
+  const shield = `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 4 8 10v11c0 10.5 6.8 19.6 16 23 9.2-3.4 16-12.5 16-23V10z" fill="#d93025"/><rect x="22" y="14" width="4" height="15" rx="2" fill="#fff"/><circle cx="24" cy="34" r="2.4" fill="#fff"/></svg>`;
+
+  const list = [
+    /* ------------------------------------------------------------ S1 */
+    {
+      id: "s1", no: "01", slug: { TR: "google-dokuman-paylasimi", EN: "google-doc-share" },
+      verdict: "PHISHING",
+      title: { TR: "Google Doküman paylaşımı", EN: "Google Doc share" },
+      from: { name: { TR: "Lütfi Can", EN: "Luke Johnson" }, email: { TR: "lutfi.can8000@gmail.com", EN: "luke.johnson8000@gmail.com" }, color: "#4db6ac" },
+      mailedBy: "gmail.com", signedBy: "gmail.com",
+      subject: { TR: "Doküman paylaşıldı: \"2026 Departman Bütçesi\"", EN: "Document shared with you: \"2026 Department Budget\"" },
+      preview: { TR: "Lütfi Can sizi aşağıdaki dokümanı düzenlemeye davet etti", EN: "Luke Johnson has invited you to edit the following document" },
+      ago: 12,
+      body: (c) => {
+        const L = c.L, n = L("Lütfi Can", "Luke Johnson"), m = L("lutfi.can8000@gmail.com", "luke.johnson8000@gmail.com");
+        return `<div class="em em-share">
+          <div class="share-card">
+            <div class="share-head"><span class="share-av" style="background:#4db6ac">${n[0]}</span><h2>${L(`${n} bir doküman paylaştı`, `${n} shared a document`)}</h2></div>
+            <p class="share-line">${n} (<a class="plain">${m}</a>) ${L("sizi aşağıdaki dokümanı <b>düzenlemeye</b> davet etti:", "has invited you to <b>edit</b> the following document:")}</p>
+            <div class="share-msg"><span class="share-av sm" style="background:#4db6ac">${n[0]}</span><p>${L("Merhaba. İstediğiniz doküman ekte. Başka bir şeye ihtiyacınız olursa bana ulaşın!", "Hey there. Here is the doc you asked for. Let me know if you need anything else!")}</p></div>
+            <div class="share-file">${docIcon(20)}<span>${L("2026 Departman Bütçesi", "2026 Department Budget")}</span></div>
+            <a class="xl btn-g" data-url="https://drive--spacefile.web/file/d/1Aq8" data-flag="cta">${L("Aç", "Open")}</a>
+          </div>
+          <div class="share-foot">
+            <p>Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</p>
+            <p>${L(`Bu e-postayı, ${m} sizinle Google Dokümanlar'dan bir doküman paylaştığı için aldınız.`, `You have received this email because ${m} shared a document with you from Google Docs.`)}</p>
+            <p><a class="plain">${L("Bu kullanıcıdan dosya almak istemiyorsanız göndereni Drive'da engelleyin", "If you don't want to receive files from this person, block the sender from Drive")}</a></p>
+            <div class="share-brand">${docIcon(20)}<span>Google ${L("Dokümanlar", "Docs")}</span></div>
+          </div>
+        </div>`;
+      },
+      flags: [
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Bu bağlantının üzerine gelince, sizi Google Drive (drive.google.com) yerine \"drive--spacefile.web\" adresine yönlendirdiği görülür.",
+          EN: "Hovering over this link reveals it goes to \"drive--spacefile.web\", not Google Drive (drive.google.com)." } },
+      ],
+      result: {
+        title: { TR: "Bu kimlik avı amaçlı bir e-posta.", EN: "This is a phishing email." },
+        text: {
+          TR: "\"Aç\" düğmesi Google Drive (drive.google.com) yerine drive--spacefile.web adresine gidiyor. E-postalardan açtığınız köprü ve eklere dikkat edin; sizi sahte web sitelerine yönlendirebilirler.",
+          EN: "The \"Open\" button goes to drive--spacefile.web instead of Google Drive (drive.google.com). Be cautious about hyperlinks and attachments you open from emails — they may direct you to fraudulent websites." },
+      },
+    },
+
+    /* ------------------------------------------------------------ S2 */
+    {
+      id: "s2", no: "02", slug: { TR: "coca-cola-hediye", EN: "coca-cola-giveaway" },
+      verdict: "PHISHING",
+      title: { TR: "Coca-Cola hediye kampanyası", EN: "Coca-Cola giveaway" },
+      from: { name: { TR: "Coca-Cola", EN: "Coca-Cola" }, email: "email_Gep2pQ76g78@opmajvpqjcg.georgs-faescht.com", color: "#e84135" },
+      mailedBy: "opmajvpqjcg.georgs-faescht.com", signedBy: null,
+      subject: { TR: "Tebrikler! Yepyeni Portatif Mikser sizi bekliyor 🎁", EN: "Congratulations! A brand new Portable Blender is waiting for you 🎁" },
+      preview: { TR: "CEVAP VERİN VE KAZANIN! ÜCRETSİZ Bağlılık Programımıza katılmak üzere seçildiniz", EN: "ANSWER & WIN! You have been chosen to participate in our Loyalty Program for FREE" },
+      ago: 18,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-coke">
+          <div class="coke-logo">Coca-Cola</div>
+          <div class="coke-card">
+            <p class="coke-kicker">${L("CEVAP VERİN VE KAZANIN!", "ANSWER &amp; WIN!")}</p>
+            <p class="coke-sub">${L("Yepyeni", "A Brand New")}</p>
+            <p class="coke-title">${L("Portatif Mikser ve Meyve Sıkacağı", "Portable Blender &amp; Juicer")}</p>
+            <div class="coke-img">${blender}</div>
+            <p class="coke-text" data-flag="offer">${L("ÜCRETSİZ Bağlılık Programımıza katılmak üzere seçildiniz! Yalnızca bir dakikanızı ayırarak muhteşem bir ödül kazanabilirsiniz.", "You have been chosen to participate in our Loyalty Program for FREE! It will take you only a minute to receive this fantastic prize.")}</p>
+            <a class="xl coke-btn" data-url="https://coca-cola-rewards.georgs-faescht.com/win" data-flag="cta">${L("HEMEN BAŞLAYIN!", "GET STARTED NOW!")}</a>
+            <p class="coke-small">${L("Kampanya stoklarla sınırlıdır. Ödül, anketi ilk tamamlayan katılımcılara verilecektir.", "While supplies last. Prizes go to the first participants who complete the survey.")}</p>
+          </div>
+          <p class="coke-foot">© 2026 The Coca-Cola Company · <a class="xl" data-url="https://coca-cola-rewards.georgs-faescht.com/unsubscribe">${L("Abonelikten çık", "Unsubscribe")}</a></p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "E-posta Coca-Cola'dan geliyormuş gibi görünse de gönderen adresi oldukça rastgele — bir tehlike işareti.",
+          EN: "The email claims to be from Coca-Cola, but the sending address is very random — a red flag." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Bu düğme, kişisel verilerinizi toplayan kötü amaçlı bir siteye yönlendirir.",
+          EN: "This button leads to a malicious site that harvests your personal data." } },
+        { target: "offer", tone: "bad", text: {
+          TR: "İnanılması güç ücretsiz teklif, sizi hızlı harekete geçirmek için klasik bir tuzaktır.",
+          EN: "An unbelievable free offer is a classic lure to make you act quickly." } },
+      ],
+      result: {
+        title: { TR: "Bu dolandırıcılık denemesinde çeşitli teknikler kullanılmış.", EN: "This scam was a real blend of techniques." },
+        text: { TR: "Eşleşmeyen alan adlarını ve gerçek dışı teklifi tespit etmiş olmalısınız.", EN: "You must have spotted the mismatched domains and truly unbelievable offer." },
+      },
+    },
+
+    /* ------------------------------------------------------------ S3 */
+    {
+      id: "s3", no: "03", slug: { TR: "paypal-fatura", EN: "paypal-invoice" },
+      verdict: "PHISHING",
+      title: { TR: "PayPal faturası", EN: "PayPal invoice" },
+      from: { name: { TR: "PayPal", EN: "PayPal" }, email: "paypalservice@gmail.com", color: "#34a853" },
+      mailedBy: "gmail.com", signedBy: "gmail.com",
+      subject: { TR: "Faturanız: 600,00 USD tutarında yeni fatura (#1031APAY)", EN: "Here's your invoice: $600.00 USD (#1031APAY)" },
+      preview: { TR: "Faturalandırma departmanı, size 600,00 ABD doları tutarında bir fatura gönderdi", EN: "Billing Department sent you an invoice for $600.00" },
+      ago: 24,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-pp">
+          <div class="pp-card">
+            <div class="pp-logo">${paypal}</div>
+            <h2>${L("Faturanız", "Here's your invoice")}</h2>
+            <p>${L("Faturalandırma departmanı, size <b>600,00 ABD doları</b> tutarında bir fatura gönderdi.", "Billing Department sent you an invoice for <b>$600.00 USD</b>.")}</p>
+            <div class="pp-amount"><span>${L("Ödenecek tutar", "Amount due")}</span><strong>${L("600,00 USD", "$600.00 USD")}</strong><em>${L("Makbuzda belirtildiği tarihte ödenmesi gerekiyor.", "Due on receipt.")}</em></div>
+            <div class="pp-note">
+              <p class="pp-note-h">${L("Satıcıdan not", "Note from seller")}</p>
+              <p data-flag="note">${L("PayPal hesabınıza yasa dışı erişildiğine dair kanıt var. Hediye kartı alımı için 600,00 ABD doları çekildi. Bunu tanımıyorsanız hemen bizi ücretsiz arayın: ", "There is evidence that your PayPal account has been accessed unlawfully. $600.00 has been debited for a gift card purchase. If you do not recognize this, immediately call us toll-free at ")}<b data-flag="phone">+1 (888-555-7823)</b>.</p>
+            </div>
+            <a class="xl pp-btn" data-url="https://www.paypal.xyz/invoice/p/#1031APAY" data-flag="cta">${L("Faturayı Görüntüleyin ve Ödeyin", "View and Pay Invoice")}</a>
+            <table class="pp-meta">
+              <tr><td>${L("Fatura numarası", "Invoice number")}</td><td>1031APAY</td></tr>
+              <tr><td>${L("Fatura tarihi", "Invoice date")}</td><td>${c.dateLong}</td></tr>
+              <tr><td>${L("Satıcı", "Seller")}</td><td>${L("Faturalandırma Departmanı", "Billing Department")}</td></tr>
+            </table>
+          </div>
+          <p class="pp-foot">${L("PayPal, kart bilgilerinizi satıcıyla paylaşmadan güvenle ödeme yapmanızı sağlar.", "PayPal lets you pay securely without sharing your card details with the seller.")}<br>© 1999–2026 PayPal, Inc. ${L("Tüm hakları saklıdır.", "All rights reserved.")}</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Gönderen adı \"PayPal\" ama adres paypalservice@gmail.com. PayPal faturaları service@paypal.com adresinden gelir; kişisel bir Gmail adresinden gelmez.",
+          EN: "The sender name says \"PayPal\" but the address is paypalservice@gmail.com. PayPal invoices come from service@paypal.com, never from a personal Gmail address." } },
+        { target: "note", tone: "bad", text: {
+          TR: "Bu 'satıcıdan not' içindeki sahte aciliyet duygusu, sizi harekete geçirmek için yaygın bir tekniktir.",
+          EN: "A false sense of urgency in this 'note from seller' is a common technique to push you into action." } },
+        { target: "phone", tone: "bad", text: {
+          TR: "Bu telefon numarası dolandırıcıya ait — aradığınızda PayPal'a değil onlara ulaşırsınız.",
+          EN: "This phone number belongs to the scammer — calling it puts you in touch with them, not PayPal." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Düğme paypal.com'a değil paypal.xyz'ye gidiyor — PayPal'ı taklit eden sahte bir site.",
+          EN: "The button goes to paypal.xyz, not paypal.com — a fake site imitating PayPal." } },
+      ],
+      result: {
+        title: { TR: "Bu, sahte bir PayPal faturası.", EN: "This is a fake PayPal invoice." },
+        text: {
+          TR: "Gönderen paypalservice@gmail.com — PayPal Gmail adresinden e-posta göndermez — ve buton paypal.com'a değil paypal.xyz'ye gidiyor. \"Hemen bu numarayı arayın\" notu sizi aceleye getirmek için yazılmış.",
+          EN: "The sender is paypalservice@gmail.com — PayPal never emails from a Gmail address — and the button leads to paypal.xyz, not paypal.com. The urgent \"call this number\" note is meant to rush you." },
+      },
+    },
+
+    /* ------------------------------------------------------------ S4 (GÜVENLİ) */
+    {
+      id: "s4", no: "04", slug: { TR: "onedrive-depolama-dolu", EN: "onedrive-storage-full" },
+      verdict: "LEGITIMATE",
+      title: { TR: "OneDrive depolama alanı doldu", EN: "OneDrive storage full" },
+      from: { name: { TR: "Microsoft OneDrive", EN: "Microsoft OneDrive" }, email: "no-reply@microsoft.com", color: "#0078d4" },
+      mailedBy: "microsoft.com", signedBy: "microsoft.com",
+      subject: { TR: "OneDrive'ınız doldu", EN: "Your OneDrive is full" },
+      preview: { TR: "OneDrive'ınız doldu ve dosyalar artık senkronize edilmiyor", EN: "Your OneDrive is full and is no longer syncing files" },
+      ago: 31,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-od">
+          <div class="od-card">
+            ${onedrive}
+            <p>${L("Merhaba,", "Hi,")}</p>
+            <p>${L("OneDrive'ınız doldu ve dosyalar artık senkronize edilmiyor. Eklenen yeni dosyalara diğer cihazlarınızdan erişemezsiniz.", "Your OneDrive is full and is no longer syncing files. New files added won't be accessible on your other devices.")}</p>
+            <div class="od-bar"><span style="width:100%"></span></div>
+            <p class="od-usage">${L("5 GB'ın 5 GB'ı kullanılıyor (%100)", "5 GB of 5 GB used (100%)")}</p>
+            <p>${L("OneDrive'ınızı bugün yükseltin ve 1 TB (1.000 GB) alan ile güçlü paylaşım özelliklerine sahip olun.", "Upgrade your OneDrive today and get 1 TB (1,000 GB) of space and powerful sharing features.")}</p>
+            <a class="xl od-btn" data-url="https://onedrive.live.com/upgrade" data-flag="cta">${L("OneDrive'ınızı yükseltin", "Upgrade your OneDrive")}</a>
+            <p>${L("Teşekkürler,<br>Microsoft OneDrive Ekibi", "Thanks,<br>The Microsoft OneDrive Team")}</p>
+          </div>
+          <div class="od-foot">
+            <p><a class="xl" data-url="https://go.microsoft.com/fwlink/?LinkId=521839">${L("Gizlilik Bildirimi", "Privacy Statement")}</a></p>
+            <p>Microsoft Corporation, One Microsoft Way, Redmond, WA 98052</p>
+            ${msLogo}
+          </div>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "good", text: {
+          TR: "Gönderen microsoft.com — OneDrive bildirimlerinin geldiği, Microsoft'un kendi alan adıdır.",
+          EN: "The sender is microsoft.com — Microsoft's own domain, which OneDrive notifications come from." } },
+        { target: "cta", tone: "good", url: true, text: {
+          TR: "Bağlantı, gerçekten onedrive.live.com'a (Microsoft) yönlendiren güvenli (https) bir URL'dir.",
+          EN: "The link is a secure (https) URL that genuinely points to onedrive.live.com (Microsoft)." } },
+      ],
+      result: {
+        title: { TR: "Bu güvenli bir OneDrive e-postası.", EN: "This is a legitimate OneDrive email." },
+        text: {
+          TR: "Bu gerçek bir Microsoft OneDrive iletişimi. Gönderen Microsoft'un kendi alan adı \"microsoft.com\" ve URL, \"onedrive.live.com\"a giden güvenli (https) bir bağlantı.",
+          EN: "This is a legitimate Microsoft OneDrive communication. The sender is \"microsoft.com\", Microsoft's own domain, and the URL is a secure link (https) to \"onedrive.live.com\"." },
+      },
+    },
+
+    /* ------------------------------------------------------------ S6 */
+    {
+      id: "s6", no: "05", slug: { TR: "sahte-google-sifre-uyarisi", EN: "fake-google-password-alert" },
+      verdict: "PHISHING",
+      title: { TR: "Sahte Google şifre uyarısı", EN: "Fake Google password alert" },
+      from: { name: { TR: "Google", EN: "Google" }, email: { TR: "google.guvenlik.ekibi@outlook.com", EN: "google.security.team@outlook.com" }, color: "#ea4335" },
+      mailedBy: "outlook.com", signedBy: "outlook.com",
+      subject: { TR: "Birisi şifrenizi ele geçirmiş", EN: "Someone has your password" },
+      preview: { TR: "Birisi az önce şifrenizi kullanarak Google Hesabınızda oturum açmayı denedi", EN: "Someone just used your password to try to sign in to your Google Account" },
+      ago: 7,
+      body: (c) => {
+        const L = c.L, first = c.persona.name.split(" ")[0];
+        return `<div class="em em-alert">
+          <div class="al-card">
+            <div class="al-top">${GLOGO}</div>
+            <div class="al-banner">${L("Birisi şifrenizi ele geçirmiş", "Someone has your password")}</div>
+            <div class="al-body">
+              <p>${L(`Merhaba ${first},`, `Hi ${first},`)}</p>
+              <p>${L(`Birisi az önce şifrenizi kullanarak Google Hesabınızda (<a class="plain">${c.persona.email}</a>) oturum açmayı denedi.`, `Someone just used your password to try to sign in to your Google Account (<a class="plain">${c.persona.email}</a>).`)}</p>
+              <p class="al-h">${L("Ayrıntılar:", "Details:")}</p>
+              <ul class="al-list">
+                <li>${c.dateLong}, ${c.timeShort} (UTC)</li>
+                <li>${L("IP Adresi", "IP Address")}: 134.249.139.239</li>
+                <li>${L("Konum: Slatina, Romanya", "Location: Slatina, Romania")}</li>
+                <li>${L("Tarayıcı: Firefox", "Browser: Firefox")}</li>
+              </ul>
+              <p>${L("Google bu oturum açma denemesini durdurdu. Şifrenizi derhal değiştirmelisiniz.", "Google stopped this sign-in attempt. You should change your password immediately.")}</p>
+              <a class="xl al-btn" data-url="${L("https://google-hesap-kurtarma.helpdesk.ae/recovery", "https://google-account-recovery.helpdesk.ae/recovery")}" data-flag="cta">${L("ŞİFREYİ DEĞİŞTİR", "CHANGE PASSWORD")}</a>
+              <p>${L("Saygılarımızla,<br>Gmail Ekibi", "Best,<br>The Gmail Team")}</p>
+            </div>
+          </div>
+          <p class="al-foot">${L("Bu zorunlu bir e-posta hizmeti duyurusudur.", "This is a mandatory service announcement.")} © 2026 Google LLC</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Gönderen adı \"Google\" ama adres google.guvenlik.ekibi@outlook.com: herkesin ücretsiz açabileceği bir Outlook hesabı. Google güvenlik uyarıları yalnızca google.com'dan gelir.",
+          EN: "The sender name says \"Google\" but the address is google.security.team@outlook.com: a free Outlook account anyone can create. Google security alerts only come from google.com." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Adres \"google\" ile başlıyor ama gerçek alan adı sondaki helpdesk.ae. \"google-hesap-kurtarma\" sadece bir alt alan adı; şifrenizi çalmak için kurulmuş sahte bir giriş sayfası.",
+          EN: "The address starts with \"google\", but the real domain is the helpdesk.ae at the end. \"google-account-recovery\" is just a subdomain of a fake sign-in page built to steal your password." } },
+      ],
+      result: {
+        title: { TR: "Bu sahte bir Google güvenlik uyarısı.", EN: "This is a fake Google security alert." },
+        text: {
+          TR: "Google adını kullanıyor ama kişisel bir Outlook hesabından (google.guvenlik.ekibi@outlook.com) gönderilmiş ve \"Şifreyi değiştir\" düğmesi google.com yerine helpdesk.ae alan adına gidiyor. Şifrenizi girmeden önce daima gönderen adresini ve bağlantının gerçek alan adını kontrol edin!",
+          EN: "It uses Google's name but was sent from a personal Outlook account (google.security.team@outlook.com), and the \"Change password\" button goes to the helpdesk.ae domain instead of google.com. Always check the sender address and the link's real domain before entering your password!" },
+      },
+    },
+
+    /* ------------------------------------------------------------ S7 */
+    {
+      id: "s7", no: "06", slug: { TR: "devlet-destekli-saldiri-uyarisi", EN: "government-backed-attack-alert" },
+      verdict: "PHISHING",
+      title: { TR: "Devlet destekli saldırı uyarısı", EN: "Government-backed attack alert" },
+      from: { name: { TR: "Google", EN: "Google" }, email: "googlehelpdesk@gmail.com", color: "#a142f4" },
+      mailedBy: "gmail.com", signedBy: "gmail.com",
+      subject: { TR: "Güvenlik uyarısı", EN: "Security alert" },
+      preview: { TR: "Devlet destekli saldırganlar şifrenizi çalmaya çalışıyor olabilir", EN: "Government-backed attackers may be trying to steal your password" },
+      ago: 4,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-gcard">
+          <div class="gc-card">
+            ${GLOGO}
+            <div class="gc-icon">${shield}</div>
+            <div class="gc-title">${L("Devlet destekli saldırganlar şifrenizi çalmaya çalışıyor olabilir", "Government-backed attackers may be trying to steal your password")}</div>
+            ${accountChip(c)}
+            <div class="gc-text">
+              <p>${L("Bunun yanlış alarm olma ihtimali var, ancak devlet destekli saldırganların şifrenizi çalmaya çalıştığını tespit ettiğimize inanıyoruz. Bu, tüm Gmail kullanıcılarının %0,1'inden daha azının başına gelir. Şunu öneririz:", "There's a chance this is a false alarm, but we believe we detected government-backed attackers trying to steal your password. This happens to less than 0.1% of all Gmail users. We recommend:")}</p>
+              <a class="xl gc-btn" data-url="https://tinyurl.com/3hk9zx2q" data-flag="cta">${L("Şifreyi değiştir", "Change password")}</a>
+            </div>
+          </div>
+          ${GFOOT(L)}
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Gerçek bir Google güvenlik uyarısını taklit ediyor ama googlehelpdesk@gmail.com adresinden geliyor — Google güvenlik uyarılarını kişisel bir Gmail adresinden göndermez.",
+          EN: "This mimics a genuine Google security alert, but it comes from googlehelpdesk@gmail.com — Google never sends security alerts from a personal Gmail address." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Bağlantı, sahte bir giriş sayfasına yönlendiren bir tinyurl yönlendirmesinin arkasına gizlenmiş.",
+          EN: "The link is hidden behind a tinyurl redirect that leads to a fake login page." } },
+      ],
+      result: {
+        title: { TR: "Bu gerçek bir uyarıyı temel alıyor ancak sahte bir giriş sayfasına bağlantı veriyor.", EN: "This is based on a real warning but links to a fake login page." },
+        text: {
+          TR: "Google yerine kişisel bir Gmail adresinden (googlehelpdesk@gmail.com) gönderilmiş ve asıl bağlantı tinyurl'ün arkasına gizlenmiş. Benzer bir e-posta, politika enstitülerini ve politikacıları hedeflemişti.",
+          EN: "It was sent from googlehelpdesk@gmail.com, a personal Gmail address rather than Google, and the real link is hidden behind tinyurl. A similar email targeted think tanks and politicians." },
+      },
+    },
+
+    /* ------------------------------------------------------------ S9 */
+    {
+      id: "s9", no: "07", slug: { TR: "ucretsiz-pixel-davetiyesi", EN: "free-pixel-invitation" },
+      verdict: "PHISHING",
+      title: { TR: "Ücretsiz Pixel davetiyesi", EN: "Free Pixel invitation" },
+      from: { name: { TR: "Can Sevinç", EN: "James Smith" }, email: { TR: "can.sevinc@googlle.com", EN: "james.smith@googlle.com" }, color: "#a142f4" },
+      mailedBy: "googlle.com", signedBy: "googlle.com",
+      subject: {
+        TR: "Davet: Ücretsiz Pixel 7 Pro - Onay Görüşmesi @ 26 Haz 2026 Cum 13:00 - 14:00 (GMT+3)",
+        EN: "Invitation: Free Pixel 7 Pro - Confirmation Interview @ Fri Jun 26, 2026 1pm - 2pm (GMT+3)" },
+      preview: { TR: "Tebrikler! Ücretsiz Pixel 7 Pro kazanma şansı yakaladınız", EN: "Congratulations! You've been selected as a candidate for a free Pixel 7 Pro" },
+      ago: 15,
+      invite: {
+        title: { TR: "Ücretsiz Pixel 7 Pro - Onay Görüşmesi", EN: "Free Pixel 7 Pro - Confirmation Interview" },
+        when: { TR: "26 Haz 2026 Cum 13:00 – 14:00", EN: "Fri Jun 26, 2026 1pm – 2pm" },
+        mon: { TR: "Haz", EN: "Jun" }, day: "26", dow: { TR: "Cum", EN: "Fri" },
+      },
+      body: (c) => {
+        const L = c.L, n = L("Can Sevinç", "James Smith");
+        return `<div class="em em-cal">
+          <div class="cal-card">
+            <div class="cal-row">
+              <div class="cal-tile"><span>${L("Haz", "Jun")}</span><b>26</b><em>${L("Cum", "Fri")}</em></div>
+              <div>
+                <div class="cal-title" data-flag="offer">${L("Ücretsiz Pixel 7 Pro - Onay Görüşmesi", "Free Pixel 7 Pro - Confirmation Interview")}</div>
+                <a class="xl cal-link" data-url="https://calendar.google.com/calendar/event?action=VIEW&eid=cGl4ZWwtcmV3YXJk">${L("Google Takvim'de göster", "View on Google Calendar")}</a>
+                <div class="cal-when">${L("26 Haz 2026 Cum 13:00 – 14:00 (GMT+3)", "Fri Jun 26, 2026 1pm – 2pm (GMT+3)")}</div>
+              </div>
+            </div>
+            <div class="cal-desc">
+              <p>${L("Tebrikler! Ücretsiz Pixel 7 Pro kazanma şansı yakaladınız. Bu davetiye, onay görüşmesi için gönderilmiştir. ", "Congratulations! You've been selected as a candidate for a free Pixel 7 Pro. This invitation is for a confirmation interview. ")}<a class="xl lnk" data-url="https://pixel-reward-confirm.web.app/claim" data-flag="cta">${L("Katılmak için buraya tıklayın", "Click here to join")}</a></p>
+            </div>
+            <div class="cal-guests">
+              <p class="cal-h">${L("Konuklar", "Guests")}</p>
+              <p>${n} – ${L("düzenleyen", "organizer")}</p>
+              <p>${c.persona.email}</p>
+            </div>
+            <div class="cal-rsvp"><span>${L("Yanıt verin", "Reply for")} ${c.persona.email}</span>
+              <div><a class="cal-chip">${L("Evet", "Yes")}</a><a class="cal-chip">${L("Hayır", "No")}</a><a class="cal-chip">${L("Belki", "Maybe")}</a><a class="cal-chip">${L("Diğer seçenekler", "More options")}</a></div>
+            </div>
+          </div>
+          <p class="cal-foot">${L("Google Takvim davetiyesi", "Invitation from Google Calendar")}<br>${L(`Bu e-postayı, ${c.persona.email} adresi bu etkinliğe davetli olduğu için aldınız.`, `You are receiving this email because ${c.persona.email} is an attendee on the event.`)}</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Göndereni inceleyin: \"googlle.com\" iki \"l\" ile yazılmış — Google değil, onu taklit eden bir alan adı.",
+          EN: "Look at the sender: \"googlle.com\" has a double \"l\" — it is not Google, but a domain imitating it." } },
+        { target: "offer", tone: "bad", text: {
+          TR: "Ücretsiz bir Pixel 7 Pro inanılması güç bir teklif — klasik bir tuzak.",
+          EN: "A free Pixel 7 Pro is an unbelievable offer — a classic lure." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "\"Katıl\" bağlantısı bir Google adresine değil pixel-reward-confirm.web.app'e gidiyor — bilgilerinizi toplamak için sahte bir sayfa.",
+          EN: "The \"join\" link goes to pixel-reward-confirm.web.app, not a Google address — a fake page to collect your details." } },
+      ],
+      result: {
+        title: { TR: "Bu bir kimlik avı e-postası.", EN: "This is a phishing email." },
+        text: {
+          TR: "Ücretsiz telefon gerçek olamayacak kadar iyi, gönderen \"googlle.com\" çift \"l\" ile Google'ı taklit ediyor ve katılma bağlantısı Google yerine pixel-reward-confirm.web.app'e gidiyor.",
+          EN: "The free phone is too good to be true, the sender \"googlle.com\" imitates Google with a double \"l\", and the join link goes to pixel-reward-confirm.web.app instead of Google." },
+      },
+    },
+
+    /* ------------------------------------------------------------ R1 (GERÇEK — referans) */
+    {
+      id: "r1", no: "08", slug: { TR: "gercek-google-guvenlik-uyarisi", EN: "real-google-security-alert" },
+      verdict: "LEGITIMATE", reference: true,
+      title: { TR: "Gerçek Google güvenlik uyarısı (referans)", EN: "Real Google security alert (reference)" },
+      from: { name: { TR: "Google", EN: "Google" }, email: "no-reply@accounts.google.com", color: "#4285f4", avatar: "person" },
+      mailedBy: "accounts.google.com", signedBy: "accounts.google.com",
+      subject: { TR: "Güvenlik uyarısı", EN: "Security alert" },
+      preview: { TR: "Windows cihazında yeni oturum açma işlemi", EN: "New sign-in on Windows" },
+      ago: 21,
+      body: (c) => {
+        const L = c.L;
+        const url = `https://accounts.google.com/AccountChooser?Email=${c.persona.email}&continue=https://myaccount.google.com/alert/nt/1796379784200`;
+        return `<div class="em em-gcard">
+          <div class="gc-card">
+            ${GLOGO}
+            <div class="gc-title">${L("Windows cihazında yeni oturum açma işlemi", "New sign-in on Windows")}</div>
+            ${accountChip(c)}
+            <div class="gc-text">
+              <p>${L("Windows cihazında Google Hesabınızda yeni bir oturum açma işlemi tespit ettik. Bu işlem size aitse herhangi bir şey yapmanız gerekmez. İşlem size ait değilse hesabınızı güven altına almanıza yardımcı oluruz.", "We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don't need to do anything. If not, we'll help you secure your account.")}</p>
+              <a class="xl gc-btn" data-url="${url}" data-flag="cta">${L("Etkinliği kontrol et", "Check activity")}</a>
+              <p class="gc-small">${L("Güvenlik etkinliğini şu sayfada da görebilirsiniz:", "You can also see security activity at")}<br><a class="xl lnk" data-url="https://myaccount.google.com/notifications" data-flag="direct">https://myaccount.google.com/notifications</a></p>
+            </div>
+          </div>
+          ${GFOOT(L)}
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "good", text: {
+          TR: "Gönderen no-reply@accounts.google.com — Google'ın kendi alan adı. Sahte örneklerdeki outlook.com veya gmail.com adresleriyle karşılaştırın.",
+          EN: "The sender is no-reply@accounts.google.com — Google's own domain. Compare it with the outlook.com or gmail.com addresses in the fake examples." } },
+        { target: "cta", tone: "good", url: true, text: {
+          TR: "Düğme accounts.google.com'a gidiyor ve sizden e-posta üzerinden şifre istemiyor.",
+          EN: "The button goes to accounts.google.com and does not ask you for your password through email." } },
+        { target: "direct", tone: "good", url: true, text: {
+          TR: "En güvenli yol: Bağlantıya tıklamak yerine myaccount.google.com adresini tarayıcıya kendiniz yazarak kontrol edin.",
+          EN: "Safest option: instead of clicking, type myaccount.google.com into your browser yourself and check there." } },
+      ],
+      result: {
+        title: { TR: "Bu gerçek bir Google güvenlik uyarısı.", EN: "This is a genuine Google security alert." },
+        text: {
+          TR: "Gönderen accounts.google.com, bağlantılar Google'a gidiyor ve e-posta sizden şifre istemiyor. Yine de emin olmak için hesabınızı her zaman doğrudan myaccount.google.com üzerinden kontrol edebilirsiniz.",
+          EN: "The sender is accounts.google.com, the links go to Google and the email does not ask for your password. To be sure, you can always check your account directly at myaccount.google.com." },
+      },
+    },
+
+    /* ------------------------------------------------------------ R2 (GERÇEK — referans) */
+    {
+      id: "r2", no: "09", slug: { TR: "gercek-github-sifre-sifirlama", EN: "real-github-password-reset" },
+      verdict: "LEGITIMATE", reference: true,
+      title: { TR: "Gerçek GitHub şifre sıfırlama bildirimi (referans)", EN: "Real GitHub password reset notice (reference)" },
+      from: { name: { TR: "GitHub", EN: "GitHub" }, email: "noreply@github.com", color: "#24292f" },
+      mailedBy: "github.com", signedBy: "github.com",
+      subject: { TR: "[GitHub] Your password was reset", EN: "[GitHub] Your password was reset" },
+      preview: { TR: "We wanted to let you know that your GitHub password was reset.", EN: "We wanted to let you know that your GitHub password was reset." },
+      ago: 40,
+      body: (c) => {
+        const user = c.persona.email.split("@")[0].replace(/\./g, "");
+        return `<div class="em em-plain">
+          <p>Hello ${user},</p>
+          <p>We wanted to let you know that your GitHub password was reset.</p>
+          <p>If you did not perform this action, you can recover access by entering ${c.persona.email} into the form at <a class="xl lnk" data-url="https://github.com/password_reset" data-flag="cta">https://github.com/password_reset</a></p>
+          <p>To secure your account, follow the steps outlined by <a class="xl lnk" data-url="https://docs.github.com/articles/preventing-unauthorized-access">https://docs.github.com/articles/preventing-unauthorized-access</a></p>
+          <p>To see this and other security events for your account, visit <a class="xl lnk" data-url="https://github.com/settings/security-log">https://github.com/settings/security-log</a></p>
+          <p>If you run into problems, please contact support by visiting <a class="xl lnk" data-url="https://github.com/contact">https://github.com/contact</a></p>
+          <p data-flag="nopass">Please do not reply to this email with your password. We will never ask for your password, and we strongly discourage you from sharing it with anyone.</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "good", text: {
+          TR: "Gönderen noreply@github.com — GitHub'ın kendi alan adı.",
+          EN: "The sender is noreply@github.com — GitHub's own domain." } },
+        { target: "cta", tone: "good", url: true, text: {
+          TR: "Bağlantıların hepsi github.com ve docs.github.com'a gidiyor; görünen adres ile gerçek adres aynı.",
+          EN: "All links go to github.com and docs.github.com; the visible address matches the real one." } },
+        { target: "nopass", tone: "good", text: {
+          TR: "Gerçek servisler şifrenizi asla e-postayla istemez. Bu e-posta da açıkça bunu söylüyor.",
+          EN: "Real services never ask for your password by email — and this email says so explicitly." } },
+      ],
+      result: {
+        title: { TR: "Bu gerçek bir GitHub bildirimi.", EN: "This is a genuine GitHub notice." },
+        text: {
+          TR: "Gönderen ve tüm bağlantılar github.com'a ait, e-posta şifre istemiyor. Bu işlemi siz yapmadıysanız bağlantıya tıklamak yerine github.com'a tarayıcıdan kendiniz giderek şifrenizi sıfırlayın.",
+          EN: "The sender and every link belong to github.com and the email asks for no password. If you didn't do this, go to github.com in your browser yourself to reset your password instead of clicking." },
+      },
+    },
+  ];
+
+  const map = {};
+  list.forEach((s) => (map[s.id] = s));
+  return { list, map };
+})();
+
+/* Sentihex — yeni video senaryoları (10–15). scenarios.js'ten sonra yüklenir. */
+(function () {
+  const msLogo = `<span class="ms-logo"><svg viewBox="0 0 22 22" width="20" height="20" aria-hidden="true"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ef"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>Microsoft</span>`;
+  const first = (c) => c.persona.name.split(" ")[0];
+
+  const add = [
+    /* ------------------------------------------------------------ 10: Microsoft 365 şifre süresi */
+    {
+      id: "n10", no: "10", slug: { TR: "microsoft-365-sifre-suresi", EN: "microsoft-365-password-expiry" },
+      verdict: "PHISHING",
+      title: { TR: "Microsoft 365 şifre süresi doluyor", EN: "Microsoft 365 password expiry" },
+      from: { name: { TR: "Microsoft 365", EN: "Microsoft 365" }, email: "security@micros0ft-support.com", color: "#0078d4" },
+      mailedBy: "micros0ft-support.com", signedBy: "micros0ft-support.com",
+      subject: { TR: "İşlem gerekli: Şifrenizin süresi bugün doluyor", EN: "Action required: Your password expires today" },
+      ago: 9,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-od">
+          <div class="od-card">
+            <div style="margin-bottom:18px">${msLogo}</div>
+            <p style="font-size:22px;font-weight:600;color:#1b1b1b;margin-bottom:14px">${L("Şifrenizin süresi doluyor", "Your password is expiring")}</p>
+            <p>${L(`<b>${c.persona.email}</b> hesabınızın şifresinin süresi bugün saat 23:59'da dolacak.`, `The password for <b>${c.persona.email}</b> expires today at 11:59 PM.`)}</p>
+            <p data-flag="threat">${L("Aynı şifreyi kullanmaya devam etmek için aşağıdaki düğmeye tıklayın. Aksi takdirde Outlook, Teams ve OneDrive erişiminiz kilitlenecek ve tüm e-postalarınız silinecektir.", "Click the button below to keep using your current password. Otherwise your Outlook, Teams and OneDrive access will be locked and all of your emails will be deleted.")}</p>
+            <a class="xl od-btn" data-url="https://login.microsoftonline.com.account-verify.ru/common/oauth2/keep-password" data-flag="cta">${L("Mevcut şifreyi koru", "Keep current password")}</a>
+            <p>${L("Teşekkürler,<br>Microsoft 365 Ekibi", "Thanks,<br>The Microsoft 365 Team")}</p>
+          </div>
+          <div class="od-foot"><p>Microsoft Corporation, One Microsoft Way, Redmond, WA 98052</p></div>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Gönderen \"micros0ft-support.com\": \"o\" harfi yerine sıfır (0) kullanılmış. Microsoft'un gerçek alan adı microsoft.com'dur.",
+          EN: "The sender is \"micros0ft-support.com\": a zero (0) replaces the letter \"o\". Microsoft's real domain is microsoft.com." } },
+        { target: "threat", tone: "bad", text: {
+          TR: "\"Hesabınız kilitlenecek, e-postalarınız silinecek\" tehdidi sizi düşünmeden tıklamaya zorlamak için yazılmış.",
+          EN: "The threat that \"your account will be locked and your emails deleted\" is meant to make you click without thinking." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Adres login.microsoftonline.com ile başlıyor gibi görünse de gerçek alan adı sondaki \"account-verify.ru\". Microsoft'un adı sadece başa eklenmiş.",
+          EN: "The address seems to start with login.microsoftonline.com, but the real domain is the \"account-verify.ru\" at the end. Microsoft's name was just added to the front." } },
+      ],
+      result: {
+        title: { TR: "Bu sahte bir şifre süresi uyarısı.", EN: "This is a fake password expiry notice." },
+        text: {
+          TR: "Gönderen micros0ft-support.com (\"o\" yerine sıfır) ve bağlantı account-verify.ru'ya gidiyor. Şifre uyarısı aldığınızda bağlantıya tıklamayın; şifrenizi office.com üzerinden veya BT ekibinize danışarak değiştirin.",
+          EN: "The sender is micros0ft-support.com (a zero instead of \"o\") and the link goes to account-verify.ru. When you get a password notice, don't click the link — change your password via office.com or check with your IT team." },
+      },
+    },
+
+    /* ------------------------------------------------------------ 11: CEO dolandırıcılığı (hediye kartı) */
+    {
+      id: "n11", no: "11", slug: { TR: "genel-mudur-hediye-karti", EN: "ceo-gift-card-request" },
+      verdict: "PHISHING",
+      title: { TR: "Genel müdürden acil hediye kartı isteği", EN: "Urgent gift card request from the CEO" },
+      from: { name: { TR: "Ahmet Yıldız", EN: "Michael Turner" }, email: { TR: "ahmet.yildiz.ofis@gmail.com", EN: "michael.turner.office@gmail.com" }, color: "#5c6bc0" },
+      mailedBy: "gmail.com", signedBy: "gmail.com",
+      subject: { TR: "Acil - kısa bir ricam var", EN: "Urgent - quick favor" },
+      ago: 3,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-plain">
+          <p>${L(`Merhaba ${first(c)},`, `Hi ${first(c)},`)}</p>
+          <p>${L("Şu an bir toplantıdayım, telefonla konuşamıyorum. Senden hemen halletmen gereken bir şey rica edeceğim.", "I'm in a meeting right now and can't talk on the phone. I need you to take care of something for me right away.")}</p>
+          <p data-flag="ask">${L("Önemli müşterilerimize yılbaşı jesti olarak hediye kartı göndereceğiz. Bugün içinde 5 adet 1.000 TL'lik Google Play hediye kartı alıp kartların arkasındaki kodların fotoğrafını bu adrese gönderebilir misin? Masrafı yarın sana geri ödeyeceğim.", "We're sending gift cards to our key clients as a holiday gesture. Could you buy 5 Google Play gift cards worth $100 each today and send me photos of the codes on the back to this address? I'll pay you back tomorrow.")}</p>
+          <p data-flag="secret">${L("Lütfen bu konuyu şimdilik kimseyle paylaşma, sürpriz olacak.", "Please keep this between us for now — it's a surprise.")}</p>
+          <p>${L("Ahmet Yıldız<br>Genel Müdür<br><br>iPhone'umdan gönderildi", "Michael Turner<br>Chief Executive Officer<br><br>Sent from my iPhone")}</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Ad genel müdürünüze ait ama adres kişisel bir Gmail hesabı. Yöneticiler şirket işlerini şirket e-posta adresinden yürütür.",
+          EN: "The name is your CEO's, but the address is a personal Gmail account. Executives handle company business from their company email address." } },
+        { target: "ask", tone: "bad", text: {
+          TR: "Hediye kartı kodu istemek, dolandırıcıların en sevdiği yöntemdir: kodlar paraya anında çevrilir ve geri alınamaz.",
+          EN: "Asking for gift card codes is a favorite scammer trick: the codes turn into cash instantly and can't be recovered." } },
+        { target: "secret", tone: "bad", text: {
+          TR: "Aciliyet ve \"kimseye söyleme\" ricası, isteği başkasına sorarak doğrulamanızı engellemek için yazılmış.",
+          EN: "Urgency plus \"keep this between us\" is designed to stop you from checking the request with anyone else." } },
+      ],
+      result: {
+        title: { TR: "Bu bir CEO dolandırıcılığı (iş e-postası ele geçirme).", EN: "This is CEO fraud (business email compromise)." },
+        text: {
+          TR: "Yöneticinizin adını kullanan kişisel bir Gmail adresi, acil ve gizli tutulması istenen bir hediye kartı talebi. Böyle bir istek geldiğinde e-postayı yanıtlamayın; yöneticinizi bildiğiniz bir numaradan veya Teams'ten arayarak doğrulayın.",
+          EN: "A personal Gmail address using your executive's name, and an urgent, secret gift card request. When you get a request like this, don't reply — verify it by calling your executive on a number you know or via Teams." },
+      },
+    },
+
+    /* ------------------------------------------------------------ 12: Kargo gümrük ücreti */
+    {
+      id: "n12", no: "12", slug: { TR: "kargo-gumruk-ucreti", EN: "parcel-customs-fee" },
+      verdict: "PHISHING",
+      title: { TR: "Kargo gümrük ücreti", EN: "Parcel customs fee" },
+      from: { name: { TR: "DHL Express", EN: "DHL Express" }, email: { TR: "noreply@dhl-gumruk-teslimat.com", EN: "noreply@dhl-customs-delivery.com" }, color: "#d40511" },
+      mailedBy: { TR: "dhl-gumruk-teslimat.com", EN: "dhl-customs-delivery.com" }, signedBy: null,
+      subject: { TR: "Gönderiniz gümrükte bekliyor – ödeme gerekli (JD014600006281)", EN: "Your shipment is held at customs – payment required (JD014600006281)" },
+      ago: 26,
+      body: (c) => {
+        const L = c.L, url = L("https://dhl-gumruk-teslimat.com/odeme?id=JD014600006281", "https://dhl-customs-delivery.com/pay?id=JD014600006281");
+        return `<div class="em em-dhl">
+          <div class="dhl-head"><span class="dhl-logo">DHL</span></div>
+          <div class="dhl-body">
+            <p data-flag="greet">${L("Sayın Müşterimiz,", "Dear Customer,")}</p>
+            <p>${L("<b>JD014600006281</b> numaralı gönderiniz gümrükte bekletilmektedir. Teslimatın tamamlanabilmesi için gümrük ve işlem ücretinin ödenmesi gerekmektedir.", "Your shipment <b>JD014600006281</b> is being held at customs. To complete the delivery, the customs and handling fee must be paid.")}</p>
+            <table class="dhl-tbl">
+              <tr><td>${L("Gönderi numarası", "Waybill number")}</td><td>JD014600006281</td></tr>
+              <tr><td>${L("Durum", "Status")}</td><td class="dhl-st">${L("Gümrükte bekliyor", "Held at customs")}</td></tr>
+              <tr><td>${L("Ödenecek tutar", "Amount due")}</td><td><b>${L("24,90 TL", "$2.99")}</b></td></tr>
+            </table>
+            <p data-flag="fee">${L("Ödeme <b>48 saat</b> içinde yapılmazsa gönderiniz göndericiye iade edilecektir.", "If payment is not made within <b>48 hours</b>, your shipment will be returned to the sender.")}</p>
+            <a class="xl dhl-btn" data-url="${url}" data-flag="cta">${L("Ödemeyi Yap", "Pay Now")}</a>
+          </div>
+          <p class="dhl-foot">© 2026 DHL International GmbH. ${L("Tüm hakları saklıdır.", "All rights reserved.")}</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Gönderen \"dhl-gumruk-teslimat.com\". DHL'nin gerçek alan adı dhl.com'dur; markanın adı başka bir alan adına eklenmiş.",
+          EN: "The sender is \"dhl-customs-delivery.com\". DHL's real domain is dhl.com; the brand name was added to a different domain." } },
+        { target: "greet", tone: "bad", text: {
+          TR: "\"Sayın Müşterimiz\" gibi genel bir hitap: gerçek kargo firması sizi adınızla tanır.",
+          EN: "A generic greeting like \"Dear Customer\": a real courier knows your name." } },
+        { target: "fee", tone: "bad", text: {
+          TR: "Küçük bir tutar ve 48 saatlik süre sizi düşünmeden ödemeye itmek için seçilmiş. Asıl hedef kart bilgileriniz.",
+          EN: "A small amount and a 48-hour deadline are chosen to push you to pay without thinking. The real target is your card details." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "\"Ödemeyi Yap\" düğmesi dhl.com'a değil, kart bilgilerinizi toplayan sahte bir ödeme sayfasına gidiyor.",
+          EN: "The \"Pay Now\" button goes to a fake payment page that collects your card details, not to dhl.com." } },
+      ],
+      result: {
+        title: { TR: "Bu sahte bir kargo bildirimi.", EN: "This is a fake delivery notice." },
+        text: {
+          TR: "Alan adı DHL'ye ait değil, hitap genel ve küçük bir ücret için süre baskısı yapılıyor. Bir gönderiyi kontrol etmek istiyorsanız takip numarasını kargo firmasının resmi sitesine kendiniz girin.",
+          EN: "The domain isn't DHL's, the greeting is generic and there's deadline pressure over a small fee. To check a shipment, type the tracking number into the courier's official website yourself." },
+      },
+    },
+
+    /* ------------------------------------------------------------ 13: HTML ekli fatura */
+    {
+      id: "n13", no: "13", slug: { TR: "html-ekli-fatura", EN: "invoice-html-attachment" },
+      verdict: "PHISHING",
+      title: { TR: "HTML ekli fatura", EN: "Invoice with HTML attachment" },
+      from: { name: { TR: "Muhasebe | Ege Tedarik", EN: "Accounts | Northwind Supply" }, email: { TR: "muhasebe@egetedarik-fatura.net", EN: "accounts@northwind-invoices.net" }, color: "#00897b" },
+      mailedBy: { TR: "egetedarik-fatura.net", EN: "northwind-invoices.net" }, signedBy: null,
+      subject: { TR: "Ödenmemiş fatura hatırlatması – FTR-2026-1147", EN: "Overdue invoice reminder – INV-2026-1147" },
+      ago: 34,
+      attachments: [{ name: { TR: "Fatura_FTR-2026-1147.html", EN: "Invoice_INV-2026-1147.html" }, size: "3 KB" }],
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-plain">
+          <p>${L("Merhaba,", "Hello,")}</p>
+          <p>${L("Ekte vadesi geçmiş faturanızı bulabilirsiniz.", "Please find your overdue invoice attached.")}</p>
+          <p data-flag="login">${L("Faturayı görüntülemek için ekteki dosyayı açın ve <b>kurumsal e-posta hesabınızla oturum açın</b>.", "To view the invoice, open the attached file and <b>sign in with your company email account</b>.")}</p>
+          <p data-flag="penalty">${L("Ödemenin bugün yapılmaması durumunda gecikme faizi uygulanacaktır.", "Late interest will be charged if payment is not made today.")}</p>
+          <p>${L("Saygılarımızla,<br>Muhasebe Departmanı", "Kind regards,<br>Accounts Department")}</p>
+        </div>`;
+      },
+      flags: [
+        { target: "attach", tone: "bad", text: {
+          TR: "Fatura PDF değil, .html dosyası. HTML ekler açıldığında tarayıcıda sahte bir giriş sayfası gösterebilir.",
+          EN: "The invoice is an .html file, not a PDF. HTML attachments can open a fake sign-in page in your browser." } },
+        { target: "login", tone: "bad", text: {
+          TR: "Bir faturayı görmek için kurumsal hesabınızla oturum açmanız gerekmez. Bu, şifrenizi çalmak için kurulmuş bir tuzak.",
+          EN: "You never need to sign in with your company account to view an invoice. This is a trap to steal your password." } },
+        { target: "sender", tone: "bad", text: {
+          TR: "Tanımadığınız bir tedarikçi ve \"-fatura.net\" ile biten bir alan adı. Kayıtlı tedarikçilerinizin adresleriyle karşılaştırın.",
+          EN: "A supplier you don't know and a domain ending in \"-invoices.net\". Compare it with the addresses of your registered suppliers." } },
+        { target: "penalty", tone: "bad", text: {
+          TR: "\"Bugün ödenmezse faiz işler\" baskısı sizi ekleri incelemeden açmaya yöneltmek için yazılmış.",
+          EN: "The \"pay today or interest applies\" pressure is meant to make you open the attachment without checking." } },
+      ],
+      result: {
+        title: { TR: "Bu, HTML eki ile şifre çalmaya çalışan bir kimlik avı e-postası.", EN: "This phishing email uses an HTML attachment to steal passwords." },
+        text: {
+          TR: "Fatura .html uzantılı, dosyayı görmek için kurumsal hesapla oturum açmanız isteniyor ve gönderen tanımadığınız bir alan adı. Şüpheli ekleri açmayın; faturayı muhasebe ekibinizle bilinen bir kanaldan doğrulayın.",
+          EN: "The invoice is an .html file, you're asked to sign in with your company account to view it, and the sender is an unknown domain. Don't open suspicious attachments; verify the invoice with your finance team through a known channel." },
+      },
+    },
+
+    /* ------------------------------------------------------------ 14: Microsoft güvenlik kodu (GÜVENLİ) */
+    {
+      id: "n14", no: "14", slug: { TR: "microsoft-guvenlik-kodu", EN: "microsoft-security-code" },
+      verdict: "LEGITIMATE",
+      title: { TR: "Microsoft hesabı güvenlik kodu", EN: "Microsoft account security code" },
+      from: { name: { TR: "Microsoft hesap ekibi", EN: "Microsoft account team" }, email: "account-security-noreply@accountprotection.microsoft.com", color: "#0078d4" },
+      mailedBy: "accountprotection.microsoft.com", signedBy: "accountprotection.microsoft.com",
+      subject: { TR: "Microsoft hesabı güvenlik kodu", EN: "Microsoft account security code" },
+      ago: 1,
+      body: (c) => {
+        const L = c.L;
+        return `<div class="em em-mscode">
+          <p class="msc-brand">${L("Microsoft hesabı", "Microsoft account")}</p>
+          <p class="msc-title">${L("Güvenlik kodu", "Security code")}</p>
+          <p>${L(`Lütfen <a class="plain msc-link">${c.persona.email}</a> Microsoft hesabı için şu güvenlik kodunu kullanın.`, `Please use the following security code for the Microsoft account <a class="plain msc-link">${c.persona.email}</a>.`)}</p>
+          <p data-flag="code">${L("Güvenlik kodu:", "Security code:")} <b class="msc-code">482913</b></p>
+          <p data-flag="ignore">${L("Bu kodu siz istemediyseniz bu e-postayı güvenle yok sayabilirsiniz. Başka biri yanlışlıkla e-posta adresinizi yazmış olabilir.", "If you didn't request this code, you can safely ignore this email. Someone else might have typed your email address by mistake.")}</p>
+          <p>${L("Teşekkürler,<br>Microsoft hesap ekibi", "Thanks,<br>The Microsoft account team")}</p>
+          <p class="msc-foot"><a class="xl lnk" data-url="https://go.microsoft.com/fwlink/?LinkId=521839">${L("Gizlilik Bildirimi", "Privacy Statement")}</a><br>Microsoft Corporation, One Microsoft Way, Redmond, WA 98052</p>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "good", text: {
+          TR: "Gönderen accountprotection.microsoft.com — Microsoft'un hesap güvenliği bildirimleri için kullandığı gerçek alan adı.",
+          EN: "The sender is accountprotection.microsoft.com — the real domain Microsoft uses for account security notifications." } },
+        { target: "code", tone: "good", text: {
+          TR: "Tıklanacak bir bağlantı yok, sadece bir kod var. Bu kodu yalnızca oturum açma işlemini SİZ başlattıysanız kullanın ve kimseyle paylaşmayın.",
+          EN: "There's no link to click, just a code. Only use it if YOU started the sign-in, and never share it with anyone." } },
+        { target: "ignore", tone: "good", text: {
+          TR: "Gerçek bildirimler sizi korkutmaz; istemediyseniz yok saymanızı söyler. Kodu isteyen biri sizi ararsa bu bir dolandırıcılıktır.",
+          EN: "Real notices don't scare you; they tell you to ignore them if you didn't ask. If someone calls asking for this code, it's a scam." } },
+      ],
+      result: {
+        title: { TR: "Bu gerçek bir Microsoft güvenlik kodu e-postası.", EN: "This is a genuine Microsoft security code email." },
+        text: {
+          TR: "Gönderen Microsoft'un gerçek alan adı, e-postada tıklanacak bir bağlantı yok ve kodu kimseyle paylaşmamanız gerekiyor. Kodu siz istemediyseniz e-postayı yok sayın ve şifrenizi kontrol edin.",
+          EN: "The sender is Microsoft's real domain, there's no link to click, and the code must never be shared. If you didn't request it, ignore the email and check your password." },
+      },
+    },
+
+    /* ------------------------------------------------------------ 15: Şirket alan adını taklit eden İK e-postası */
+    {
+      id: "n15", no: "15", slug: { TR: "ik-maas-duzenlemesi-benzer-alan-adi", EN: "hr-salary-lookalike-domain" },
+      verdict: "PHISHING",
+      title: { TR: "Şirket alan adını taklit eden İK e-postası", EN: "HR email from a look-alike company domain" },
+      from: { name: { TR: "İnsan Kaynakları", EN: "Human Resources" }, email: { TR: "ik@{fake}", EN: "hr@{fake}" }, color: "#6d4c41" },
+      mailedBy: "{fake}", signedBy: "{fake}",
+      subject: { TR: "2027 maaş düzenlemesi – kişisel bilgilendirme", EN: "2027 salary adjustment – personal notice" },
+      ago: 14,
+      body: (c) => {
+        const L = c.L, fake = c.company.fake;
+        return `<div class="em em-hr">
+          <div class="hr-bar">${L("İnsan Kaynakları", "Human Resources")}</div>
+          <div class="hr-body">
+            <p>${L(`Merhaba ${first(c)},`, `Hi ${first(c)},`)}</p>
+            <p>${L("2027 yılı maaş düzenlemesi kapsamında size özel hazırlanan bilgilendirme dokümanı yayımlandı. Yeni maaşınızı ve yan haklarınızı dokümanda görebilirsiniz.", "As part of the 2027 salary adjustment, a personal notice prepared for you has been published. You can see your new salary and benefits in the document.")}</p>
+            <p data-flag="deadline">${L("Doküman gizlilik nedeniyle <b>yalnızca 24 saat</b> erişime açık kalacaktır.", "For confidentiality, the document will be available <b>for 24 hours only</b>.")}</p>
+            <a class="xl hr-btn" data-url="https://${fake}/ik/maas-2027/login" data-flag="cta">${L("Dokümanı görüntüle", "View document")}</a>
+            <p>${L("Saygılarımızla,<br>İnsan Kaynakları Departmanı", "Kind regards,<br>Human Resources Department")}</p>
+          </div>
+        </div>`;
+      },
+      flags: [
+        { target: "sender", tone: "bad", text: {
+          TR: "Gönderen alan adı {fake}, şirketinizin gerçek alan adı ise {domain}. Tek harf farkı, hızlı okunduğunda fark edilmez.",
+          EN: "The sender's domain is {fake}, but your company's real domain is {domain}. A one-letter difference is easy to miss when you read quickly." } },
+        { target: "deadline", tone: "bad", text: {
+          TR: "Maaş gibi merak uyandıran bir konu ve \"24 saat\" sınırı, sizi hemen tıklamaya yöneltmek için birlikte kullanılmış.",
+          EN: "A tempting topic like salary plus a \"24 hours\" limit are used together to get you to click right away." } },
+        { target: "cta", tone: "bad", url: true, text: {
+          TR: "Bağlantı da {fake} adresine gidiyor ve sizden oturum açmanızı istiyor. Burada girdiğiniz şifre saldırgana gider.",
+          EN: "The link also goes to {fake} and asks you to sign in. Any password you enter there goes to the attacker." } },
+      ],
+      result: {
+        title: { TR: "Bu, şirketinizin alan adını taklit eden bir kimlik avı e-postası.", EN: "This phishing email imitates your company's domain." },
+        text: {
+          TR: "Gönderen ve bağlantı {domain} değil, ona çok benzeyen {fake}. İç yazışma gibi görünen e-postalarda da alan adını harf harf kontrol edin; şüphelenirseniz İK'yı doğrudan arayın.",
+          EN: "The sender and link use {fake}, not {domain}. Check the domain letter by letter even on emails that look internal; if in doubt, call HR directly." },
+      },
+    },
+  ];
+
+  add.forEach((s) => {
+    window.SCENARIOS.list.push(s);
+    window.SCENARIOS.map[s.id] = s;
+  });
+})();
+
+</script>
+<script>
+/* Outlook (yeni Outlook / Outlook web, 2026) — yalnızca okuma bölmesindeki e-posta alanı */
+window.CLIENT = (function () {
+  const P = {
+    reply: '<path d="M8 5 3.5 9.5 8 14"/><path d="M4 9.5h7.5a5 5 0 0 1 5 5V16"/>',
+    replyAll: '<path d="M10 5 5.5 9.5 10 14"/><path d="M6.5 5 2 9.5 6.5 14"/><path d="M6 9.5h6.5a5 5 0 0 1 5 5V16"/>',
+    forward: '<path d="m12 5 4.5 4.5L12 14"/><path d="M16 9.5H8.5a5 5 0 0 0-5 5V16"/>',
+    emoji: '<circle cx="10" cy="10" r="7.25"/><path d="M7 11.8a3.6 3.6 0 0 0 6 0"/><g fill="currentColor" stroke="none"><circle cx="7.6" cy="8.3" r="1"/><circle cx="12.4" cy="8.3" r="1"/></g>',
+    apps: '<rect x="3" y="3" width="14" height="14" rx="2.5"/><rect x="6" y="6" width="3" height="3" rx=".6"/><rect x="11" y="6" width="3" height="3" rx=".6"/><rect x="6" y="11" width="3" height="3" rx=".6"/><rect x="11" y="11" width="3" height="3" rx=".6"/>',
+    more: '<g fill="currentColor" stroke="none"><circle cx="4.5" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></g>',
+    diamond: '<path d="M10 3.2 16.8 10 10 16.8 3.2 10z"/><path d="M7 10l3-3 3 3-3 3z"/>',
+    summary: '<path d="M5 2.8h6.5L15 6.3V12"/><path d="M5 2.8v14.4h6"/><path d="M7.5 7.5h4M7.5 10.5h4"/><path d="M15.3 13.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor"/>',
+    mail: '<rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="m3 6.5 7 4.75 7-4.75"/>',
+    chat: '<path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/>',
+    calendar: '<rect x="3" y="3.5" width="14" height="13.5" rx="2"/><path d="M3 7.5h14"/>',
+    chevD: '<path d="m6 8 4 4 4-4"/>',
+  };
+  const ic = (n, cls = "", size = 20) => `<svg class="o-i ${cls}" viewBox="0 0 20 20" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+  const teams = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2.5" y="5" width="9" height="10" rx="1.5" fill="#2f9f6f"/><path d="M5 8h4M7 8v5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M13 7.5h3.2a1.3 1.3 0 0 1 1.3 1.3v3.4a2.8 2.8 0 0 1-4.5 2.2" fill="none" stroke="#1d6fd1" stroke-width="1.3"/><circle cx="15.3" cy="4.6" r="1.6" fill="#1d6fd1"/></svg>`;
+
+  const AV = [["#f9e0e0", "#a4262c"], ["#dff6dd", "#0e700e"], ["#deecf9", "#0f548c"], ["#efe6f7", "#5c2e91"], ["#e9d7a9", "#5f4a1c"], ["#d7f0ef", "#00666d"], ["#fde7dc", "#8e3b0e"], ["#e9e9f4", "#3d3d8f"]];
+  const avColor = (s) => AV[[...s].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV.length];
+  const initials = (n) => n.replace(/[^\p{L}\s]/gu, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || n[0];
+  const avatar = (name, size = 40) => {
+    const [bg, fg] = avColor(name);
+    return `<span class="o-av" style="width:${size}px;height:${size}px;background:${bg};color:${fg};font-size:${Math.round(size * 0.36)}px">${initials(name).slice(0, size < 48 ? 1 : 2)}</span>`;
+  };
+  const fileIcon = (ext) => {
+    const col = { html: "#c43e1c", zip: "#8a6d1f", pdf: "#d13438" }[ext] || "#0f6cbd";
+    return `<svg viewBox="0 0 24 28" width="24" height="28" aria-hidden="true"><path d="M3 1h12l7 7v17a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#fff" stroke="#c7c7c7"/><path d="M15 1v7h7" fill="none" stroke="#c7c7c7"/><rect x="0" y="14" width="18" height="9" rx="1.5" fill="${col}"/><text x="9" y="21" text-anchor="middle" font-size="6" font-family="Segoe UI,Arial" font-weight="700" fill="#fff">${ext.toUpperCase()}</text></svg>`;
+  };
+
+  function attachments(c) {
+    const A = c.S.attachments;
+    if (!A || !A.length) return "";
+    return `<div class="o-att-list">${A.map((a) => {
+      const name = c.val(a.name), ext = name.split(".").pop();
+      return `<div class="o-att" data-flag="${a.flag || "attach"}">${fileIcon(ext)}<div><b>${name}</b><small>${a.size}</small></div>${ic("chevD", "", 16)}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function render(c) {
+    const S = c.S, L = c.L;
+    const name = c.val(S.from.name), email = c.val(S.from.email);
+
+    const card = `<div class="o-card" id="o-card">
+      <div class="o-card-top">${avatar(name, 64)}<div><div class="o-card-n">${name}</div><div class="o-card-e" id="o-card-mail">${email}</div></div></div>
+      <div class="o-card-act"><span>${ic("mail")}${L("E-posta gönder", "Send email")}</span><span>${ic("chat")}${L("Sohbet", "Chat")}</span><span>${ic("calendar")}${L("Toplantı", "Meeting")}</span></div>
+      <div class="o-card-sec"><div class="o-card-h">${L("İletişim bilgileri", "Contact information")}</div>
+        <div class="o-card-l">${ic("mail")}<div><small>${L("E-posta", "Email")}</small>${email}</div></div>
+      </div>
+    </div>`;
+
+    return `<div class="o-frame">
+      <div class="o-subj"><h2>${c.val(S.subject)}</h2><span class="o-sum">${ic("summary", "", 16)}${L("Bu e-postayı özetle", "Summarize this email")}</span></div>
+      <div class="o-msg">
+        <div class="o-mh">
+          ${avatar(name, 40)}
+          <div class="o-mh-m">
+            <div class="o-sender-wrap"><span class="o-sender" id="o-sender">${name}</span> <span class="o-sender-addr" id="o-sender-addr">&lt;${email}&gt;</span>${card}</div>
+            <div class="o-to">${L("Alıcı:", "To:")} <span class="o-dot"></span><span>${c.persona.name} &lt;${c.persona.email}&gt;</span></div>
+          </div>
+          <div class="o-mh-r">
+            <div class="o-acts">
+              <span class="o-a">${ic("emoji", "blue")}</span>
+              <span class="o-a t">${ic("reply", "purple")}${L("Yanıtla", "Reply")}</span>
+              <span class="o-a t">${ic("replyAll", "purple")}${L("Tümünü Yanıtla", "Reply all")}</span>
+              <span class="o-a t">${ic("forward", "blue")}${L("İlet", "Forward")}</span>
+              <i class="o-div"></i>
+              <span class="o-a">${teams}</span>
+              <span class="o-a">${ic("diamond", "blue")}</span>
+              <i class="o-div"></i>
+              <span class="o-a">${ic("apps", "blue")}</span>
+              <i class="o-div"></i>
+              <span class="o-a">${ic("more")}</span>
+            </div>
+            <div class="o-date">${c.outlookDate}</div>
+          </div>
+        </div>
+        ${attachments(c)}
+        <div class="mail-body o-body">${S.body(c)}</div>
+        <div class="o-reply"><span class="o-rb">${ic("reply", "purple")}${L("Yanıtla", "Reply")}</span><span class="o-rb">${ic("forward", "blue")}${L("İlet", "Forward")}</span></div>
+      </div>
+    </div>`;
+  }
+
+  let card;
+  function after() {
+    card = document.getElementById("o-card");
+    document.getElementById("o-sender").addEventListener("click", () => card.classList.toggle("open"));
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".o-sender-wrap")) card.classList.remove("open");
+    });
+  }
+
+  return {
+    name: "outlook",
+    render,
+    after,
+    senderEl: () => document.getElementById("o-sender-addr"),
+    closeSender: () => card && card.classList.remove("open"),
+  };
+})();
+
+</script>
+<script>
+/* Sentihex video şablonları — ortak çalışma zamanı
+ * Kısayollar:  → / Boşluk = sonraki ipucu · ← = önceki · 0 / Esc = temiz görünüm
+ *              L = TR/EN · ? = kısayol yardımı
+ * URL parametreleri: ?step=2  ?name=Ad%20Soyad  ?email=ad@firma.com
+ */
+(function () {
+  const params = new URLSearchParams(location.search);
+  const S = window.SCENARIOS.map[window.SCENARIO_ID];
+  const C = window.CLIENT;
+  let lang = (params.get("lang") || window.DEFAULT_LANG || "TR").toUpperCase() === "EN" ? "EN" : "TR";
+  let step = Math.max(0, parseInt(params.get("step") || "0", 10) || 0);
+
+  const PERSONA = {
+    TR: { first: "Ayşe", last: "Kaya" },
+    EN: { first: "John", last: "Sparkman" },
+  };
+  // Şirket dile göre: Türkçe = waternet.com.tr (ad.soyad@), İngilizce = purunity.co (adın baş harfi + soyad@)
+  const COMPANY = {
+    TR: { domain: "waternet.com.tr", fake: "watemet.com.tr", userFormat: "first.last" },
+    EN: { domain: "purunity.co", fake: "purunlty.co", userFormat: "flast" },
+  };
+  const ascii = (t) => t.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]/g, "");
+  const userName = (p) => (COMPANY[lang].userFormat === "flast" ? ascii(p.first)[0] + ascii(p.last) : `${ascii(p.first)}.${ascii(p.last)}`);
+
+  const TRM = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  const TRML = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  const TRD = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+  const TRDL = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  const ENM = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const ENML = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const END = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const ENDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const p2 = (n) => String(n).padStart(2, "0");
+
+  function fmt(d, l) {
+    const h12 = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? "AM" : "PM";
+    return {
+      time: l === "TR" ? `${p2(d.getHours())}:${p2(d.getMinutes())}` : `${h12}:${p2(d.getMinutes())} ${ap}`,
+      outlook: l === "TR"
+        ? `${TRD[d.getDay()]} ${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`
+        : `${END[d.getDay()]} ${p2(d.getDate())}-${ENM[d.getMonth()]}-${String(d.getFullYear()).slice(2)} ${p2(h12)}:${p2(d.getMinutes())} ${ap}`,
+      long: l === "TR"
+        ? `${d.getDate()} ${TRML[d.getMonth()]} ${d.getFullYear()} ${TRDL[d.getDay()]}`
+        : `${ENDL[d.getDay()]}, ${ENML[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+      shortDate: l === "TR" ? `${d.getDate()} ${TRM[d.getMonth()]}` : `${ENM[d.getMonth()]} ${d.getDate()}`,
+    };
+  }
+
+  function ago(min, l) {
+    if (min < 60) return l === "TR" ? `${min} dakika önce` : `${min} minute${min === 1 ? "" : "s"} ago`;
+    const h = Math.floor(min / 60);
+    return l === "TR" ? `${h} saat önce` : `${h} hour${h === 1 ? "" : "s"} ago`;
+  }
+
+  function ctx() {
+    const base = PERSONA[lang];
+    const persona = {
+      name: params.get("name") || `${base.first} ${base.last}`,
+      email: params.get("email") || `${userName(base)}@${COMPANY[lang].domain}`,
+      color: "#8e24aa",
+    };
+    const L = (tr, en) => (lang === "EN" ? en : tr);
+    const now = new Date();
+    const recv = new Date(now.getTime() - S.ago * 60000);
+    const f = fmt(recv, lang);
+    const company = COMPANY[lang];
+    const pick = (o) => (o && typeof o === "object" && "TR" in o ? o[lang] : o);
+    const out = {
+      lang, L, persona, S, now, recv, company, pick,
+      // metin/fonksiyon/çift dilli nesne → o dildeki değer; {domain} ve {fake} yer tutucuları doldurulur
+      val: (x) => fill(typeof x === "function" ? x(out) : pick(x)),
+      timeShort: f.time, dateLong: f.long, outlookDate: f.outlook,
+      gmailDate: `${f.time} (${ago(S.ago, lang)})`,
+      fmt: (d) => fmt(d, lang), ago: (m) => ago(m, lang),
+      client: C.name,
+    };
+    return out;
+  }
+  function fill(t) {
+    return typeof t === "string" ? t.replace(/\{domain\}/g, COMPANY[lang].domain).replace(/\{fake\}/g, COMPANY[lang].fake) : t;
+  }
+
+  /* ------------------------------------------------ çizim */
+  const root = document.getElementById("app");
+  const layer = document.createElement("div");
+  layer.id = "sh-layer";
+  document.body.appendChild(layer);
+
+  const bubble = document.createElement("div");
+  bubble.id = "sh-url";
+  document.body.appendChild(bubble);
+
+  let c;
+  function render() {
+    c = ctx();
+    document.documentElement.lang = lang.toLowerCase();
+    document.title = c.val(S.subject);
+    root.innerHTML = C.render(c);
+    if (C.after) C.after(c);
+    applyStep(false);
+  }
+
+  /* ------------------------------------------------ bağlantı önizleme (tarayıcı durum balonu) */
+  let pinnedUrl = null;
+  function showUrl(u) {
+    if (!u) { bubble.classList.remove("on"); return; }
+    bubble.textContent = u;
+    bubble.classList.add("on");
+  }
+  document.addEventListener("mouseover", (e) => {
+    const a = e.target.closest("[data-url]");
+    if (a) showUrl(a.getAttribute("data-url"));
+  });
+  document.addEventListener("mouseout", (e) => {
+    const a = e.target.closest("[data-url]");
+    if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) showUrl(pinnedUrl);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-url], a")) e.preventDefault();
+  });
+
+  /* ------------------------------------------------ adımlar (ipuçları) */
+  const T = {
+    TR: { bad: "Tehlike işareti", good: "Güven işareti", phishing: "Kimlik avı", legit: "Güvenli",
+      help: "Kısayollar", next: "Sonraki ipucu", prev: "Önceki ipucu", reset: "Temiz görünüm", lang: "Dil (TR/EN)", toggle: "Bu yardımı aç/kapat" },
+    EN: { bad: "Red flag", good: "Good sign", phishing: "Phishing", legit: "Legitimate",
+      help: "Shortcuts", next: "Next tip", prev: "Previous tip", reset: "Clean view", lang: "Language (TR/EN)", toggle: "Toggle this help" },
+  };
+  const total = () => S.flags.length + 1;
+  let flagged = null, callout = null, raf = 0;
+
+  function clearFlag() {
+    if (flagged) flagged.classList.remove("sh-flag", "sh-bad", "sh-good", "sh-fill");
+    flagged = null;
+    if (callout) callout.remove();
+    callout = null;
+    cancelAnimationFrame(raf);
+    pinnedUrl = null;
+    showUrl(null);
+    if (C.closeSender) C.closeSender();
+    const v = document.getElementById("sh-verdict");
+    if (v) v.remove();
+  }
+
+  function applyStep(scroll = true) {
+    clearFlag();
+    if (step <= 0) return;
+    if (step > S.flags.length) return showVerdict();
+    const f = S.flags[step - 1];
+    const el = f.target === "sender" ? C.senderEl(true) : root.querySelector(`[data-flag="${f.target}"]`);
+    if (!el) return;
+    flagged = el;
+    const bg = getComputedStyle(el).backgroundColor;
+    const transparent = bg === "rgba(0, 0, 0, 0)" || bg === "transparent";
+    el.classList.add("sh-flag", f.tone === "good" ? "sh-good" : "sh-bad");
+    if (transparent && !el.classList.contains("xl")) el.classList.add("sh-fill");
+    if (f.url && el.getAttribute("data-url")) { pinnedUrl = el.getAttribute("data-url"); showUrl(pinnedUrl); }
+    if (scroll) el.scrollIntoView({ block: "center", behavior: "smooth" });
+
+    callout = document.createElement("div");
+    callout.className = `sh-callout ${f.tone === "good" ? "good" : "bad"}`;
+    callout.innerHTML = `<div class="sh-c-top"><span class="sh-c-tag">${f.tone === "good" ? "✓" : "!"} ${T[lang][f.tone === "good" ? "good" : "bad"]}</span><span class="sh-c-n">${step}/${S.flags.length}</span></div><p>${fill(f.text[lang])}</p><i class="sh-arrow"></i>`;
+    layer.appendChild(callout);
+    // Açıklama kutusu, hedefin içinde bulunduğu açılır kartın (ör. Outlook kişi kartı) üstüne binmesin
+    const anchor = f.target === "sender" && C.senderAnchor ? C.senderAnchor() : el;
+    const place = () => {
+      if (!callout || !flagged) return;
+      const r = anchor.getBoundingClientRect();
+      const cw = callout.offsetWidth, ch = callout.offsetHeight;
+      const vw = innerWidth, vh = innerHeight;
+      let below = r.bottom + 14 + ch < vh - 40 || r.top - 14 - ch < 10;
+      let top = below ? r.bottom + 14 : r.top - 14 - ch;
+      let left = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), vw - cw - 12);
+      callout.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+      callout.classList.toggle("above", !below);
+      const arrowX = Math.min(Math.max(18, r.left + r.width / 2 - left), cw - 18);
+      callout.style.setProperty("--ax", `${arrowX}px`);
+      raf = requestAnimationFrame(place);
+    };
+    place();
+  }
+
+  function showVerdict() {
+    const phish = S.verdict === "PHISHING";
+    const v = document.createElement("div");
+    v.id = "sh-verdict";
+    v.innerHTML = `<div class="sh-v-card ${phish ? "bad" : "good"}">
+      <div class="sh-v-icon">${phish
+        ? '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</div>
+      <span class="sh-v-chip">${phish ? T[lang].phishing : T[lang].legit}</span>
+      <h2>${fill(S.result.title[lang])}</h2>
+      <p>${fill(S.result.text[lang])}</p>
+    </div>`;
+    document.body.appendChild(v);
+    requestAnimationFrame(() => v.classList.add("on"));
+  }
+
+  /* ------------------------------------------------ yardım */
+  function toggleHelp() {
+    let h = document.getElementById("sh-help");
+    if (h) return h.remove();
+    h = document.createElement("div");
+    h.id = "sh-help";
+    const t = T[lang];
+    h.innerHTML = `<b>${t.help}</b><dl><dt>→ / Space</dt><dd>${t.next}</dd><dt>←</dt><dd>${t.prev}</dd><dt>0 / Esc</dt><dd>${t.reset}</dd><dt>L</dt><dd>${t.lang}</dd><dt>?</dt><dd>${t.toggle}</dd></dl>`;
+    document.body.appendChild(h);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === "ArrowRight" || k === " " || k === "PageDown") { e.preventDefault(); if (step < total()) { step++; applyStep(); } }
+    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); if (step > 0) { step--; applyStep(); } }
+    else if (k === "0" || k === "Escape") { step = 0; applyStep(); const h = document.getElementById("sh-help"); if (h) h.remove(); }
+    else if (k === "l" || k === "L") { lang = lang === "TR" ? "EN" : "TR"; const h = document.getElementById("sh-help"); if (h) h.remove(); render(); }
+    else if (k === "?" || k === "h" || k === "H") toggleHelp();
+  });
+
+  window.SH = { get ctx() { return c; } };
+  render();
+})();
+
+</script>
+</body>
+</html>
