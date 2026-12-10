@@ -56,7 +56,7 @@ window.CLIENT = (function () {
         <div class="o-mh">
           ${avatar(name, 40)}
           <div class="o-mh-m">
-            <div class="o-sender-wrap"><span class="o-sender" id="o-sender">${name}</span>${card}</div>
+            <div class="o-sender-wrap"><span class="o-sender" id="o-sender">${name}</span> <span class="o-sender-addr" id="o-sender-addr">&lt;${email}&gt;</span>${card}</div>
             <div class="o-to">${L("Alıcı:", "To:")} <span class="o-dot"></span><span>${c.persona.name} &lt;${c.persona.email}&gt;</span></div>
           </div>
           <div class="o-mh-r">
@@ -99,11 +99,7 @@ window.CLIENT = (function () {
     fakeDomain: "purunlty.co",
     render,
     after,
-    senderEl: () => {
-      card.classList.add("open");
-      return document.getElementById("o-card-mail");
-    },
-    senderAnchor: () => card,
+    senderEl: () => document.getElementById("o-sender-addr"),
     closeSender: () => card && card.classList.remove("open"),
   };
 })();

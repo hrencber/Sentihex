@@ -222,6 +222,7 @@ body{background:#fff;color:#242424;font-family:"Segoe UI","Segoe UI Web (West Eu
 .o-sender-wrap{position:relative;display:inline-block}
 .o-sender{font-size:15px;font-weight:600;color:#242424;cursor:pointer}
 .o-sender:hover{text-decoration:underline}
+.o-sender-addr{font-size:13px;color:#616161;padding:1px 2px}
 .o-to{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:13px;color:#424242}
 .o-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#f7a823;box-shadow:inset 0 0 0 3px #fbd38d}
 .o-mh-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -1054,7 +1055,7 @@ window.CLIENT = (function () {
         <div class="o-mh">
           ${avatar(name, 40)}
           <div class="o-mh-m">
-            <div class="o-sender-wrap"><span class="o-sender" id="o-sender">${name}</span>${card}</div>
+            <div class="o-sender-wrap"><span class="o-sender" id="o-sender">${name}</span> <span class="o-sender-addr" id="o-sender-addr">&lt;${email}&gt;</span>${card}</div>
             <div class="o-to">${L("Alıcı:", "To:")} <span class="o-dot"></span><span>${c.persona.name} &lt;${c.persona.email}&gt;</span></div>
           </div>
           <div class="o-mh-r">
@@ -1097,11 +1098,7 @@ window.CLIENT = (function () {
     fakeDomain: "purunlty.co",
     render,
     after,
-    senderEl: () => {
-      card.classList.add("open");
-      return document.getElementById("o-card-mail");
-    },
-    senderAnchor: () => card,
+    senderEl: () => document.getElementById("o-sender-addr"),
     closeSender: () => card && card.classList.remove("open"),
   };
 })();

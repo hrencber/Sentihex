@@ -16,6 +16,7 @@ body{background:#fff;color:#242424;font-family:"Segoe UI","Segoe UI Web (West Eu
 .o-sender-wrap{position:relative;display:inline-block}
 .o-sender{font-size:15px;font-weight:600;color:#242424;cursor:pointer}
 .o-sender:hover{text-decoration:underline}
+.o-sender-addr{font-size:13px;color:#616161;padding:1px 2px}
 .o-to{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:13px;color:#424242}
 .o-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#f7a823;box-shadow:inset 0 0 0 3px #fbd38d}
 .o-mh-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
