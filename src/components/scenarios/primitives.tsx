@@ -17,6 +17,40 @@ export interface ScenarioProps {
   activeTrick: number;
 }
 
+/* ---------------------------------------------------------------- Alıcı (quizi çözen çalışan) */
+export interface Recipient {
+  name: string;
+  email: string;
+}
+const DEFAULT_RECIPIENT: Record<Lang, Recipient> = {
+  TR: { name: "Ayşe Kaya", email: "ayse.kaya@waternet.com.tr" },
+  EN: { name: "John Sparkman", email: "jsparkman@purunity.co" },
+};
+const RecipientContext = createContext<Recipient | null>(null);
+
+export function RecipientProvider({ value, children }: { value: Recipient | null; children: ReactNode }) {
+  return <RecipientContext.Provider value={value}>{children}</RecipientContext.Provider>;
+}
+
+/** E-postanın alıcısı: giriş yapmış çalışan; yoksa dile göre örnek kişi. */
+export function useRecipient(lang: Lang): Recipient & { first: string; domain: string } {
+  const r = useContext(RecipientContext) ?? DEFAULT_RECIPIENT[lang];
+  const name = r.name?.trim() || DEFAULT_RECIPIENT[lang].name;
+  const email = r.email?.trim() || DEFAULT_RECIPIENT[lang].email;
+  return { name, email, first: name.split(/\s+/)[0], domain: email.split("@")[1] || "" };
+}
+
+/** Şirket alan adına tek harf farkıyla benzeyen sahte alan adı (rn↔m, i→l, l→i, o→0). */
+export function lookalikeDomain(domain: string): string {
+  const d = domain.toLowerCase();
+  const dot = d.indexOf(".");
+  const head = dot > 0 ? d.slice(0, dot) : d;
+  const tail = dot > 0 ? d.slice(dot) : "";
+  const swaps: [RegExp, string][] = [[/rn/, "m"], [/m/, "rn"], [/i/, "l"], [/l/, "i"], [/o/, "0"], [/e/, "3"]];
+  for (const [re, to] of swaps) if (re.test(head)) return head.replace(re, to) + tail;
+  return head + head.slice(-1) + tail;
+}
+
 /* ---------------------------------------------------------------- URL önizleme (tarayıcı durum çubuğu gibi) */
 type SetPreview = (url: string | null) => void;
 const LinkPreviewContext = createContext<SetPreview>(() => {});
@@ -25,11 +59,11 @@ function useSetPreview() {
   return useContext(LinkPreviewContext);
 }
 
-function UrlStatusBar({ url }: { url: string | null }) {
+function UrlStatusBar({ url, corner = "rounded-bl-xl" }: { url: string | null; corner?: string }) {
   if (!url) return null;
   const secure = url.startsWith("https://");
   return (
-    <div className="pointer-events-none absolute bottom-0 left-0 z-20 flex max-w-[92%] items-center gap-1.5 rounded-tr-lg bg-slate-900 px-3 py-1.5 text-[11px] text-slate-100 shadow-lg">
+    <div className={`pointer-events-none absolute bottom-0 left-0 z-20 flex max-w-[92%] items-center gap-1.5 rounded-tr-lg ${corner} bg-slate-900 px-3 py-1.5 text-[11px] text-slate-100 shadow-lg`}>
       <Link2 className="h-3 w-3 flex-shrink-0 opacity-70" />
       <span className="truncate">
         {secure && <span className="text-green-400">🔒 </span>}
@@ -125,7 +159,7 @@ export function EmailHeader({
   name,
   email,
   time,
-  toLabel,
+  lang,
   emailHighlight,
 }: {
   initial: string;
@@ -133,9 +167,10 @@ export function EmailHeader({
   name: string;
   email: string;
   time: string;
-  toLabel: string;
+  lang: Lang;
   emailHighlight?: boolean;
 }) {
+  const to = useRecipient(lang);
   return (
     <div className="flex items-start gap-3 px-4 pt-4">
       <div
@@ -154,7 +189,9 @@ export function EmailHeader({
           </div>
           <span className="flex-shrink-0 text-xs text-slate-400">{time}</span>
         </div>
-        <div className="text-xs text-slate-500">{toLabel} ▾</div>
+        <div className="truncate text-xs text-slate-500">
+          {lang === "EN" ? "To:" : "Alıcı:"} {to.name} &lt;{to.email}&gt; ▾
+        </div>
       </div>
     </div>
   );
@@ -165,7 +202,7 @@ export function EmailCard({ children }: { children: ReactNode }) {
   const [url, setUrl] = useState<string | null>(null);
   return (
     <LinkPreviewContext.Provider value={setUrl}>
-      <div className="relative mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white pb-7 text-left shadow-sm">
+      <div className="relative mx-auto w-full max-w-xl rounded-xl border border-slate-200 bg-white pb-7 text-left shadow-sm">
         {children}
         <UrlStatusBar url={url} />
       </div>
@@ -230,8 +267,8 @@ export function Phone({
   const [url, setUrl] = useState<string | null>(null);
   return (
     <LinkPreviewContext.Provider value={setUrl}>
-      <div className="relative mx-auto w-[300px] max-w-full overflow-hidden rounded-[2rem] border-[6px] border-slate-700 bg-white shadow-md">
-        <div className="bg-slate-100 px-4 py-3 text-center">
+      <div className="relative mx-auto w-[300px] max-w-full rounded-[2rem] border-[6px] border-slate-700 bg-white shadow-md">
+        <div className="rounded-t-[1.625rem] bg-slate-100 px-4 py-3 text-center">
           <div className="mx-auto mb-1 flex h-6 w-6 items-center justify-center rounded-full bg-slate-300 text-xs">
             ☻
           </div>
@@ -240,7 +277,7 @@ export function Phone({
           </Highlight>
         </div>
         <div className="relative min-h-[280px] space-y-2 px-3 py-4">{children}</div>
-        <UrlStatusBar url={url} />
+        <UrlStatusBar url={url} corner="rounded-bl-[1.625rem]" />
       </div>
     </LinkPreviewContext.Provider>
   );
@@ -270,6 +307,32 @@ export function SmsLink({
     <Highlight active={!!active} className="break-all">
       <span {...behavior} className="cursor-pointer break-all text-blue-600 underline">
         {children}
+      </span>
+    </Highlight>
+  );
+}
+
+/* ---------------------------------------------------------------- E-posta eki */
+export function EmailAttachment({
+  name,
+  size,
+  active,
+}: {
+  name: string;
+  size: string;
+  active?: boolean;
+}) {
+  const ext = name.split(".").pop()?.toUpperCase() ?? "";
+  return (
+    <Highlight active={!!active} className="inline-block">
+      <span className="inline-flex max-w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2">
+        <span className="flex h-8 w-7 flex-shrink-0 items-end justify-center rounded-sm bg-orange-600 pb-1 text-[8px] font-bold text-white">
+          {ext}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-xs font-medium text-slate-700">{name}</span>
+          <span className="block text-[11px] text-slate-400">{size}</span>
+        </span>
       </span>
     </Highlight>
   );

@@ -29,6 +29,7 @@ export default async function QuizPage() {
         scenarios={scenarios}
         language={language}
         attemptNo={(lastAttempt?.attemptNo ?? 0) + 1}
+        recipient={{ name: session.name, email: session.email }}
       />
     </div>
   );

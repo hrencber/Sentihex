@@ -19,6 +19,7 @@ import {
   GoogleDocIcon,
   PayPalLogo,
 } from "./logos";
+import { extraScenarioComponents } from "./extra";
 
 const pick = (lang: Lang, en: string, tr: string) => (lang === "EN" ? en : tr);
 
@@ -30,15 +31,16 @@ function Anchor({ children }: { children: React.ReactNode }) {
 /* ---------------------------------------------------------------- S1 */
 function Scenario1({ lang, activeTrick }: ScenarioProps) {
   const sender = lang === "EN" ? "Luke Johnson" : "Lütfi Can";
+  const senderEmail = lang === "EN" ? "luke.johnson8000@gmail.com" : "lutfi.can8000@gmail.com";
   return (
     <EmailCard>
       <EmailHeader
         initial="L"
         avatarColor="#4db6ac"
         name={sender}
-        email="luke.json8000@gmail.com"
+        email={senderEmail}
         time={lang === "EN" ? "9:13 AM" : "09:40"}
-        toLabel={lang === "EN" ? "Me" : "Ben"}
+        lang={lang}
       />
       <div className="mx-4 mt-4 rounded-lg border border-slate-200 p-4">
         <h3 className="text-lg text-slate-800">
@@ -49,7 +51,7 @@ function Scenario1({ lang, activeTrick }: ScenarioProps) {
             L
           </div>
           <p className="text-sm text-slate-600">
-            {sender} (luke.json8000@gmail.com){" "}
+            {sender} ({senderEmail}){" "}
             {pick(lang, "has invited you to ", "sizi ")}
             <b>{pick(lang, "edit", "düzenlemeye")}</b>{" "}
             {pick(lang, "the following document:", "aşağıdaki dokümana davet etti:")}
@@ -80,8 +82,8 @@ function Scenario1({ lang, activeTrick }: ScenarioProps) {
             </Highlight>
             <Tooltip
               show={activeTrick === 0}
-              className="left-0 top-full mt-2"
-              arrow="top"
+              className="left-0 bottom-full mb-2"
+              arrow="bottom"
               text={pick(
                 lang,
                 'Hovering over this link reveals it goes to "drive--spacefile.web", not Google Drive (drive.google.com).',
@@ -113,7 +115,7 @@ function Scenario2({ lang, activeTrick }: ScenarioProps) {
           name="Coca-Cola"
           email="email_Gep2pQ76g78@opmajvpqjcg.georgs-faescht.com"
           time={lang === "EN" ? "9:16 AM" : "09:42"}
-          toLabel={lang === "EN" ? "Me" : "Ben"}
+          lang={lang}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -170,8 +172,8 @@ function Scenario2({ lang, activeTrick }: ScenarioProps) {
               </Highlight>
               <Tooltip
                 show={activeTrick === 1}
-                className="left-0 top-full mt-2"
-                arrow="top"
+                className="left-0 bottom-full mb-2"
+                arrow="bottom"
                 text={pick(
                   lang,
                   "This button leads to a malicious site that harvests your personal data.",
@@ -190,14 +192,27 @@ function Scenario2({ lang, activeTrick }: ScenarioProps) {
 function Scenario3({ lang, activeTrick }: ScenarioProps) {
   return (
     <EmailCard>
-      <EmailHeader
-        initial="B"
-        avatarColor="#34a853"
-        name={pick(lang, "Billing Department", "Faturalandırma Departmanı")}
-        email="paypalservice@gmail.com"
-        time={lang === "EN" ? "9:20 AM" : "09:45"}
-        toLabel={lang === "EN" ? "Me" : "Ben"}
-      />
+      <div className="relative">
+        <EmailHeader
+          initial="P"
+          avatarColor="#003087"
+          name="PayPal"
+          email="paypalservice@gmail.com"
+          time={lang === "EN" ? "9:20 AM" : "09:45"}
+          lang={lang}
+          emailHighlight={activeTrick === 0}
+        />
+        <Tooltip
+          show={activeTrick === 0}
+          className="left-12 top-14"
+          arrow="top"
+          text={pick(
+            lang,
+            'The sender name says "PayPal" but the address is paypalservice@gmail.com. PayPal invoices come from service@paypal.com, never from a personal Gmail address.',
+            'Gönderen adı "PayPal" ama adres paypalservice@gmail.com. PayPal faturaları service@paypal.com adresinden gelir; kişisel bir Gmail adresinden gelmez.'
+          )}
+        />
+      </div>
       <div className="mx-4 mt-4 rounded-lg bg-slate-50 p-4">
         <PayPalLogo className="h-8" />
         <h3 className="mt-3 text-lg font-semibold text-slate-800">
@@ -219,21 +234,21 @@ function Scenario3({ lang, activeTrick }: ScenarioProps) {
           </p>
           <div className="relative">
             <Anchor>
-              <Highlight active={activeTrick === 0}>
+              <Highlight active={activeTrick === 1}>
                 <p className="mt-1 text-xs text-slate-600">
                   {pick(
                     lang,
                     "There is evidence that your PayPal account has been accessed unlawfully. $600.00 has been debited for a gift card purchase. If you do not recognize this, immediately call us toll-free at ",
                     "PayPal hesabınıza yasa dışı erişildiğine dair kanıt var. Hediye kartı alımı için 600,00 ABD doları çekildi. Bunu tanımıyorsanız hemen bizi ücretsiz arayın: "
                   )}
-                  <Highlight active={activeTrick === 1} className="font-semibold text-slate-800">
+                  <Highlight active={activeTrick === 2} className="font-semibold text-slate-800">
                     +1 (888-555-7823)
                   </Highlight>
                   .
                 </p>
               </Highlight>
               <Tooltip
-                show={activeTrick === 0}
+                show={activeTrick === 1}
                 className="left-0 top-full mt-2"
                 arrow="top"
                 text={pick(
@@ -243,7 +258,7 @@ function Scenario3({ lang, activeTrick }: ScenarioProps) {
                 )}
               />
               <Tooltip
-                show={activeTrick === 1}
+                show={activeTrick === 2}
                 className="right-0 top-full mt-2"
                 arrow="top"
                 text={pick(
@@ -255,10 +270,24 @@ function Scenario3({ lang, activeTrick }: ScenarioProps) {
             </Anchor>
           </div>
         </div>
-        <div className="mt-4">
-          <FakeButton color="#003087" href="https://www.paypal.xyz/invoice/p/#1031APAY">
-            {pick(lang, "View and Pay Invoice", "Faturayı Görüntüleyin ve Ödeyin")}
-          </FakeButton>
+        <div className="relative mt-4">
+          <Anchor>
+            <Highlight active={activeTrick === 3}>
+              <FakeButton color="#003087" href="https://www.paypal.xyz/invoice/p/#1031APAY" active={activeTrick === 3}>
+                {pick(lang, "View and Pay Invoice", "Faturayı Görüntüleyin ve Ödeyin")}
+              </FakeButton>
+            </Highlight>
+            <Tooltip
+              show={activeTrick === 3}
+              className="left-0 bottom-full mb-2"
+              arrow="bottom"
+              text={pick(
+                lang,
+                "The button goes to paypal.xyz, not paypal.com — a fake site imitating PayPal.",
+                "Düğme paypal.com'a değil paypal.xyz'ye gidiyor — PayPal'ı taklit eden sahte bir site."
+              )}
+            />
+          </Anchor>
         </div>
       </div>
     </EmailCard>
@@ -276,7 +305,7 @@ function Scenario4({ lang, activeTrick }: ScenarioProps) {
           name="Microsoft OneDrive"
           email="no-reply@microsoft.com"
           time={lang === "EN" ? "9:22 AM" : "09:47"}
-          toLabel={lang === "EN" ? "Me" : "Ben"}
+          lang={lang}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -316,8 +345,8 @@ function Scenario4({ lang, activeTrick }: ScenarioProps) {
             </Highlight>
             <Tooltip
               show={activeTrick === 1}
-              className="left-0 top-full mt-2"
-              arrow="top"
+              className="left-0 bottom-full mb-2"
+              arrow="bottom"
               text={pick(
                 lang,
                 'The link is a secure (https) URL that genuinely points to onedrive.live.com (Microsoft).',
@@ -401,9 +430,9 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           initial="G"
           avatarColor="#ea4335"
           name="Google"
-          email="cocacola@outlook.com"
+          email={pick(lang, "google.security.team@outlook.com", "google.guvenlik.ekibi@outlook.com")}
           time={lang === "EN" ? "9:25 AM" : "09:50"}
-          toLabel={lang === "EN" ? "Me" : "Ben"}
+          lang={lang}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -412,16 +441,16 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           arrow="top"
           text={pick(
             lang,
-            'The sender is cocacola@outlook.com — an Outlook address that has nothing to do with Google. Google security alerts come from google.com.',
-            'Gönderen cocacola@outlook.com — Google ile hiçbir ilgisi olmayan bir Outlook adresi. Google güvenlik uyarıları google.com\'dan gelir.'
+            'The sender name says "Google" but the address is google.security.team@outlook.com: a free Outlook account anyone can create. Google security alerts only come from google.com.',
+            'Gönderen adı "Google" ama adres google.guvenlik.ekibi@outlook.com: herkesin ücretsiz açabileceği bir Outlook hesabı. Google güvenlik uyarıları yalnızca google.com\'dan gelir.'
           )}
         />
       </div>
-      <div className="mx-4 mt-4 overflow-hidden rounded-lg border border-slate-200">
-        <div className="bg-red-600 px-4 py-6 text-lg font-semibold text-white">
+      <div className="mx-4 mt-4 rounded-lg border border-slate-200">
+        <div className="rounded-t-lg bg-red-600 px-4 py-6 text-lg font-semibold text-white">
           {pick(lang, "Someone has your password", "Birisi şifrenizi ele geçirmiş")}
         </div>
-        <div className="bg-slate-50 p-4">
+        <div className="rounded-b-lg bg-slate-50 p-4">
           <p className="text-sm text-slate-600">{pick(lang, "Hi,", "Merhaba,")}</p>
           <p className="mt-2 text-sm text-slate-600">
             {pick(
@@ -443,18 +472,21 @@ function Scenario6({ lang, activeTrick }: ScenarioProps) {
           <div className="relative mt-4 inline-block">
             <Anchor>
               <Highlight active={activeTrick === 1}>
-                <FakeButton href="https://cocacola.helpdesk.ae/account/recovery" active={activeTrick === 1}>
+                <FakeButton
+                  href={pick(lang, "https://google-account-recovery.helpdesk.ae/recovery", "https://google-hesap-kurtarma.helpdesk.ae/recovery")}
+                  active={activeTrick === 1}
+                >
                   {pick(lang, "CHANGE PASSWORD", "ŞİFREYİ DEĞİŞTİR")}
                 </FakeButton>
               </Highlight>
               <Tooltip
                 show={activeTrick === 1}
-                className="left-0 top-full mt-2"
-                arrow="top"
+                className="left-0 bottom-full mb-2"
+                arrow="bottom"
                 text={pick(
                   lang,
-                  "This button leads to cocacola.helpdesk.ae, not google.com — a fake login page built to steal your credentials.",
-                  "Bu düğme google.com'a değil cocacola.helpdesk.ae'ye gidiyor — kimlik bilgilerinizi çalmak için kurulmuş sahte bir giriş sayfası."
+                  'The address starts with "google", but the real domain is the helpdesk.ae at the end. "google-account-recovery" is just a subdomain of a fake sign-in page built to steal your password.',
+                  'Adres "google" ile başlıyor ama gerçek alan adı sondaki helpdesk.ae. "google-hesap-kurtarma" sadece bir alt alan adı; şifrenizi çalmak için kurulmuş sahte bir giriş sayfası.'
                 )}
               />
             </Anchor>
@@ -476,7 +508,7 @@ function Scenario7({ lang, activeTrick }: ScenarioProps) {
           name="Google"
           email="googlehelpdesk@gmail.com"
           time={lang === "EN" ? "9:26 AM" : "09:51"}
-          toLabel={lang === "EN" ? "Me" : "Ben"}
+          lang={lang}
           emailHighlight={activeTrick === 0}
         />
         <Tooltip
@@ -517,8 +549,8 @@ function Scenario7({ lang, activeTrick }: ScenarioProps) {
             </EmailLink>
             <Tooltip
               show={activeTrick === 1}
-              className="left-0 top-full mt-2"
-              arrow="top"
+              className="left-0 bottom-full mb-2"
+              arrow="bottom"
               text={pick(
                 lang,
                 "The link is hidden behind a tinyurl redirect that leads to a fake login page.",
@@ -565,8 +597,8 @@ function Scenario8({ lang, activeTrick }: ScenarioProps) {
             </SmsLink>
             <Tooltip
               show={activeTrick === 1}
-              className="left-0 top-full mt-2"
-              arrow="top"
+              className="left-0 bottom-full mb-2"
+              arrow="bottom"
               text={pick(
                 lang,
                 'A look-alike URL: the real domain is "onlinehome.us", not Netflix.',
@@ -590,9 +622,9 @@ function Scenario9({ lang, activeTrick }: ScenarioProps) {
           initial={lang === "EN" ? "J" : "C"}
           avatarColor="#a142f4"
           name={sender}
-          email="pixel-giveaway@googlle.com"
+          email={lang === "EN" ? "james.smith@googlle.com" : "can.sevinc@googlle.com"}
           time={lang === "EN" ? "9:30 AM" : "09:55"}
-          toLabel={lang === "EN" ? "Me" : "Ben"}
+          lang={lang}
           emailHighlight={activeTrick === 0}
         />
       </div>
@@ -640,8 +672,8 @@ function Scenario9({ lang, activeTrick }: ScenarioProps) {
           />
           <Tooltip
             show={activeTrick === 1}
-            className="left-0 top-full mt-2"
-            arrow="top"
+            className="left-0 bottom-full mb-2"
+            arrow="bottom"
             text={pick(
               lang,
               'The "join" link goes to pixel-reward-confirm.web.app, not a Google address — a fake page to collect your details.',
@@ -681,8 +713,8 @@ function Scenario10({ lang, activeTrick }: ScenarioProps) {
           </SmsBubble>
           <Tooltip
             show={activeTrick === 0}
-            className="left-2 top-full mt-2"
-            arrow="top"
+            className="left-2 bottom-full mb-2"
+            arrow="bottom"
             text={pick(
               lang,
               "All links point to the genuine ups.com domain — this is a real delivery notification.",
@@ -706,4 +738,5 @@ export const scenarioComponents: Record<string, React.FC<ScenarioProps>> = {
   s8: Scenario8,
   s9: Scenario9,
   s10: Scenario10,
+  ...extraScenarioComponents,
 };

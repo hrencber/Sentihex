@@ -26,7 +26,7 @@ export const quizLabels = {
     title: "Can you spot when you're being phished?",
     introTitle: "Before you start",
     introBody:
-      "The quiz takes about 10 minutes in total. Please set aside enough time and complete it in one sitting without leaving the page.",
+      "The quiz takes about 15 minutes in total. Please set aside enough time and complete it in one sitting without leaving the page.",
     introProceed: "Continue",
     introLater: "Continue later",
     tabWarning: "Please stay on this page while taking the quiz. Tab changes are recorded.",
@@ -44,7 +44,7 @@ export const quizLabels = {
     title: "Kimlik avına maruz kaldığınızda bunu tespit edebiliyor musunuz?",
     introTitle: "Başlamadan önce",
     introBody:
-      "Quiz toplamda yaklaşık 10 dakika sürer. Lütfen yeterli zaman ayırın ve sayfadan ayrılmadan tek seferde tamamlayın.",
+      "Quiz toplamda yaklaşık 15 dakika sürer. Lütfen yeterli zaman ayırın ve sayfadan ayrılmadan tek seferde tamamlayın.",
     introProceed: "Devam et",
     introLater: "Daha sonra devam et",
     tabWarning: "Quiz sırasında lütfen bu sayfada kalın. Sekme değişiklikleri kaydedilir.",
